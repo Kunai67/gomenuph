@@ -1,0 +1,426 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import { store } from '../lib/store';
+import { MenuItem, Category, CafeSettings } from '../lib/types';
+import { Pencil, Trash2, Plus, Save, X, Eye, EyeOff, ChevronDown, ChevronUp } from 'lucide-react';
+
+export default function AdminDashboard() {
+  const [items, setItems] = useState<MenuItem[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [settings, setSettings] = useState<CafeSettings | null>(null);
+  const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+  const [showAdd, setShowAdd] = useState(false);
+  const [newItem, setNewItem] = useState<Partial<MenuItem>>({ soldOut: false, popular: false });
+  const [newCategory, setNewCategory] = useState('');
+  const [showCatAdd, setShowCatAdd] = useState(false);
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+  const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({});
+
+  const refresh = useCallback(() => {
+    setItems(store.getItems());
+    setCategories(store.getCategories());
+    setSettings(store.getSettings());
+  }, []);
+
+  useEffect(() => {
+    refresh();
+    const init: Record<string, boolean> = {};
+    store.getCategories().forEach((c) => (init[c.id] = true));
+    setExpandedCats(init);
+  }, [refresh]);
+
+  if (!settings) return null;
+
+  const toggleSoldOut = (id: string) => {
+    const next = items.map((i) => (i.id === id ? { ...i, soldOut: !i.soldOut } : i));
+    setItems(next);
+    store.saveItems(next);
+  };
+
+  const togglePopular = (id: string) => {
+    const next = items.map((i) => (i.id === id ? { ...i, popular: !i.popular } : i));
+    setItems(next);
+    store.saveItems(next);
+  };
+
+  const deleteItem = (id: string) => {
+    const next = items.filter((i) => i.id !== id);
+    setItems(next);
+    store.saveItems(next);
+  };
+
+  const saveItem = (item: MenuItem) => {
+    const next = items.map((i) => (i.id === item.id ? item : i));
+    setItems(next);
+    store.saveItems(next);
+    setEditingItem(null);
+  };
+
+  const addItem = () => {
+    if (!newItem.name || !newItem.categoryId || newItem.price == null) return;
+    const item: MenuItem = {
+      id: Math.random().toString(36).slice(2),
+      name: newItem.name,
+      description: newItem.description || '',
+      price: Number(newItem.price),
+      categoryId: newItem.categoryId,
+      image: newItem.image || '',
+      soldOut: newItem.soldOut || false,
+      popular: newItem.popular || false,
+    };
+    const next = [...items, item];
+    setItems(next);
+    store.saveItems(next);
+    setShowAdd(false);
+    setNewItem({ soldOut: false, popular: false });
+  };
+
+  const addCategory = () => {
+    if (!newCategory.trim()) return;
+    const cat: Category = { id: Math.random().toString(36).slice(2), name: newCategory.trim() };
+    const next = [...categories, cat];
+    setCategories(next);
+    store.saveCategories(next);
+    setNewCategory('');
+    setShowCatAdd(false);
+    setExpandedCats((prev) => ({ ...prev, [cat.id]: true }));
+  };
+
+  const deleteCategory = (id: string) => {
+    const next = categories.filter((c) => c.id !== id);
+    setCategories(next);
+    store.saveCategories(next);
+    const nextItems = items.filter((i) => i.categoryId !== id);
+    setItems(nextItems);
+    store.saveItems(nextItems);
+  };
+
+  const renameCategory = (id: string, name: string) => {
+    const next = categories.map((c) => (c.id === id ? { ...c, name } : c));
+    setCategories(next);
+    store.saveCategories(next);
+    setEditingCatId(null);
+  };
+
+  const updateSettings = (patch: Partial<CafeSettings>) => {
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    store.saveSettings(next);
+  };
+
+  const toggleCat = (id: string) => {
+    setExpandedCats((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+        <h1 className="text-xl font-bold">Dashboard</h1>
+        <p className="mt-1 text-sm text-zinc-500">Manage your menu, pricing, and availability.</p>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <label className="text-xs font-medium uppercase text-zinc-400">Cafe Name</label>
+            <input
+              value={settings.name}
+              onChange={(e) => updateSettings({ name: e.target.value })}
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium uppercase text-zinc-400">Tagline</label>
+            <input
+              value={settings.tagline}
+              onChange={(e) => updateSettings({ tagline: e.target.value })}
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium uppercase text-zinc-400">Currency Symbol</label>
+            <input
+              value={settings.currency}
+              onChange={(e) => updateSettings({ currency: e.target.value })}
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium uppercase text-zinc-400">Template</label>
+            <select
+              value={settings.template}
+              onChange={(e) => updateSettings({ template: e.target.value as any })}
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+            >
+              <option value="basic">Basic (Free)</option>
+              <option value="modern">Modern</option>
+              <option value="warm">Warm</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-semibold">Menu Items</h2>
+          <button
+            onClick={() => setShowAdd((s) => !s)}
+            className="flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+          >
+            <Plus size={14} /> Add Item
+          </button>
+        </div>
+
+        {showAdd && (
+          <div className="mb-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                placeholder="Name"
+                value={newItem.name || ''}
+                onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
+                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+              />
+              <input
+                placeholder="Price"
+                type="number"
+                step="0.01"
+                value={newItem.price || ''}
+                onChange={(e) => setNewItem({ ...newItem, price: parseFloat(e.target.value) })}
+                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+              />
+              <select
+                value={newItem.categoryId || ''}
+                onChange={(e) => setNewItem({ ...newItem, categoryId: e.target.value })}
+                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+              >
+                <option value="">Select category</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <input
+                placeholder="Image URL (optional)"
+                value={newItem.image || ''}
+                onChange={(e) => setNewItem({ ...newItem, image: e.target.value })}
+                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+              />
+              <input
+                placeholder="Description"
+                value={newItem.description || ''}
+                onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
+                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 sm:col-span-2"
+              />
+              <div className="flex items-center gap-4 sm:col-span-2">
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={newItem.soldOut || false}
+                    onChange={(e) => setNewItem({ ...newItem, soldOut: e.target.checked })}
+                  />
+                  Sold Out
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={newItem.popular || false}
+                    onChange={(e) => setNewItem({ ...newItem, popular: e.target.checked })}
+                  />
+                  Popular
+                </label>
+              </div>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={addItem}
+                className="flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white"
+              >
+                <Save size={14} /> Save
+              </button>
+              <button
+                onClick={() => setShowAdd(false)}
+                className="flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600"
+              >
+                <X size={14} /> Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-col gap-4">
+          {categories.map((cat) => {
+            const catItems = items.filter((i) => i.categoryId === cat.id);
+            const expanded = expandedCats[cat.id] ?? true;
+            return (
+              <div key={cat.id} className="rounded-xl border border-zinc-200">
+                <button
+                  onClick={() => toggleCat(cat.id)}
+                  className="flex w-full items-center justify-between px-4 py-3 text-left"
+                >
+                  <div className="flex items-center gap-2">
+                    {editingCatId === cat.id ? (
+                      <input
+                        autoFocus
+                        defaultValue={cat.name}
+                        onBlur={(e) => renameCategory(cat.id, e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') renameCategory(cat.id, (e.target as HTMLInputElement).value);
+                        }}
+                        className="rounded border border-zinc-300 px-2 py-1 text-sm font-semibold"
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    ) : (
+                      <span className="font-semibold">{cat.name}</span>
+                    )}
+                    <span className="text-xs text-zinc-400">({catItems.length})</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditingCatId(cat.id);
+                      }}
+                      className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                    >
+                      <Pencil size={14} />
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteCategory(cat.id);
+                      }}
+                      className="rounded p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                    {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                  </div>
+                </button>
+                {expanded && (
+                  <div className="border-t border-zinc-100">
+                    {catItems.length === 0 && (
+                      <p className="px-4 py-3 text-sm text-zinc-400">No items in this category.</p>
+                    )}
+                    {catItems.map((item) => (
+                      <div key={item.id} className="flex items-center gap-3 px-4 py-3 hover:bg-zinc-50">
+                        {editingItem?.id === item.id ? (
+                          <div className="grid flex-1 gap-2 sm:grid-cols-2">
+                            <input
+                              value={editingItem.name}
+                              onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
+                              className="rounded border border-zinc-200 px-2 py-1 text-sm"
+                            />
+                            <input
+                              value={editingItem.price}
+                              type="number"
+                              step="0.01"
+                              onChange={(e) => setEditingItem({ ...editingItem, price: parseFloat(e.target.value) })}
+                              className="rounded border border-zinc-200 px-2 py-1 text-sm"
+                            />
+                            <input
+                              value={editingItem.description}
+                              onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
+                              className="rounded border border-zinc-200 px-2 py-1 text-sm sm:col-span-2"
+                            />
+                            <input
+                              value={editingItem.image || ''}
+                              onChange={(e) => setEditingItem({ ...editingItem, image: e.target.value })}
+                              className="rounded border border-zinc-200 px-2 py-1 text-sm sm:col-span-2"
+                              placeholder="Image URL"
+                            />
+                            <div className="flex gap-2 sm:col-span-2">
+                              <button
+                                onClick={() => saveItem(editingItem)}
+                                className="rounded bg-zinc-900 px-3 py-1.5 text-sm text-white"
+                              >
+                                Save
+                              </button>
+                              <button
+                                onClick={() => setEditingItem(null)}
+                                className="rounded border border-zinc-200 px-3 py-1.5 text-sm text-zinc-600"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex flex-1 flex-col">
+                              <div className="flex items-center justify-between">
+                                <span className="font-medium">{item.name}</span>
+                                <span className="text-sm font-semibold text-zinc-700">
+                                  {settings.currency}{item.price.toFixed(2)}
+                                </span>
+                              </div>
+                              <p className="text-xs text-zinc-500">{item.description}</p>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <button
+                                onClick={() => togglePopular(item.id)}
+                                className={`rounded p-1.5 ${item.popular ? 'bg-rose-100 text-rose-700' : 'text-zinc-400 hover:bg-zinc-100'}`}
+                                title="Toggle Popular"
+                              >
+                                <Eye size={14} />
+                              </button>
+                              <button
+                                onClick={() => toggleSoldOut(item.id)}
+                                className={`rounded p-1.5 ${item.soldOut ? 'bg-zinc-200 text-zinc-600' : 'text-zinc-400 hover:bg-zinc-100'}`}
+                                title="Toggle Sold Out"
+                              >
+                                {item.soldOut ? <EyeOff size={14} /> : <Eye size={14} />}
+                              </button>
+                              <button
+                                onClick={() => setEditingItem(item)}
+                                className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                              >
+                                <Pencil size={14} />
+                              </button>
+                              <button
+                                onClick={() => deleteItem(item.id)}
+                                className="rounded p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-4">
+          {showCatAdd ? (
+            <div className="flex items-center gap-2">
+              <input
+                autoFocus
+                placeholder="Category name"
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && addCategory()}
+                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+              />
+              <button onClick={addCategory} className="rounded-lg bg-zinc-900 px-3 py-2 text-sm text-white">
+                Add
+              </button>
+              <button onClick={() => setShowCatAdd(false)} className="rounded-lg border border-zinc-200 px-3 py-2 text-sm text-zinc-600">
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setShowCatAdd(true)}
+              className="flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100"
+            >
+              <Plus size={14} /> Add Category
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
