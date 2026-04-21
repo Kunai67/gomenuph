@@ -41,19 +41,19 @@ export default function QRPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+    <div className="flex flex-col gap-6 text-zinc-900 dark:text-zinc-100">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
         <h1 className="text-xl font-bold">QR Code</h1>
         <p className="mt-1 text-sm text-zinc-500">Generate a QR code linking to your public menu.</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
           <label className="text-xs font-medium uppercase text-zinc-400">Menu URL</label>
           <input
             value={menuUrl}
             onChange={(e) => setMenuUrl(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+            className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
           />
 
           <div className="mt-4 grid grid-cols-2 gap-3">
@@ -77,7 +77,7 @@ export default function QRPage() {
                   <button
                     key={p.label}
                     onClick={() => { setFgColor(p.fg); setBgColor(p.bg); }}
-                    className="rounded-lg border border-zinc-200 px-2 py-1 text-xs font-medium hover:bg-zinc-50"
+                    className="rounded-lg border border-zinc-200 px-2 py-1 text-xs font-medium hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
                     style={{ color: p.fg, background: p.bg }}
                   >
                     {p.label}
@@ -95,7 +95,7 @@ export default function QRPage() {
                   type="color"
                   value={fgColor}
                   onChange={(e) => setFgColor(e.target.value)}
-                  className="h-8 w-8 cursor-pointer rounded border border-zinc-200 p-0"
+                  className="h-8 w-8 cursor-pointer rounded border border-zinc-200 p-0 dark:border-zinc-600"
                 />
                 <span className="text-xs text-zinc-500">{fgColor}</span>
               </div>
@@ -107,7 +107,7 @@ export default function QRPage() {
                   type="color"
                   value={bgColor}
                   onChange={(e) => setBgColor(e.target.value)}
-                  className="h-8 w-8 cursor-pointer rounded border border-zinc-200 p-0"
+                  className="h-8 w-8 cursor-pointer rounded border border-zinc-200 p-0 dark:border-zinc-600"
                 />
                 <span className="text-xs text-zinc-500">{bgColor}</span>
               </div>
@@ -117,20 +117,20 @@ export default function QRPage() {
           <div className="mt-6 flex gap-2">
             <button
               onClick={downloadQR}
-              className="flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+              className="flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
             >
               <Download size={16} /> Download SVG
             </button>
             <button
               onClick={() => { setFgColor('#000000'); setBgColor('#ffffff'); setQrSize(256); }}
-              className="flex items-center gap-2 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50"
+              className="flex items-center gap-2 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
             >
               <RotateCcw size={16} /> Reset
             </button>
           </div>
         </div>
 
-        <div className="flex items-center justify-center rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+        <div className="flex items-center justify-center rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
           <div id="qr-code" className="rounded-lg border border-zinc-100 p-4" style={{ background: bgColor }}>
             {menuUrl ? (
               <QRCodeSVG

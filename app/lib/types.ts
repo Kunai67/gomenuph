@@ -19,6 +19,7 @@ export interface CafeSettings {
   tagline: string;
   template: 'basic' | 'modern' | 'warm';
   currency: string;
+  theme?: 'light' | 'dark' | 'system';
 }
 
 export interface Analytics {

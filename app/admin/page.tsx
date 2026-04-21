@@ -114,8 +114,8 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+    <div className="flex flex-col gap-6 text-zinc-900 dark:text-zinc-100">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
         <h1 className="text-xl font-bold">Dashboard</h1>
         <p className="mt-1 text-sm text-zinc-500">Manage your menu, pricing, and availability.</p>
 
@@ -125,7 +125,7 @@ export default function AdminDashboard() {
             <input
               value={settings.name}
               onChange={(e) => updateSettings({ name: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
             />
           </div>
           <div>
@@ -133,7 +133,7 @@ export default function AdminDashboard() {
             <input
               value={settings.tagline}
               onChange={(e) => updateSettings({ tagline: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
             />
           </div>
           <div>
@@ -141,7 +141,7 @@ export default function AdminDashboard() {
             <input
               value={settings.currency}
               onChange={(e) => updateSettings({ currency: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
             />
           </div>
           <div>
@@ -149,7 +149,7 @@ export default function AdminDashboard() {
             <select
               value={settings.template}
               onChange={(e) => updateSettings({ template: e.target.value as any })}
-              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
             >
               <option value="basic">Basic (Free)</option>
               <option value="modern">Modern</option>
@@ -159,25 +159,25 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-semibold">Menu Items</h2>
           <button
             onClick={() => setShowAdd((s) => !s)}
-            className="flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+            className="flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
           >
             <Plus size={14} /> Add Item
           </button>
         </div>
 
         {showAdd && (
-          <div className="mb-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+          <div className="mb-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800">
             <div className="grid gap-3 sm:grid-cols-2">
               <input
                 placeholder="Name"
                 value={newItem.name || ''}
                 onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
-                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
               />
               <input
                 placeholder="Price"
@@ -185,12 +185,12 @@ export default function AdminDashboard() {
                 step="0.01"
                 value={newItem.price || ''}
                 onChange={(e) => setNewItem({ ...newItem, price: parseFloat(e.target.value) })}
-                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
               />
               <select
                 value={newItem.categoryId || ''}
                 onChange={(e) => setNewItem({ ...newItem, categoryId: e.target.value })}
-                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
               >
                 <option value="">Select category</option>
                 {categories.map((c) => (
@@ -203,7 +203,7 @@ export default function AdminDashboard() {
                 placeholder="Image URL (optional)"
                 value={newItem.image || ''}
                 onChange={(e) => setNewItem({ ...newItem, image: e.target.value })}
-                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
               />
               <input
                 placeholder="Description"
@@ -233,13 +233,13 @@ export default function AdminDashboard() {
             <div className="mt-3 flex gap-2">
               <button
                 onClick={addItem}
-                className="flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white"
+                className="flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white dark:bg-white dark:text-zinc-900"
               >
                 <Save size={14} /> Save
               </button>
               <button
                 onClick={() => setShowAdd(false)}
-                className="flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600"
+                className="flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 dark:border-zinc-600 dark:text-zinc-400"
               >
                 <X size={14} /> Cancel
               </button>
@@ -252,7 +252,7 @@ export default function AdminDashboard() {
             const catItems = items.filter((i) => i.categoryId === cat.id);
             const expanded = expandedCats[cat.id] ?? true;
             return (
-              <div key={cat.id} className="rounded-xl border border-zinc-200">
+              <div key={cat.id} className="rounded-xl border border-zinc-200 dark:border-zinc-700">
                 <button
                   onClick={() => toggleCat(cat.id)}
                   className="flex w-full items-center justify-between px-4 py-3 text-left"
@@ -266,7 +266,7 @@ export default function AdminDashboard() {
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') renameCategory(cat.id, (e.target as HTMLInputElement).value);
                         }}
-                        className="rounded border border-zinc-300 px-2 py-1 text-sm font-semibold"
+                        className="rounded border border-zinc-300 px-2 py-1 text-sm font-semibold dark:border-zinc-600 dark:bg-zinc-700"
                         onClick={(e) => e.stopPropagation()}
                       />
                     ) : (
@@ -280,7 +280,7 @@ export default function AdminDashboard() {
                         e.stopPropagation();
                         setEditingCatId(cat.id);
                       }}
-                      className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                      className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
                     >
                       <Pencil size={14} />
                     </button>
@@ -297,25 +297,25 @@ export default function AdminDashboard() {
                   </div>
                 </button>
                 {expanded && (
-                  <div className="border-t border-zinc-100">
+                  <div className="border-t border-zinc-100 dark:border-zinc-700">
                     {catItems.length === 0 && (
                       <p className="px-4 py-3 text-sm text-zinc-400">No items in this category.</p>
                     )}
                     {catItems.map((item) => (
-                      <div key={item.id} className="flex items-center gap-3 px-4 py-3 hover:bg-zinc-50">
+                      <div key={item.id} className="flex items-center gap-3 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-700">
                         {editingItem?.id === item.id ? (
                           <div className="grid flex-1 gap-2 sm:grid-cols-2">
                             <input
                               value={editingItem.name}
                               onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
-                              className="rounded border border-zinc-200 px-2 py-1 text-sm"
+                              className="rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
                             />
                             <input
                               value={editingItem.price}
                               type="number"
                               step="0.01"
                               onChange={(e) => setEditingItem({ ...editingItem, price: parseFloat(e.target.value) })}
-                              className="rounded border border-zinc-200 px-2 py-1 text-sm"
+                              className="rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
                             />
                             <input
                               value={editingItem.description}
@@ -331,13 +331,13 @@ export default function AdminDashboard() {
                             <div className="flex gap-2 sm:col-span-2">
                               <button
                                 onClick={() => saveItem(editingItem)}
-                                className="rounded bg-zinc-900 px-3 py-1.5 text-sm text-white"
+                                className="rounded bg-zinc-900 px-3 py-1.5 text-sm text-white dark:bg-white dark:text-zinc-900"
                               >
                                 Save
                               </button>
                               <button
                                 onClick={() => setEditingItem(null)}
-                                className="rounded border border-zinc-200 px-3 py-1.5 text-sm text-zinc-600"
+                                className="rounded border border-zinc-200 px-3 py-1.5 text-sm text-zinc-600 dark:border-zinc-600 dark:text-zinc-400"
                               >
                                 Cancel
                               </button>
@@ -402,19 +402,19 @@ export default function AdminDashboard() {
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addCategory()}
-                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400"
+                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
               />
-              <button onClick={addCategory} className="rounded-lg bg-zinc-900 px-3 py-2 text-sm text-white">
+              <button onClick={addCategory} className="rounded-lg bg-zinc-900 px-3 py-2 text-sm text-white dark:bg-white dark:text-zinc-900">
                 Add
               </button>
-              <button onClick={() => setShowCatAdd(false)} className="rounded-lg border border-zinc-200 px-3 py-2 text-sm text-zinc-600">
+              <button onClick={() => setShowCatAdd(false)} className="rounded-lg border border-zinc-200 px-3 py-2 text-sm text-zinc-600 dark:border-zinc-600 dark:text-zinc-400">
                 Cancel
               </button>
             </div>
           ) : (
             <button
               onClick={() => setShowCatAdd(true)}
-              className="flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100"
+              className="flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
             >
               <Plus size={14} /> Add Category
             </button>

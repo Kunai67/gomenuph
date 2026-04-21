@@ -30,6 +30,7 @@ const defaultSettings: CafeSettings = {
   tagline: 'Artisan coffee & fresh bites',
   template: 'basic',
   currency: '$',
+  theme: 'light',
 };
 
 const defaultAnalytics: Analytics = {
