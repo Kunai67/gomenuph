@@ -12,26 +12,26 @@ A simple, elegant SaaS platform enabling cafes and restaurants to create, manage
 **Goal**: Replace localStorage with Supabase for authentication and database
 
 **Micro Tasks**:
-- [ ] Install Supabase client library (`@supabase/supabase-js`, `@supabase/auth-helpers-nextjs`)
-- [ ] Create Supabase project and obtain credentials
-- [ ] Set up environment variables (`.env.local`)
-- [ ] Create database schema:
-  - [ ] `profiles` table (user metadata)
-  - [ ] `venues` table (cafe/restaurant details, owner_id FK)
-  - [ ] `menu_items` table (venue_id FK, all item fields)
-  - [ ] `categories` table (venue_id FK)
-  - [ ] `venue_settings` table (venue_id FK, template, currency, etc.)
-  - [ ] `analytics` table (venue_id FK, menu_views, item_clicks JSONB)
-- [ ] Set up Row Level Security (RLS) policies for all tables
-- [ ] Create Supabase Auth configuration
-- [ ] Build authentication pages:
-  - [ ] `/auth/login` - Email/password login
-  - [ ] `/auth/signup` - Registration with email verification
-  - [ ] `/auth/callback` - OAuth callback handler
-  - [ ] `/auth/reset-password` - Password reset flow
-- [ ] Create auth middleware for protected routes
-- [ ] Migrate `store.ts` to use Supabase client instead of localStorage
-- [ ] Add loading states and error handling for all DB operations
+- [✅] Install Supabase client library (`@supabase/supabase-js`, `@supabase/auth-helpers-nextjs`)
+- [✅] Create Supabase project and obtain credentials
+- [✅] Set up environment variables (`.env.local`)
+- [✅] Create database schema:
+  - [✅] `profiles` table (user metadata)
+  - [✅] `venues` table (cafe/restaurant details, owner_id FK)
+  - [✅] `menu_items` table (venue_id FK, all item fields)
+  - [✅] `categories` table (venue_id FK)
+  - [✅] `venue_settings` table (venue_id FK, template, currency, etc.)
+  - [✅] `analytics` table (venue_id FK, menu_views, item_clicks JSONB)
+- [✅] Set up Row Level Security (RLS) policies for all tables
+- [✅] Create Supabase Auth configuration
+- [✅] Build authentication pages:
+  - [✅] `/auth/login` - Email/password login
+  - [✅] `/auth/signup` - Registration with email verification
+  - [✅] `/auth/callback` - OAuth callback handler
+  - [✅] `/auth/reset-password` - Password reset flow
+- [✅] Create auth middleware for protected routes
+- [✅] Migrate `store.ts` to use Supabase client instead of localStorage
+- [✅] Add loading states and error handling for all DB operations
 - [ ] Test CRUD operations for all entities
 
 **Dependencies**: None  
@@ -43,22 +43,22 @@ A simple, elegant SaaS platform enabling cafes and restaurants to create, manage
 **Goal**: Allow users to own/manage multiple venues
 
 **Micro Tasks**:
-- [ ] Create venue selection/switcher component in admin dashboard
-- [ ] Add "Create New Venue" flow:
-  - [ ] Venue creation form (name, type, location, etc.)
-  - [ ] Automatic default categories/settings initialization
-  - [ ] Slug generation for public menu URLs
-- [ ] Update all admin pages to filter by selected venue
-- [ ] Create venue context provider for global venue state
-- [ ] Add venue switching without page reload
-- [ ] Build venue management page:
-  - [ ] List all user's venues
-  - [ ] Edit venue details
-  - [ ] Delete venue (with confirmation)
-  - [ ] Transfer ownership
-- [ ] Update public menu route to `/menu/[venue-slug]`
-- [ ] Add 404 page for non-existent venues
-- [ ] Implement venue-specific QR codes
+- [✅] Create venue selection/switcher component in admin dashboard
+- [✅] Add "Create New Venue" flow:
+  - [✅] Venue creation form (name, type, location, etc.)
+  - [✅] Automatic default categories/settings initialization
+  - [✅] Slug generation for public menu URLs
+- [✅] Update all admin pages to filter by selected venue (using `/admin/[venueId]/*` routes)
+- [N/A] Create venue context provider for global venue state (using URL params instead)
+- [✅] Add venue switching without page reload (slug-based routing)
+- [✅] Build venue management page:
+  - [✅] List all user's venues (`/admin`)
+  - [✅] Edit venue details (`/admin/[venueId]/settings`)
+  - [✅] Delete venue (with confirmation)
+  - [⏸️] Transfer ownership (deferred - not critical for MVP)
+- [✅] Update public menu route to `/menu/[venue-slug]`
+- [✅] Add 404 page for non-existent venues
+- [✅] Implement venue-specific QR codes
 
 **Dependencies**: 1.1 Supabase Integration  
 **Estimated Time**: 4-5 days

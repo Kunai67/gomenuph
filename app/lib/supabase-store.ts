@@ -303,9 +303,47 @@ export const supabaseStore = {
       .from('venues')
       .select('id')
       .eq('owner_id', user.id)
+      .order('created_at', { ascending: false })
       .limit(1);
 
     return venues && venues.length > 0 ? venues[0].id : null;
+  },
+
+  async getAllVenues(): Promise<Array<{ id: string; name: string; slug: string; tagline: string | null; created_at: string }>> {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    if (!user) return [];
+
+    const { data: venues } = await supabase
+      .from('venues')
+      .select('id, name, slug, tagline, created_at')
+      .eq('owner_id', user.id)
+      .order('created_at', { ascending: false });
+
+    return venues || [];
+  },
+
+  async getVenueSlug(venueId: string): Promise<string | null> {
+    const supabase = createClient();
+    const { data } = await supabase
+      .from('venues')
+      .select('slug')
+      .eq('id', venueId)
+      .single();
+
+    return data?.slug || null;
+  },
+
+  async getVenueBySlug(slug: string): Promise<string | null> {
+    const supabase = createClient();
+    const { data } = await supabase
+      .from('venues')
+      .select('id')
+      .eq('slug', slug)
+      .single();
+
+    return data?.id || null;
   },
 
   async createVenue(name: string, slug: string) {

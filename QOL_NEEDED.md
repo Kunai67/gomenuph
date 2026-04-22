@@ -1,0 +1,15 @@
+# Needs improvement
+- [] Add way to view passwords
+- [] Reset password works even for non-existent emails (should show error)
+- [] Better password requirements (currently just 6 characters)
+- [] Fix hydration errors (admin page)
+- [] Add "+" button under categories to add items
+- [] Add tooltips for buttons (admin page - dashboard)
+- [] Limit venues for free tier (currently unlimited)
+- [] Create automated tests for RLS and database operations
+- [] Add optional location details to cafes
+    - [] Possible Google Maps integration
+- [] My Venues on admin sidebar doesn't belong there (maybe change to a back button)
+- [] Remove excess controls on QR page
+    - [] Add way to export QR codes
+    - [] Add way to print QR codes

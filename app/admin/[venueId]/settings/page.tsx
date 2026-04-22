@@ -1,0 +1,239 @@
+'use client';
+
+import { use, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { createClient } from '../../../lib/supabase/client';
+import { Save, Trash2 } from 'lucide-react';
+
+interface VenueSettings {
+  name: string;
+  slug: string;
+  tagline: string;
+}
+
+export default function VenueSettingsPage({ params }: { params: Promise<{ venueId: string }> }) {
+  const { venueId } = use(params);
+  const router = useRouter();
+  
+  const [settings, setSettings] = useState<VenueSettings>({ name: '', slug: '', tagline: '' });
+  const [originalSlug, setOriginalSlug] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    const fetchVenue = async () => {
+      try {
+        const supabase = createClient();
+        const { data, error: fetchError } = await supabase
+          .from('venues')
+          .select('name, slug, tagline')
+          .eq('id', venueId)
+          .single();
+
+        if (fetchError) throw fetchError;
+
+        setSettings({
+          name: data.name,
+          slug: data.slug,
+          tagline: data.tagline || '',
+        });
+        setOriginalSlug(data.slug);
+        setLoading(false);
+      } catch (err: any) {
+        setError(err.message || 'Failed to load venue');
+        setLoading(false);
+      }
+    };
+    fetchVenue();
+  }, [venueId]);
+
+  const generateSlug = (name: string) => {
+    return name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  };
+
+  const handleNameChange = (value: string) => {
+    setSettings(prev => ({
+      ...prev,
+      name: value,
+      slug: prev.slug === generateSlug(prev.name) ? generateSlug(value) : prev.slug
+    }));
+  };
+
+  const handleSave = async () => {
+    setError(null);
+    setSuccess(false);
+
+    if (!settings.name.trim() || !settings.slug.trim()) {
+      setError('Name and slug are required');
+      return;
+    }
+
+    if (!/^[a-z0-9-]+$/.test(settings.slug)) {
+      setError('Slug can only contain lowercase letters, numbers, and hyphens');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const supabase = createClient();
+      
+      // Check if slug is taken by another venue
+      if (settings.slug !== originalSlug) {
+        const { data: existing } = await supabase
+          .from('venues')
+          .select('id')
+          .eq('slug', settings.slug)
+          .neq('id', venueId)
+          .single();
+
+        if (existing) {
+          setError('This slug is already taken');
+          setSaving(false);
+          return;
+        }
+      }
+
+      const { error: updateError } = await supabase
+        .from('venues')
+        .update({
+          name: settings.name.trim(),
+          slug: settings.slug.trim(),
+          tagline: settings.tagline.trim() || null,
+        })
+        .eq('id', venueId);
+
+      if (updateError) throw updateError;
+
+      setOriginalSlug(settings.slug);
+      setSuccess(true);
+      setTimeout(() => setSuccess(false), 3000);
+    } catch (err: any) {
+      setError(err.message || 'Failed to save venue');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!confirm(`Are you sure you want to delete "${settings.name}"? This will delete all menu items, categories, and analytics. This action cannot be undone.`)) {
+      return;
+    }
+
+    setDeleting(true);
+    try {
+      const supabase = createClient();
+      const { error: deleteError } = await supabase
+        .from('venues')
+        .delete()
+        .eq('id', venueId);
+
+      if (deleteError) throw deleteError;
+
+      router.push('/admin');
+    } catch (err: any) {
+      setError(err.message || 'Failed to delete venue');
+      setDeleting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <p className="text-zinc-500">Loading...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-6 text-zinc-900 dark:text-zinc-100">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
+        <h1 className="text-xl font-bold">Venue Settings</h1>
+        <p className="mt-1 text-sm text-zinc-500">Manage your venue details and settings.</p>
+      </div>
+
+      {error && (
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-800 dark:bg-red-900/20 dark:text-red-200">
+          {error}
+        </div>
+      )}
+
+      {success && (
+        <div className="rounded-2xl border border-green-200 bg-green-50 p-4 text-sm text-green-900 dark:border-green-800 dark:bg-green-900/20 dark:text-green-200">
+          Settings saved successfully!
+        </div>
+      )}
+
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
+        <h2 className="mb-4 font-semibold">Venue Details</h2>
+        
+        <div className="flex flex-col gap-4">
+          <div>
+            <label className="text-xs font-medium uppercase text-zinc-400">Venue Name</label>
+            <input
+              type="text"
+              value={settings.name}
+              onChange={(e) => handleNameChange(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              placeholder="My Awesome Cafe"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-medium uppercase text-zinc-400">URL Slug</label>
+            <input
+              type="text"
+              value={settings.slug}
+              onChange={(e) => setSettings({ ...settings, slug: e.target.value })}
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              placeholder="my-awesome-cafe"
+            />
+            <p className="mt-1 text-xs text-zinc-400">
+              Your menu will be at: {typeof window !== 'undefined' && window.location.origin}/menu/{settings.slug || 'your-slug'}
+            </p>
+          </div>
+
+          <div>
+            <label className="text-xs font-medium uppercase text-zinc-400">Tagline</label>
+            <input
+              type="text"
+              value={settings.tagline}
+              onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              placeholder="The best coffee in town"
+            />
+          </div>
+
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+          >
+            <Save size={16} />
+            {saving ? 'Saving...' : 'Save Changes'}
+          </button>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-red-200 bg-white p-6 shadow-sm dark:border-red-800 dark:bg-zinc-800">
+        <h2 className="mb-2 font-semibold text-red-900 dark:text-red-200">Danger Zone</h2>
+        <p className="mb-4 text-sm text-zinc-500">
+          Once you delete a venue, there is no going back. This will permanently delete all menu items, categories, and analytics.
+        </p>
+        <button
+          onClick={handleDelete}
+          disabled={deleting}
+          className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-100 disabled:opacity-50 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/30"
+        >
+          <Trash2 size={16} />
+          {deleting ? 'Deleting...' : 'Delete Venue'}
+        </button>
+      </div>
+    </div>
+  );
+}

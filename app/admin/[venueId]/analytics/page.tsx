@@ -1,18 +1,53 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { store } from '../../lib/store';
-import { Analytics, MenuItem } from '../../lib/types';
+import { use, useEffect, useState } from 'react';
+import { supabaseStore } from '../../../lib/supabase-store';
+import { Analytics, MenuItem } from '../../../lib/types';
 import { Eye, MousePointer, TrendingUp } from 'lucide-react';
 
-export default function AnalyticsPage() {
+export default function AnalyticsPage({ params }: { params: Promise<{ venueId: string }> }) {
+  const { venueId } = use(params);
+  
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [items, setItems] = useState<MenuItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setAnalytics(store.getAnalytics());
-    setItems(store.getItems());
-  }, []);
+    const fetchData = async () => {
+      try {
+        const [analyticsData, itemsData] = await Promise.all([
+          supabaseStore.getAnalytics(venueId),
+          supabaseStore.getItems(venueId),
+        ]);
+        setAnalytics(analyticsData);
+        setItems(itemsData);
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to load analytics');
+        console.error(err);
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [venueId]);
+
+  if (loading) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <p className="text-zinc-500">Loading...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-900 dark:border-red-800 dark:bg-red-900/20 dark:text-red-200">
+        <h2 className="font-semibold">Error</h2>
+        <p className="mt-1 text-sm">{error}</p>
+      </div>
+    );
+  }
 
   if (!analytics) return null;
 
