@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Coffee, BarChart3, QrCode, LayoutDashboard } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
+import LogoutButton from '../components/LogoutButton';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -52,6 +53,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 );
               })}
             </nav>
+            <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-700">
+              <LogoutButton />
+            </div>
           </div>
         </aside>
         <main className="flex-1">{children}</main>

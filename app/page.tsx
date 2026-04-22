@@ -21,10 +21,18 @@ export default function Home() {
           View Menu
         </Link>
         <Link
-          href="/admin"
+          href="/auth/login"
           className="flex h-12 items-center justify-center rounded-xl border border-zinc-200 bg-white px-8 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
         >
-          Admin Dashboard
+          Sign In
+        </Link>
+      </div>
+      <div className="mt-4">
+        <Link
+          href="/auth/signup"
+          className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+        >
+          Don&apos;t have an account? <span className="font-medium underline">Sign up</span>
         </Link>
       </div>
     </div>
