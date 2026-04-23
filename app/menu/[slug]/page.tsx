@@ -4,7 +4,7 @@ import { use, useEffect, useMemo, useState } from 'react';
 import { notFound } from 'next/navigation';
 import { supabaseStore } from '../../lib/supabase-store';
 import { MenuItem, Category, CafeSettings } from '../../lib/types';
-import ImageModal from '../../components/ImageModal';
+import ItemDetailModal from '../../components/ItemDetailModal';
 import { getOrCreateSessionId, getDeviceType } from '../../lib/analytics-utils';
 
 export default function MenuPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -13,7 +13,7 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
   const [categories, setCategories] = useState<Category[]>([]);
   const [settings, setSettings] = useState<CafeSettings | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [modalImage, setModalImage] = useState<string | null>(null);
+  const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [venueId, setVenueId] = useState<string | null>(null);
@@ -146,11 +146,16 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
   const layoutIsGrid = settings.layoutStyle === 'grid';
 
   const handleItemClick = async (item: MenuItem) => {
-    if (item.image) {
-      if (venueId) {
-        await supabaseStore.incrementItemClick(venueId, item.id);
-      }
-      setModalImage(item.image);
+    if (venueId) {
+      await supabaseStore.incrementItemClick(venueId, item.id);
+    }
+    setSelectedItem(item);
+  };
+
+  const handleItemKeyDown = (e: React.KeyboardEvent, item: MenuItem) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleItemClick(item);
     }
   };
 
@@ -167,16 +172,21 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
     <div className={`min-h-screen ${templateStyles[t]} ${fontClass}`} style={{
       fontFamily: settings.fontFamily || 'Inter',
     }}>
-      <header className="sticky top-0 z-30 border-b px-4 py-6 text-center backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b px-4 py-6 text-center backdrop-blur-md" role="banner">
         <h1 className="text-2xl font-bold tracking-tight">{settings.name}</h1>
-        <p className="mt-1 text-sm opacity-70">{settings.tagline}</p>
+        {settings.tagline && (
+          <p className="mt-1 text-sm opacity-70">{settings.tagline}</p>
+        )}
       </header>
 
-      <div className="mx-auto max-w-xl px-4 py-4">
-        <div className="flex gap-2 overflow-x-auto pb-2">
+      <nav className="mx-auto max-w-xl px-4 py-4" aria-label="Menu categories">
+        <div className="flex gap-2 overflow-x-auto pb-2" role="tablist">
           <button
             onClick={() => handleCategoryClick('all')}
-            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${activeCategory === 'all' ? activeChipStyles[t] : chipStyles[t]}`}
+            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-2 ${activeCategory === 'all' ? activeChipStyles[t] : chipStyles[t]}`}
+            role="tab"
+            aria-selected={activeCategory === 'all'}
+            aria-controls="menu-items"
           >
             All
           </button>
@@ -184,36 +194,43 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
             <button
               key={c.id}
               onClick={() => handleCategoryClick(c.id)}
-              className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${activeCategory === c.id ? activeChipStyles[t] : chipStyles[t]}`}
+              className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-2 ${activeCategory === c.id ? activeChipStyles[t] : chipStyles[t]}`}
+              role="tab"
+              aria-selected={activeCategory === c.id}
+              aria-controls="menu-items"
             >
               {c.name}
             </button>
           ))}
         </div>
-      </div>
+      </nav>
 
-      <main className="mx-auto max-w-xl px-4 pb-12">
+      <main className="mx-auto max-w-xl px-4 pb-12" id="menu-items" role="main">
         {categories.map((cat) => {
           const catItems = grouped[cat.id];
           if (!catItems || catItems.length === 0) return null;
           return (
-            <section key={cat.id} className="mb-8">
-              <h2 className="mb-3 text-lg font-semibold">{cat.name}</h2>
-              <div className={layoutIsGrid ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'}>
+            <section key={cat.id} className="mb-8" aria-labelledby={`category-${cat.id}`}>
+              <h2 id={`category-${cat.id}`} className="mb-3 text-lg font-semibold">{cat.name}</h2>
+              <div className={layoutIsGrid ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'} role="list">
                 {catItems.map((item) => (
                   <div
                     key={item.id}
-                    className={`flex items-start gap-3 p-3 ${cardStyles[t]} ${item.soldOut ? 'opacity-60' : ''}`}
+                    className={`flex items-start gap-3 p-3 ${cardStyles[t]} ${item.soldOut ? 'opacity-60' : ''} cursor-pointer transition hover:shadow-md focus-within:ring-2 focus-within:ring-offset-2`}
                     onClick={() => handleItemClick(item)}
+                    onKeyDown={(e) => handleItemKeyDown(e, item)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View details for ${item.name}, ${settings.currency}${item.price.toFixed(2)}${item.soldOut ? ', sold out' : ''}${item.popular ? ', popular item' : ''}`}
                   >
                     {item.image ? (
                       <img
                         src={item.image}
-                        alt={item.name}
+                        alt={`${item.name} photo`}
                         className="h-20 w-20 shrink-0 rounded-lg object-cover"
                       />
                     ) : (
-                      <div className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-lg ${t === 'modern' ? 'bg-zinc-800' : 'bg-zinc-100'}`}>
+                      <div className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-lg ${t === 'modern' ? 'bg-zinc-800' : 'bg-zinc-100'}`} aria-hidden="true">
                         <span className="text-xs opacity-40">No image</span>
                       </div>
                     )}
@@ -227,12 +244,12 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
                       <p className="mt-0.5 text-sm opacity-70">{item.description}</p>
                       <div className="mt-2 flex gap-2">
                         {item.soldOut && (
-                          <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${soldOutBadge[t]}`}>
+                          <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${soldOutBadge[t]}`} role="status" aria-label="Sold out">
                             Sold Out
                           </span>
                         )}
                         {item.popular && !item.soldOut && (
-                          <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${popularBadge[t]}`}>
+                          <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${popularBadge[t]}`} role="status" aria-label="Popular item">
                             Popular
                           </span>
                         )}
@@ -246,11 +263,11 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
         })}
       </main>
 
-      {modalImage && (
-        <ImageModal
-          src={modalImage}
-          alt="Item"
-          onClose={() => setModalImage(null)}
+      {selectedItem && settings && (
+        <ItemDetailModal
+          item={selectedItem}
+          currency={settings.currency}
+          onClose={() => setSelectedItem(null)}
         />
       )}
     </div>

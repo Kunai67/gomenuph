@@ -9,6 +9,8 @@ export interface MenuItem {
   soldOut: boolean;
   popular?: boolean;
   displayOrder?: number;
+  allergens?: string;
+  nutritionalInfo?: string;
 }
 
 export interface Category {

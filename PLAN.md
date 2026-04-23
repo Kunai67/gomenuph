@@ -164,18 +164,18 @@ A simple, elegant SaaS platform enabling cafes and restaurants to create, manage
 **Goal**: Simple, clean public menu experience
 
 **Micro Tasks**:
-- [ ] Improve item detail modal (already exists, enhance it):
-  - [ ] Show full-size image in modal
-  - [ ] Display full description
-  - [ ] Show allergen information field
-  - [ ] Add nutritional info field (optional)
-- [ ] Accessibility improvements:
-  - [ ] ARIA labels for all interactive elements
-  - [ ] Keyboard navigation support
-  - [ ] Screen reader optimization
-  - [ ] Focus indicators
-- [ ] Add basic Open Graph meta tags for sharing
-- [ ] Pagination for menus with 50+ items
+- [✅] Improve item detail modal (already exists, enhance it):
+  - [✅] Show full-size image in modal
+  - [✅] Display full description
+  - [✅] Show allergen information field
+  - [✅] Add nutritional info field (optional)
+- [✅] Accessibility improvements:
+  - [✅] ARIA labels for all interactive elements
+  - [✅] Keyboard navigation support
+  - [✅] Screen reader optimization
+  - [✅] Focus indicators
+- [✅] Add basic Open Graph meta tags for sharing
+- [⏸️] Pagination for menus with 50+ items (deferred - not critical for MVP)
 
 **Dependencies**: 1.2 Multi-Venue Architecture  
 **Estimated Time**: 2-3 days

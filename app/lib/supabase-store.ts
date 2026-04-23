@@ -474,6 +474,17 @@ export const supabaseStore = {
     return data?.id || null;
   },
 
+  async getVenueById(venueId: string) {
+    const supabase = createClient();
+    const { data } = await supabase
+      .from('venues')
+      .select('*')
+      .eq('id', venueId)
+      .single();
+
+    return data;
+  },
+
   async createVenue(name: string, slug: string) {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();

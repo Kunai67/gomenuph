@@ -26,3 +26,6 @@
 - [] Improve analytics charts for mobile and desktop
     - [] Device Breakdown labels are not visible
     - [] Needs to be stacked on desktop instead of square
+- [] Create test cases for everything
+    - CRUD, RLS, Authentication
+- [] Improve "X" button size and placement for ItemDetailModal
