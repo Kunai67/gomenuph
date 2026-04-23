@@ -8,11 +8,13 @@ export interface MenuItem {
   imagePath?: string;
   soldOut: boolean;
   popular?: boolean;
+  displayOrder?: number;
 }
 
 export interface Category {
   id: string;
   name: string;
+  displayOrder?: number;
 }
 
 export type TemplateType = 'basic' | 'modern' | 'warm' | 'elegant' | 'vibrant' | 'minimalist' | 'rustic';

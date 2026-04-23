@@ -119,18 +119,18 @@ A simple, elegant SaaS platform enabling cafes and restaurants to create, manage
 **Goal**: Improve menu editing experience
 
 **Micro Tasks**:
-- [ ] Add drag-and-drop reordering:
-  - [ ] Install `@dnd-kit/core` and `@dnd-kit/sortable`
-  - [ ] Implement category reordering
-  - [ ] Implement item reordering within categories
-  - [ ] Save order to database
-- [ ] Bulk operations:
-  - [ ] Select multiple items (checkboxes)
-  - [ ] Bulk delete
-  - [ ] Bulk category change
-  - [ ] Bulk mark as sold out/available
-- [ ] Duplicate menu items/categories
-- [ ] Import/export menu data (CSV/JSON)
+- [✅] Add drag-and-drop reordering:
+  - [✅] Install `@dnd-kit/core` and `@dnd-kit/sortable`
+  - [✅] Implement category reordering
+  - [✅] Implement item reordering within categories
+  - [✅] Save order to database
+- [✅] Bulk operations:
+  - [✅] Select multiple items (checkboxes)
+  - [✅] Bulk delete
+  - [✅] Bulk category change
+  - [✅] Bulk mark as sold out/available
+- [✅] Duplicate menu items/categories
+- [⏸️] Import/export menu data (CSV/JSON) - deferred for MVP
 
 **Dependencies**: 1.1 Supabase Integration  
 **Estimated Time**: 4-5 days

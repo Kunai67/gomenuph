@@ -147,6 +147,7 @@ export const supabaseStore = {
     return (data || []).map((c) => ({
       id: c.id,
       name: c.name,
+      displayOrder: c.display_order,
     }));
   },
 
@@ -202,6 +203,7 @@ export const supabaseStore = {
       imagePath: item.image_path || undefined,
       soldOut: item.sold_out,
       popular: item.popular || false,
+      displayOrder: item.display_order,
     }));
   },
 
@@ -410,5 +412,106 @@ export const supabaseStore = {
     );
 
     return venue.id;
+  },
+
+  async bulkDeleteItems(venueId: string, itemIds: string[]) {
+    const supabase = createClient();
+    await supabase
+      .from('menu_items')
+      .delete()
+      .in('id', itemIds)
+      .eq('venue_id', venueId);
+  },
+
+  async bulkUpdateItems(venueId: string, itemIds: string[], updates: Partial<MenuItem>) {
+    const supabase = createClient();
+    const dbUpdates: any = {};
+    
+    if (updates.categoryId !== undefined) dbUpdates.category_id = updates.categoryId;
+    if (updates.soldOut !== undefined) dbUpdates.sold_out = updates.soldOut;
+    if (updates.popular !== undefined) dbUpdates.popular = updates.popular;
+    
+    for (const id of itemIds) {
+      await supabase
+        .from('menu_items')
+        .update(dbUpdates)
+        .eq('id', id)
+        .eq('venue_id', venueId);
+    }
+  },
+
+  async duplicateItem(venueId: string, itemId: string): Promise<string> {
+    const supabase = createClient();
+    const { data: item } = await supabase
+      .from('menu_items')
+      .select('*')
+      .eq('id', itemId)
+      .eq('venue_id', venueId)
+      .single();
+
+    if (!item) throw new Error('Item not found');
+
+    const newId = crypto.randomUUID();
+    await supabase.from('menu_items').insert({
+      id: newId,
+      venue_id: venueId,
+      category_id: item.category_id,
+      name: `${item.name} (Copy)`,
+      description: item.description,
+      price: item.price,
+      image: item.image,
+      image_path: item.image_path,
+      sold_out: item.sold_out,
+      popular: item.popular,
+      display_order: item.display_order + 1,
+    });
+
+    return newId;
+  },
+
+  async duplicateCategory(venueId: string, categoryId: string): Promise<string> {
+    const supabase = createClient();
+    const { data: category } = await supabase
+      .from('categories')
+      .select('*')
+      .eq('id', categoryId)
+      .eq('venue_id', venueId)
+      .single();
+
+    if (!category) throw new Error('Category not found');
+
+    const newId = crypto.randomUUID();
+    await supabase.from('categories').insert({
+      id: newId,
+      venue_id: venueId,
+      name: `${category.name} (Copy)`,
+      display_order: category.display_order + 1,
+    });
+
+    const { data: items } = await supabase
+      .from('menu_items')
+      .select('*')
+      .eq('category_id', categoryId)
+      .eq('venue_id', venueId);
+
+    if (items && items.length > 0) {
+      const newItems = items.map((item) => ({
+        id: crypto.randomUUID(),
+        venue_id: venueId,
+        category_id: newId,
+        name: item.name,
+        description: item.description,
+        price: item.price,
+        image: item.image,
+        image_path: item.image_path,
+        sold_out: item.sold_out,
+        popular: item.popular,
+        display_order: item.display_order,
+      }));
+
+      await supabase.from('menu_items').insert(newItems);
+    }
+
+    return newId;
   },
 };

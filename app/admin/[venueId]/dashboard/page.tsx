@@ -4,9 +4,172 @@ import { use, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabaseStore } from '../../../lib/supabase-store';
 import { MenuItem, Category, CafeSettings } from '../../../lib/types';
-import { Pencil, Trash2, Plus, Save, X, Eye, EyeOff, ChevronDown, ChevronUp, Image as ImageIcon } from 'lucide-react';
+import { Pencil, Trash2, Plus, Save, X, Eye, EyeOff, ChevronDown, ChevronUp, Image as ImageIcon, GripVertical, Copy, CheckSquare, Square } from 'lucide-react';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import ImageUpload from '../../../components/ImageUpload';
 import ImageGallery from '../../../components/ImageGallery';
+
+interface SortableCategoryProps {
+  id: string;
+  cat: Category;
+  catItems: MenuItem[];
+  expanded: boolean;
+  editingCatId: string | null;
+  bulkMode: boolean;
+  toggleCat: (id: string) => void;
+  renameCategory: (id: string, name: string) => void;
+  selectAllInCategory: (id: string) => void;
+  duplicateCategory: (id: string) => void;
+  setEditingCatId: (id: string | null) => void;
+  deleteCategory: (id: string) => void;
+  children: React.ReactNode;
+}
+
+function SortableCategory({
+  id,
+  cat,
+  catItems,
+  expanded,
+  editingCatId,
+  bulkMode,
+  toggleCat,
+  renameCategory,
+  selectAllInCategory,
+  duplicateCategory,
+  setEditingCatId,
+  deleteCategory,
+  children,
+}: SortableCategoryProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} {...attributes} className="rounded-xl border border-zinc-200 dark:border-zinc-700">
+      <div className="flex items-start">
+        <button {...listeners} className="cursor-grab active:cursor-grabbing p-3 text-zinc-400 hover:text-zinc-600">
+          <GripVertical size={16} />
+        </button>
+        <button
+          onClick={() => toggleCat(cat.id)}
+          className="flex flex-1 items-center justify-between py-3 pr-4 text-left"
+        >
+          <div className="flex items-center gap-2">
+            {editingCatId === cat.id ? (
+              <input
+                autoFocus
+                defaultValue={cat.name}
+                onBlur={(e) => renameCategory(cat.id, e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') renameCategory(cat.id, (e.target as HTMLInputElement).value);
+                }}
+                className="rounded border border-zinc-300 px-2 py-1 text-sm font-semibold dark:border-zinc-600 dark:bg-zinc-700"
+                onClick={(e) => e.stopPropagation()}
+              />
+            ) : (
+              <span className="font-semibold">{cat.name}</span>
+            )}
+            <span className="text-xs text-zinc-400">({catItems.length})</span>
+          </div>
+          <div className="flex items-center gap-2">
+            {bulkMode && catItems.length > 0 && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  selectAllInCategory(cat.id);
+                }}
+                className="rounded p-1 text-xs text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/20"
+              >
+                Select all
+              </button>
+            )}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                duplicateCategory(cat.id);
+              }}
+              className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
+              title="Duplicate category"
+            >
+              <Copy size={14} />
+            </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setEditingCatId(cat.id);
+              }}
+              className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
+            >
+              <Pencil size={14} />
+            </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                deleteCategory(cat.id);
+              }}
+              className="rounded p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600"
+            >
+              <Trash2 size={14} />
+            </button>
+            {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          </div>
+        </button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function SortableItem({ id, children }: { id: string; children: React.ReactNode }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+  } = useSortable({ id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} {...attributes} className="flex items-center gap-3 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-700">
+      <button {...listeners} className="cursor-grab active:cursor-grabbing p-1 text-zinc-400 hover:text-zinc-600">
+        <GripVertical size={16} />
+      </button>
+      {children}
+    </div>
+  );
+}
 
 export default function AdminDashboard({ params }: { params: Promise<{ venueId: string }> }) {
   const { venueId } = use(params);
@@ -27,6 +190,15 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
   const [showImageUpload, setShowImageUpload] = useState(false);
   const [showImageGallery, setShowImageGallery] = useState(false);
   const [imageTarget, setImageTarget] = useState<'new' | 'edit' | null>(null);
+  const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
+  const [bulkMode, setBulkMode] = useState(false);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   const refresh = useCallback(async () => {
     if (!venueId) return;
@@ -154,6 +326,94 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
     setExpandedCats((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const handleCategoryDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = categories.findIndex((c) => c.id === active.id);
+    const newIndex = categories.findIndex((c) => c.id === over.id);
+
+    const reordered = arrayMove(categories, oldIndex, newIndex);
+    setCategories(reordered);
+    await supabaseStore.saveCategories(venueId!, reordered);
+  };
+
+  const handleItemDragEnd = async (event: DragEndEvent, categoryId: string) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const catItems = items.filter((i) => i.categoryId === categoryId);
+    const oldIndex = catItems.findIndex((i) => i.id === active.id);
+    const newIndex = catItems.findIndex((i) => i.id === over.id);
+
+    const reordered = arrayMove(catItems, oldIndex, newIndex);
+    const otherItems = items.filter((i) => i.categoryId !== categoryId);
+    const allItems = [...otherItems, ...reordered];
+    
+    setItems(allItems);
+    await supabaseStore.saveItems(venueId!, allItems);
+  };
+
+  const toggleItemSelection = (itemId: string) => {
+    setSelectedItems((prev) => {
+      const next = new Set(prev);
+      if (next.has(itemId)) {
+        next.delete(itemId);
+      } else {
+        next.add(itemId);
+      }
+      return next;
+    });
+  };
+
+  const selectAllInCategory = (categoryId: string) => {
+    const catItems = items.filter((i) => i.categoryId === categoryId);
+    setSelectedItems((prev) => {
+      const next = new Set(prev);
+      catItems.forEach((item) => next.add(item.id));
+      return next;
+    });
+  };
+
+  const deselectAll = () => {
+    setSelectedItems(new Set());
+  };
+
+  const bulkDelete = async () => {
+    if (selectedItems.size === 0) return;
+    if (!confirm(`Delete ${selectedItems.size} item(s)?`)) return;
+
+    await supabaseStore.bulkDeleteItems(venueId!, Array.from(selectedItems));
+    await refresh();
+    setSelectedItems(new Set());
+  };
+
+  const bulkChangeCategory = async (newCategoryId: string) => {
+    if (selectedItems.size === 0) return;
+
+    await supabaseStore.bulkUpdateItems(venueId!, Array.from(selectedItems), { categoryId: newCategoryId });
+    await refresh();
+    setSelectedItems(new Set());
+  };
+
+  const bulkToggleSoldOut = async (soldOut: boolean) => {
+    if (selectedItems.size === 0) return;
+
+    await supabaseStore.bulkUpdateItems(venueId!, Array.from(selectedItems), { soldOut });
+    await refresh();
+    setSelectedItems(new Set());
+  };
+
+  const duplicateItem = async (itemId: string) => {
+    await supabaseStore.duplicateItem(venueId!, itemId);
+    await refresh();
+  };
+
+  const duplicateCategory = async (categoryId: string) => {
+    await supabaseStore.duplicateCategory(venueId!, categoryId);
+    await refresh();
+  };
+
   return (
     <div className="flex flex-col gap-6 text-zinc-900 dark:text-zinc-100">
       <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
@@ -232,13 +492,78 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
       <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-semibold">Menu Items</h2>
-          <button
-            onClick={() => setShowAdd((s) => !s)}
-            className="flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
-          >
-            <Plus size={14} /> Add Item
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                setBulkMode(!bulkMode);
+                if (bulkMode) setSelectedItems(new Set());
+              }}
+              className={`flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium ${
+                bulkMode
+                  ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200'
+                  : 'border border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700'
+              }`}
+            >
+              {bulkMode ? <CheckSquare size={14} /> : <Square size={14} />} Bulk Edit
+            </button>
+            <button
+              onClick={() => setShowAdd((s) => !s)}
+              className="flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+            >
+              <Plus size={14} /> Add Item
+            </button>
+          </div>
         </div>
+
+        {bulkMode && selectedItems.size > 0 && (
+          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-900/20">
+            <span className="text-sm font-medium text-blue-900 dark:text-blue-200">
+              {selectedItems.size} selected
+            </span>
+            <button
+              onClick={deselectAll}
+              className="text-sm text-blue-700 underline hover:text-blue-900 dark:text-blue-300"
+            >
+              Deselect all
+            </button>
+            <div className="ml-auto flex gap-2">
+              <select
+                onChange={(e) => {
+                  if (e.target.value) {
+                    bulkChangeCategory(e.target.value);
+                    e.target.value = '';
+                  }
+                }}
+                className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-700"
+              >
+                <option value="">Move to category...</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={() => bulkToggleSoldOut(true)}
+                className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-600 dark:hover:bg-zinc-700"
+              >
+                Mark Sold Out
+              </button>
+              <button
+                onClick={() => bulkToggleSoldOut(false)}
+                className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-600 dark:hover:bg-zinc-700"
+              >
+                Mark Available
+              </button>
+              <button
+                onClick={bulkDelete}
+                className="rounded-lg bg-red-600 px-3 py-1.5 text-sm text-white hover:bg-red-700"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        )}
 
         {showAdd && (
           <div className="mb-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800">
@@ -344,63 +669,51 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
           </div>
         )}
 
-        <div className="flex flex-col gap-4">
-          {categories.map((cat) => {
-            const catItems = items.filter((i) => i.categoryId === cat.id);
-            const expanded = expandedCats[cat.id] ?? true;
-            return (
-              <div key={cat.id} className="rounded-xl border border-zinc-200 dark:border-zinc-700">
-                <button
-                  onClick={() => toggleCat(cat.id)}
-                  className="flex w-full items-center justify-between px-4 py-3 text-left"
-                >
-                  <div className="flex items-center gap-2">
-                    {editingCatId === cat.id ? (
-                      <input
-                        autoFocus
-                        defaultValue={cat.name}
-                        onBlur={(e) => renameCategory(cat.id, e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') renameCategory(cat.id, (e.target as HTMLInputElement).value);
-                        }}
-                        className="rounded border border-zinc-300 px-2 py-1 text-sm font-semibold dark:border-zinc-600 dark:bg-zinc-700"
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    ) : (
-                      <span className="font-semibold">{cat.name}</span>
-                    )}
-                    <span className="text-xs text-zinc-400">({catItems.length})</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEditingCatId(cat.id);
-                      }}
-                      className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
-                    >
-                      <Pencil size={14} />
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        deleteCategory(cat.id);
-                      }}
-                      className="rounded p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                    {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                  </div>
-                </button>
-                {expanded && (
-                  <div className="border-t border-zinc-100 dark:border-zinc-700">
-                    {catItems.length === 0 && (
-                      <p className="px-4 py-3 text-sm text-zinc-400">No items in this category.</p>
-                    )}
-                    {catItems.map((item) => (
-                      <div key={item.id} className="flex items-center gap-3 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-700">
-                        {editingItem?.id === item.id ? (
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleCategoryDragEnd}>
+          <SortableContext items={categories.map((c) => c.id)} strategy={verticalListSortingStrategy}>
+            <div className="flex flex-col gap-4">
+              {categories.map((cat) => {
+                const catItems = items.filter((i) => i.categoryId === cat.id);
+                const expanded = expandedCats[cat.id] ?? true;
+
+                return (
+                  <SortableCategory
+                    key={cat.id}
+                    id={cat.id}
+                    cat={cat}
+                    catItems={catItems}
+                    expanded={expanded}
+                    editingCatId={editingCatId}
+                    bulkMode={bulkMode}
+                    toggleCat={toggleCat}
+                    renameCategory={renameCategory}
+                    selectAllInCategory={selectAllInCategory}
+                    duplicateCategory={duplicateCategory}
+                    setEditingCatId={setEditingCatId}
+                    deleteCategory={deleteCategory}
+                  >
+                    {expanded && (
+                      <div className="border-t border-zinc-100 dark:border-zinc-700">
+                        {catItems.length === 0 && (
+                          <p className="px-4 py-3 text-sm text-zinc-400">No items in this category.</p>
+                        )}
+                        <DndContext
+                          sensors={sensors}
+                          collisionDetection={closestCenter}
+                          onDragEnd={(event) => handleItemDragEnd(event, cat.id)}
+                        >
+                          <SortableContext items={catItems.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+                            {catItems.map((item) => (
+                              <SortableItem key={item.id} id={item.id}>
+                                {bulkMode && (
+                                  <input
+                                    type="checkbox"
+                                    checked={selectedItems.has(item.id)}
+                                    onChange={() => toggleItemSelection(item.id)}
+                                    className="h-4 w-4 rounded border-zinc-300"
+                                  />
+                                )}
+                                {editingItem?.id === item.id ? (
                           <div className="grid flex-1 gap-2 sm:grid-cols-2">
                             <input
                               value={editingItem.name}
@@ -478,44 +791,55 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
                               </div>
                               <p className="text-xs text-zinc-500">{item.description}</p>
                             </div>
-                            <div className="flex items-center gap-1">
-                              <button
-                                onClick={() => togglePopular(item.id)}
-                                className={`rounded p-1.5 ${item.popular ? 'bg-rose-100 text-rose-700' : 'text-zinc-400 hover:bg-zinc-100'}`}
-                                title="Toggle Popular"
-                              >
-                                <Eye size={14} />
-                              </button>
-                              <button
-                                onClick={() => toggleSoldOut(item.id)}
-                                className={`rounded p-1.5 ${item.soldOut ? 'bg-zinc-200 text-zinc-600' : 'text-zinc-400 hover:bg-zinc-100'}`}
-                                title="Toggle Sold Out"
-                              >
-                                {item.soldOut ? <EyeOff size={14} /> : <Eye size={14} />}
-                              </button>
-                              <button
-                                onClick={() => setEditingItem(item)}
-                                className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
-                              >
-                                <Pencil size={14} />
-                              </button>
-                              <button
-                                onClick={() => deleteItem(item.id)}
-                                className="rounded p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600"
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </div>
-                          </>
-                        )}
+                                  <div className="flex items-center gap-1">
+                                    <button
+                                      onClick={() => duplicateItem(item.id)}
+                                      className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                                      title="Duplicate item"
+                                    >
+                                      <Copy size={14} />
+                                    </button>
+                                    <button
+                                      onClick={() => togglePopular(item.id)}
+                                      className={`rounded p-1.5 ${item.popular ? 'bg-rose-100 text-rose-700' : 'text-zinc-400 hover:bg-zinc-100'}`}
+                                      title="Toggle Popular"
+                                    >
+                                      <Eye size={14} />
+                                    </button>
+                                    <button
+                                      onClick={() => toggleSoldOut(item.id)}
+                                      className={`rounded p-1.5 ${item.soldOut ? 'bg-zinc-200 text-zinc-600' : 'text-zinc-400 hover:bg-zinc-100'}`}
+                                      title="Toggle Sold Out"
+                                    >
+                                      {item.soldOut ? <EyeOff size={14} /> : <Eye size={14} />}
+                                    </button>
+                                    <button
+                                      onClick={() => setEditingItem(item)}
+                                      className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                                    >
+                                      <Pencil size={14} />
+                                    </button>
+                                    <button
+                                      onClick={() => deleteItem(item.id)}
+                                      className="rounded p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600"
+                                    >
+                                      <Trash2 size={14} />
+                                    </button>
+                                  </div>
+                                </>
+                              )}
+                              </SortableItem>
+                            ))}
+                          </SortableContext>
+                        </DndContext>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                    )}
+                  </SortableCategory>
+                );
+              })}
+            </div>
+          </SortableContext>
+        </DndContext>
 
         <div className="mt-4">
           {showCatAdd ? (
