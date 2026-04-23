@@ -20,3 +20,6 @@
     - Find menu inspiration online for format
     - Note: 7 distinct templates now available with different layouts/styles
 - [] Add simple AI background remover for images
+- [] Do not show image URL when the photo is uploaded
+- [] Add proper modals
+    - Admin/Dashboard/Image Upload

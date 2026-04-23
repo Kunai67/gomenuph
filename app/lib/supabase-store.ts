@@ -40,6 +40,7 @@ export interface Database {
           description: string | null;
           price: number;
           image: string | null;
+          image_path: string | null;
           sold_out: boolean;
           popular: boolean;
           display_order: number;
@@ -198,6 +199,7 @@ export const supabaseStore = {
       price: Number(item.price),
       categoryId: item.category_id || '',
       image: item.image || '',
+      imagePath: item.image_path || undefined,
       soldOut: item.sold_out,
       popular: item.popular || false,
     }));
@@ -228,6 +230,7 @@ export const supabaseStore = {
         description: item.description,
         price: item.price,
         image: item.image || null,
+        image_path: item.imagePath || null,
         sold_out: item.soldOut,
         popular: item.popular || false,
         display_order: i,

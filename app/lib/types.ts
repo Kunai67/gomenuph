@@ -5,6 +5,7 @@ export interface MenuItem {
   price: number;
   categoryId: string;
   image?: string;
+  imagePath?: string;
   soldOut: boolean;
   popular?: boolean;
 }

@@ -4,7 +4,9 @@ import { use, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabaseStore } from '../../../lib/supabase-store';
 import { MenuItem, Category, CafeSettings } from '../../../lib/types';
-import { Pencil, Trash2, Plus, Save, X, Eye, EyeOff, ChevronDown, ChevronUp } from 'lucide-react';
+import { Pencil, Trash2, Plus, Save, X, Eye, EyeOff, ChevronDown, ChevronUp, Image as ImageIcon } from 'lucide-react';
+import ImageUpload from '../../../components/ImageUpload';
+import ImageGallery from '../../../components/ImageGallery';
 
 export default function AdminDashboard({ params }: { params: Promise<{ venueId: string }> }) {
   const { venueId } = use(params);
@@ -22,6 +24,9 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
   const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showImageUpload, setShowImageUpload] = useState(false);
+  const [showImageGallery, setShowImageGallery] = useState(false);
+  const [imageTarget, setImageTarget] = useState<'new' | 'edit' | null>(null);
 
   const refresh = useCallback(async () => {
     if (!venueId) return;
@@ -264,12 +269,39 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
                   </option>
                 ))}
               </select>
-              <input
-                placeholder="Image URL (optional)"
-                value={newItem.image || ''}
-                onChange={(e) => setNewItem({ ...newItem, image: e.target.value })}
-                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-              />
+              <div className="flex flex-col gap-2">
+                <div className="flex gap-2">
+                  <input
+                    placeholder="Image URL (optional)"
+                    value={newItem.image || ''}
+                    onChange={(e) => setNewItem({ ...newItem, image: e.target.value })}
+                    className="flex-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setImageTarget('new');
+                      setShowImageUpload(true);
+                    }}
+                    className="rounded-lg border border-zinc-200 px-3 py-2 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
+                  >
+                    <ImageIcon size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setImageTarget('new');
+                      setShowImageGallery(true);
+                    }}
+                    className="rounded-lg border border-zinc-200 px-3 py-2 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
+                  >
+                    Gallery
+                  </button>
+                </div>
+                {newItem.image && (
+                  <img src={newItem.image} alt="Preview" className="h-20 w-20 rounded-lg object-cover" />
+                )}
+              </div>
               <input
                 placeholder="Description"
                 value={newItem.description || ''}
@@ -387,12 +419,39 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
                               onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
                               className="rounded border border-zinc-200 px-2 py-1 text-sm sm:col-span-2"
                             />
-                            <input
-                              value={editingItem.image || ''}
-                              onChange={(e) => setEditingItem({ ...editingItem, image: e.target.value })}
-                              className="rounded border border-zinc-200 px-2 py-1 text-sm sm:col-span-2"
-                              placeholder="Image URL"
-                            />
+                            <div className="flex flex-col gap-2 sm:col-span-2">
+                              <div className="flex gap-2">
+                                <input
+                                  value={editingItem.image || ''}
+                                  onChange={(e) => setEditingItem({ ...editingItem, image: e.target.value })}
+                                  className="flex-1 rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
+                                  placeholder="Image URL"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setImageTarget('edit');
+                                    setShowImageUpload(true);
+                                  }}
+                                  className="rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
+                                >
+                                  <ImageIcon size={14} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setImageTarget('edit');
+                                    setShowImageGallery(true);
+                                  }}
+                                  className="rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
+                                >
+                                  Gallery
+                                </button>
+                              </div>
+                              {editingItem.image && (
+                                <img src={editingItem.image} alt="Preview" className="h-16 w-16 rounded object-cover" />
+                              )}
+                            </div>
                             <div className="flex gap-2 sm:col-span-2">
                               <button
                                 onClick={() => saveItem(editingItem)}
@@ -486,6 +545,69 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
           )}
         </div>
       </div>
+
+      {showImageUpload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-700 dark:bg-zinc-800">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="font-semibold">Upload Image</h3>
+              <button
+                onClick={() => {
+                  setShowImageUpload(false);
+                  setImageTarget(null);
+                }}
+                className="rounded p-1 hover:bg-zinc-100 dark:hover:bg-zinc-700"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <ImageUpload
+              venueId={venueId}
+              onImageUploaded={(url, path) => {
+                if (imageTarget === 'new') {
+                  setNewItem({ ...newItem, image: url, imagePath: path });
+                } else if (imageTarget === 'edit' && editingItem) {
+                  setEditingItem({ ...editingItem, image: url, imagePath: path });
+                }
+                setShowImageUpload(false);
+                setImageTarget(null);
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {showImageGallery && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-3xl rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-700 dark:bg-zinc-800">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="font-semibold">Image Gallery</h3>
+              <button
+                onClick={() => {
+                  setShowImageGallery(false);
+                  setImageTarget(null);
+                }}
+                className="rounded p-1 hover:bg-zinc-100 dark:hover:bg-zinc-700"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <ImageGallery
+              venueId={venueId}
+              selectedImage={imageTarget === 'new' ? newItem.image : editingItem?.image}
+              onImageSelected={(url, path) => {
+                if (imageTarget === 'new') {
+                  setNewItem({ ...newItem, image: url, imagePath: path });
+                } else if (imageTarget === 'edit' && editingItem) {
+                  setEditingItem({ ...editingItem, image: url, imagePath: path });
+                }
+                setShowImageGallery(false);
+                setImageTarget(null);
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

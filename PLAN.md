@@ -102,16 +102,16 @@ A simple, elegant SaaS platform enabling cafes and restaurants to create, manage
 **Goal**: Professional image handling for menu items
 
 **Micro Tasks**:
-- [ ] Integrate Supabase Storage for images
-- [ ] Image upload component with drag-and-drop
-- [ ] Image preview before upload
-- [ ] Image compression before upload (optimize for web)
-- [ ] Basic image cropping tool
-- [ ] Delete/replace images
-- [ ] Image gallery for reusing uploaded images
+- [✅] Integrate Supabase Storage for images
+- [✅] Image upload component with drag-and-drop
+- [✅] Image preview before upload
+- [✅] Image compression before upload (optimize for web)
+- [✅] Basic image cropping tool
+- [✅] Delete/replace images
+- [✅] Image gallery for reusing uploaded images
 
 **Dependencies**: 1.1 Supabase Integration  
-**Estimated Time**: 3-4 days
+**Estimated Time**: 3-4 days  
 
 ---
 
