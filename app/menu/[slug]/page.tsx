@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { supabaseStore } from '../../lib/supabase-store';
 import { MenuItem, Category, CafeSettings } from '../../lib/types';
 import ImageModal from '../../components/ImageModal';
+import { getOrCreateSessionId, getDeviceType } from '../../lib/analytics-utils';
 
 export default function MenuPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -15,24 +16,28 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
   const [modalImage, setModalImage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [venueId, setVenueId] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const venueId = await supabaseStore.getVenueBySlug(slug);
-        if (!venueId) {
+        const fetchedVenueId = await supabaseStore.getVenueBySlug(slug);
+        if (!fetchedVenueId) {
           notFound();
           return;
         }
+        setVenueId(fetchedVenueId);
         const [itemsData, categoriesData, settingsData] = await Promise.all([
-          supabaseStore.getItems(venueId),
-          supabaseStore.getCategories(venueId),
-          supabaseStore.getSettings(venueId),
+          supabaseStore.getItems(fetchedVenueId),
+          supabaseStore.getCategories(fetchedVenueId),
+          supabaseStore.getSettings(fetchedVenueId),
         ]);
         setItems(itemsData);
         setCategories(categoriesData);
         setSettings(settingsData);
-        await supabaseStore.incrementMenuViews(venueId);
+        const sessionId = getOrCreateSessionId();
+        const deviceType = getDeviceType();
+        await supabaseStore.trackMenuView(fetchedVenueId, sessionId, deviceType);
         setLoading(false);
       } catch (err) {
         setError('Failed to load menu');
@@ -142,11 +147,19 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
 
   const handleItemClick = async (item: MenuItem) => {
     if (item.image) {
-      const venueId = await supabaseStore.getVenueBySlug(slug);
       if (venueId) {
         await supabaseStore.incrementItemClick(venueId, item.id);
       }
       setModalImage(item.image);
+    }
+  };
+
+  const handleCategoryClick = async (categoryId: string) => {
+    setActiveCategory(categoryId);
+    if (venueId && categoryId !== 'all') {
+      const sessionId = getOrCreateSessionId();
+      const deviceType = getDeviceType();
+      await supabaseStore.trackMenuView(venueId, sessionId, deviceType, categoryId);
     }
   };
 
@@ -162,7 +175,7 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
       <div className="mx-auto max-w-xl px-4 py-4">
         <div className="flex gap-2 overflow-x-auto pb-2">
           <button
-            onClick={() => setActiveCategory('all')}
+            onClick={() => handleCategoryClick('all')}
             className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${activeCategory === 'all' ? activeChipStyles[t] : chipStyles[t]}`}
           >
             All
@@ -170,7 +183,7 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
           {categories.map((c) => (
             <button
               key={c.id}
-              onClick={() => setActiveCategory(c.id)}
+              onClick={() => handleCategoryClick(c.id)}
               className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${activeCategory === c.id ? activeChipStyles[t] : chipStyles[t]}`}
             >
               {c.name}

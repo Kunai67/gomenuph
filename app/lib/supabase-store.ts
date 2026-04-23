@@ -1,5 +1,5 @@
 import { createClient } from './supabase/client';
-import { MenuItem, Category, CafeSettings, Analytics } from './types';
+import { MenuItem, Category, CafeSettings, Analytics, AnalyticsDateRange, AnalyticsHourly } from './types';
 
 export interface Database {
   public: {
@@ -264,12 +264,23 @@ export const supabaseStore = {
       .single();
 
     if (!data) {
-      return { menuViews: 0, itemClicks: {} };
+      return { 
+        menuViews: 0, 
+        itemClicks: {},
+        uniqueVisitors: 0,
+        categoryViews: {},
+        deviceBreakdown: { mobile: 0, desktop: 0, tablet: 0 },
+        sessionIds: []
+      };
     }
 
     return {
       menuViews: data.menu_views,
       itemClicks: data.item_clicks as Record<string, number>,
+      uniqueVisitors: data.unique_visitors || 0,
+      categoryViews: (data.category_views as Record<string, number>) || {},
+      deviceBreakdown: (data.device_breakdown as { mobile: number; desktop: number; tablet: number }) || { mobile: 0, desktop: 0, tablet: 0 },
+      sessionIds: data.session_ids || []
     };
   },
 
@@ -284,19 +295,24 @@ export const supabaseStore = {
       .eq('date', today)
       .single();
 
+    const updateData = {
+      menu_views: analytics.menuViews,
+      item_clicks: analytics.itemClicks,
+      unique_visitors: analytics.uniqueVisitors || 0,
+      category_views: analytics.categoryViews || {},
+      device_breakdown: analytics.deviceBreakdown || { mobile: 0, desktop: 0, tablet: 0 },
+      session_ids: analytics.sessionIds || []
+    };
+
     if (existing) {
       await supabase
         .from('analytics')
-        .update({
-          menu_views: analytics.menuViews,
-          item_clicks: analytics.itemClicks,
-        })
+        .update(updateData)
         .eq('id', existing.id);
     } else {
       await supabase.from('analytics').insert({
         venue_id: venueId,
-        menu_views: analytics.menuViews,
-        item_clicks: analytics.itemClicks,
+        ...updateData,
         date: today,
       });
     }
@@ -312,6 +328,97 @@ export const supabaseStore = {
     const analytics = await this.getAnalytics(venueId);
     analytics.itemClicks[itemId] = (analytics.itemClicks[itemId] || 0) + 1;
     await this.saveAnalytics(venueId, analytics);
+  },
+
+  async trackMenuView(venueId: string, sessionId: string, deviceType: 'mobile' | 'desktop' | 'tablet', categoryId?: string) {
+    const analytics = await this.getAnalytics(venueId);
+    analytics.menuViews += 1;
+    
+    if (!analytics.sessionIds!.includes(sessionId)) {
+      analytics.sessionIds!.push(sessionId);
+      analytics.uniqueVisitors = analytics.sessionIds!.length;
+    }
+    
+    if (analytics.deviceBreakdown) {
+      analytics.deviceBreakdown[deviceType] += 1;
+    }
+    
+    if (categoryId && analytics.categoryViews) {
+      analytics.categoryViews[categoryId] = (analytics.categoryViews[categoryId] || 0) + 1;
+    }
+    
+    await this.saveAnalytics(venueId, analytics);
+    await this.trackHourlyView(venueId);
+  },
+
+  async trackHourlyView(venueId: string) {
+    const supabase = createClient();
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
+    const hour = now.getHours();
+
+    const { data: existing } = await supabase
+      .from('analytics_hourly')
+      .select('id, views')
+      .eq('venue_id', venueId)
+      .eq('date', today)
+      .eq('hour', hour)
+      .single();
+
+    if (existing) {
+      await supabase
+        .from('analytics_hourly')
+        .update({ views: existing.views + 1 })
+        .eq('id', existing.id);
+    } else {
+      await supabase.from('analytics_hourly').insert({
+        venue_id: venueId,
+        date: today,
+        hour,
+        views: 1,
+      });
+    }
+  },
+
+  async getAnalyticsDateRange(venueId: string, startDate: string, endDate: string): Promise<AnalyticsDateRange[]> {
+    const supabase = createClient();
+    
+    const { data } = await supabase
+      .from('analytics')
+      .select('date, menu_views, unique_visitors, item_clicks')
+      .eq('venue_id', venueId)
+      .gte('date', startDate)
+      .lte('date', endDate)
+      .order('date', { ascending: true });
+
+    if (!data) return [];
+
+    return data.map(row => ({
+      date: row.date,
+      menuViews: row.menu_views,
+      uniqueVisitors: row.unique_visitors || 0,
+      itemClicks: Object.values(row.item_clicks as Record<string, number>).reduce((a, b) => a + b, 0)
+    }));
+  },
+
+  async getHourlyAnalytics(venueId: string, date: string): Promise<AnalyticsHourly[]> {
+    const supabase = createClient();
+    
+    const { data } = await supabase
+      .from('analytics_hourly')
+      .select('*')
+      .eq('venue_id', venueId)
+      .eq('date', date)
+      .order('hour', { ascending: true });
+
+    if (!data) return [];
+
+    return data.map(row => ({
+      venueId: row.venue_id,
+      date: row.date,
+      hour: row.hour,
+      views: row.views
+    }));
   },
 
   async getCurrentVenueId(): Promise<string | null> {

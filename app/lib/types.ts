@@ -36,6 +36,28 @@ export interface CafeSettings {
 export interface Analytics {
   menuViews: number;
   itemClicks: Record<string, number>;
+  uniqueVisitors?: number;
+  categoryViews?: Record<string, number>;
+  deviceBreakdown?: {
+    mobile: number;
+    desktop: number;
+    tablet: number;
+  };
+  sessionIds?: string[];
+}
+
+export interface AnalyticsHourly {
+  venueId: string;
+  date: string;
+  hour: number;
+  views: number;
+}
+
+export interface AnalyticsDateRange {
+  date: string;
+  menuViews: number;
+  uniqueVisitors: number;
+  itemClicks: number;
 }
 
 export interface Venue {

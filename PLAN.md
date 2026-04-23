@@ -141,19 +141,19 @@ A simple, elegant SaaS platform enabling cafes and restaurants to create, manage
 **Goal**: Provide actionable insights to venue owners
 
 **Micro Tasks**:
-- [ ] Install charting library (`recharts`)
-- [ ] Expand analytics data collection:
-  - [ ] Track unique visitors (session-based)
-  - [ ] Time spent on menu
-  - [ ] Category view counts
-  - [ ] Device type (mobile/desktop)
-- [ ] Build analytics visualizations:
-  - [ ] Menu views over time (line chart)
-  - [ ] Popular items (bar chart)
-  - [ ] Category performance (pie chart)
-  - [ ] Peak viewing hours heatmap
-- [ ] Add date range selector (7 days, 30 days, all time)
-- [ ] Export analytics reports (CSV)
+- [✅] Install charting library (`recharts`)
+- [✅] Expand analytics data collection:
+  - [✅] Track unique visitors (session-based)
+  - [⏸️] Time spent on menu (deferred - requires heartbeat mechanism)
+  - [✅] Category view counts
+  - [✅] Device type (mobile/desktop/tablet)
+- [✅] Build analytics visualizations:
+  - [✅] Menu views over time (line chart)
+  - [✅] Popular items (bar chart)
+  - [✅] Category performance (pie chart)
+  - [✅] Peak viewing hours heatmap
+- [✅] Add date range selector (7 days, 30 days, all time)
+- [✅] Export analytics reports (CSV)
 
 **Dependencies**: 1.1 Supabase Integration  
 **Estimated Time**: 4-5 days

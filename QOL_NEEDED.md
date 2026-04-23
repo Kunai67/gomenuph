@@ -23,3 +23,6 @@
 - [] Do not show image URL when the photo is uploaded
 - [] Add proper modals
     - Admin/Dashboard/Image Upload
+- [] Improve analytics charts for mobile and desktop
+    - [] Device Breakdown labels are not visible
+    - [] Needs to be stacked on desktop instead of square
