@@ -68,20 +68,28 @@ A simple, elegant SaaS platform enabling cafes and restaurants to create, manage
 ### **Phase 2: Template & Customization** 🟡 HIGH PRIORITY
 
 #### 2.1 Template System Enhancement
-**Goal**: Expand template library for better visual variety
+**Goal**: Dual strategy - Custom menus for local restaurants + Pre-made templates for free trial users
+
+**Strategy**:
+- **Local Established Restaurants** (Primary Market): Custom-designed menus tailored to their brand
+- **Outside Areas** (Free Trial Users): Pre-made template library for self-service onboarding
 
 **Micro Tasks**:
-- [ ] Design and implement new templates:
-  - [ ] **Elegant** - Fine dining aesthetic
-  - [ ] **Vibrant** - Bold colors, modern
-  - [ ] **Minimalist** - Ultra-clean, typography-focused
-  - [ ] **Rustic** - Warm, handcrafted feel
-- [ ] Create template preview gallery in admin
-- [ ] Add template switching with live preview
-- [ ] Implement basic customization options:
-  - [ ] Color scheme picker (primary/accent colors)
-  - [ ] Font selection (3-5 Google Fonts options)
-  - [ ] Layout options (grid vs list view)
+- [✅] Design and implement pre-made templates (for free trial users):
+  - [✅] **Elegant** - Fine dining aesthetic
+  - [✅] **Vibrant** - Bold colors, modern
+  - [✅] **Minimalist** - Ultra-clean, typography-focused
+  - [✅] **Rustic** - Warm, handcrafted feel
+- [✅] Create template preview gallery in admin
+- [✅] Add template switching with live preview
+- [✅] Implement basic customization options:
+  - [⏸️] Color scheme picker (primary/accent colors) - deferred
+  - [✅] Font selection (5 Google Fonts options)
+  - [✅] Layout options (grid vs list view)
+- [⏸️] Custom menu workflow for local restaurants (DEFERRED - focus on self-service model):
+  - [⏸️] Brand consultation checklist (logo, colors, style preferences)
+  - [⏸️] Custom template builder/editor (admin-only)
+  - [⏸️] Client approval workflow
 
 **Dependencies**: 1.2 Multi-Venue Architecture  
 **Estimated Time**: 4-5 days

@@ -18,6 +18,11 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-inter: var(--font-inter);
+  --font-playfair-display: var(--font-playfair-display);
+  --font-roboto: var(--font-roboto);
+  --font-lora: var(--font-lora);
+  --font-montserrat: var(--font-montserrat);
 }
 
 body {

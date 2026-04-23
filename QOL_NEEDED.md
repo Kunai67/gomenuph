@@ -9,7 +9,14 @@
 - [] Create automated tests for RLS and database operations
 - [] Add optional location details to cafes
     - [] Possible Google Maps integration
-- [] My Venues on admin sidebar doesn't belong there (maybe change to a back button)
+- [✅] My Venues on admin sidebar doesn't belong there (maybe change to a back button) - Changed to "Back to Venues" button
 - [] Remove excess controls on QR page
     - [] Add way to export QR codes
     - [] Add way to print QR codes
+- [✅] Add preview button for template type - Templates page added to sidebar
+- [✅] Add template preview - Template gallery with visual previews implemented
+- [✅] Make it easier to pick templates - Template selector with images at /admin/[venueId]/templates
+- [] Custom template formats instead of just color changes
+    - Find menu inspiration online for format
+    - Note: 7 distinct templates now available with different layouts/styles
+- [] Add simple AI background remover for images

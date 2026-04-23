@@ -80,39 +80,65 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
     basic: 'bg-white text-zinc-900',
     modern: 'bg-zinc-950 text-zinc-100',
     warm: 'bg-amber-50 text-amber-950',
+    elegant: 'bg-slate-50 text-slate-900',
+    vibrant: 'bg-gradient-to-br from-purple-50 to-pink-50 text-purple-900',
+    minimalist: 'bg-neutral-50 text-neutral-900',
+    rustic: 'bg-stone-100 text-stone-900',
   };
 
   const cardStyles: Record<string, string> = {
     basic: 'border border-zinc-200 rounded-xl bg-white',
     modern: 'border border-zinc-800 rounded-xl bg-zinc-900',
     warm: 'border border-amber-200 rounded-xl bg-white',
+    elegant: 'border border-slate-200 rounded-2xl bg-white shadow-sm',
+    vibrant: 'border-2 border-purple-200 rounded-2xl bg-white shadow-lg',
+    minimalist: 'border-b border-neutral-200 rounded-none bg-transparent',
+    rustic: 'border-2 border-stone-300 rounded-lg bg-amber-50/50',
   };
 
   const chipStyles: Record<string, string> = {
     basic: 'bg-zinc-100 text-zinc-700 border-zinc-200',
     modern: 'bg-zinc-800 text-zinc-300 border-zinc-700',
     warm: 'bg-amber-100 text-amber-800 border-amber-200',
+    elegant: 'bg-slate-100 text-slate-700 border-slate-200',
+    vibrant: 'bg-purple-100 text-purple-700 border-purple-200',
+    minimalist: 'bg-neutral-100 text-neutral-700 border-neutral-300',
+    rustic: 'bg-stone-200 text-stone-800 border-stone-300',
   };
 
   const activeChipStyles: Record<string, string> = {
     basic: 'bg-zinc-900 text-white border-zinc-900',
     modern: 'bg-white text-zinc-900 border-white',
     warm: 'bg-amber-800 text-white border-amber-800',
+    elegant: 'bg-slate-800 text-white border-slate-800',
+    vibrant: 'bg-gradient-to-r from-purple-600 to-pink-600 text-white border-transparent',
+    minimalist: 'bg-neutral-900 text-white border-neutral-900',
+    rustic: 'bg-amber-800 text-white border-amber-800',
   };
 
   const soldOutBadge: Record<string, string> = {
     basic: 'bg-zinc-200 text-zinc-500',
     modern: 'bg-zinc-800 text-zinc-400',
     warm: 'bg-amber-200 text-amber-700',
+    elegant: 'bg-slate-200 text-slate-500',
+    vibrant: 'bg-purple-200 text-purple-600',
+    minimalist: 'bg-neutral-200 text-neutral-500',
+    rustic: 'bg-stone-300 text-stone-600',
   };
 
   const popularBadge: Record<string, string> = {
     basic: 'bg-rose-100 text-rose-700',
     modern: 'bg-rose-900 text-rose-200',
     warm: 'bg-orange-100 text-orange-700',
+    elegant: 'bg-indigo-100 text-indigo-700',
+    vibrant: 'bg-gradient-to-r from-pink-100 to-purple-100 text-pink-700',
+    minimalist: 'bg-neutral-900 text-white',
+    rustic: 'bg-orange-200 text-orange-800',
   };
 
   const t = settings.template;
+  const fontClass = settings.fontFamily ? `font-${settings.fontFamily.toLowerCase().replace(' ', '-')}` : '';
+  const layoutIsGrid = settings.layoutStyle === 'grid';
 
   const handleItemClick = async (item: MenuItem) => {
     if (item.image) {
@@ -125,7 +151,9 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
   };
 
   return (
-    <div className={`min-h-screen ${templateStyles[t]} font-sans`}>
+    <div className={`min-h-screen ${templateStyles[t]} ${fontClass}`} style={{
+      fontFamily: settings.fontFamily || 'Inter',
+    }}>
       <header className="sticky top-0 z-30 border-b px-4 py-6 text-center backdrop-blur-md">
         <h1 className="text-2xl font-bold tracking-tight">{settings.name}</h1>
         <p className="mt-1 text-sm opacity-70">{settings.tagline}</p>
@@ -158,7 +186,7 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
           return (
             <section key={cat.id} className="mb-8">
               <h2 className="mb-3 text-lg font-semibold">{cat.name}</h2>
-              <div className="flex flex-col gap-3">
+              <div className={layoutIsGrid ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'}>
                 {catItems.map((item) => (
                   <div
                     key={item.id}

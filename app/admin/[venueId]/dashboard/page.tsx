@@ -187,9 +187,38 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
               onChange={(e) => updateSettings({ template: e.target.value as any })}
               className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
             >
-              <option value="basic">Basic (Free)</option>
+              <option value="basic">Basic</option>
               <option value="modern">Modern</option>
               <option value="warm">Warm</option>
+              <option value="elegant">Elegant</option>
+              <option value="vibrant">Vibrant</option>
+              <option value="minimalist">Minimalist</option>
+              <option value="rustic">Rustic</option>
+            </select>
+          </div>
+          <div>
+            <label className="text-xs font-medium uppercase text-zinc-400">Font Family</label>
+            <select
+              value={settings.fontFamily || 'Inter'}
+              onChange={(e) => updateSettings({ fontFamily: e.target.value as any })}
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+            >
+              <option value="Inter">Inter</option>
+              <option value="Playfair Display">Playfair Display</option>
+              <option value="Roboto">Roboto</option>
+              <option value="Lora">Lora</option>
+              <option value="Montserrat">Montserrat</option>
+            </select>
+          </div>
+          <div>
+            <label className="text-xs font-medium uppercase text-zinc-400">Layout Style</label>
+            <select
+              value={settings.layoutStyle || 'list'}
+              onChange={(e) => updateSettings({ layoutStyle: e.target.value as any })}
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+            >
+              <option value="list">List View</option>
+              <option value="grid">Grid View</option>
             </select>
           </div>
         </div>

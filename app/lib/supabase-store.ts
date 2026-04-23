@@ -56,6 +56,10 @@ export interface Database {
           template: string;
           currency: string;
           theme: string;
+          primary_color: string | null;
+          accent_color: string | null;
+          font_family: string | null;
+          layout_style: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -90,7 +94,7 @@ export const supabaseStore = {
 
     const { data: settings } = await supabase
       .from('venue_settings')
-      .select('template, currency, theme')
+      .select('template, currency, theme, primary_color, accent_color, font_family, layout_style')
       .eq('venue_id', venueId)
       .single();
 
@@ -99,9 +103,13 @@ export const supabaseStore = {
     return {
       name: venue.name,
       tagline: venue.tagline || '',
-      template: settings.template as 'basic' | 'modern' | 'warm',
+      template: settings.template as any,
       currency: settings.currency,
       theme: settings.theme as 'light' | 'dark' | 'system',
+      primaryColor: settings.primary_color || undefined,
+      accentColor: settings.accent_color || undefined,
+      fontFamily: settings.font_family as any || undefined,
+      layoutStyle: settings.layout_style as any || undefined,
     };
   },
 
@@ -115,7 +123,15 @@ export const supabaseStore = {
 
     await supabase
       .from('venue_settings')
-      .update({ template: s.template, currency: s.currency, theme: s.theme })
+      .update({ 
+        template: s.template, 
+        currency: s.currency, 
+        theme: s.theme,
+        primary_color: s.primaryColor || null,
+        accent_color: s.accentColor || null,
+        font_family: s.fontFamily || null,
+        layout_style: s.layoutStyle || null,
+      })
       .eq('venue_id', venueId);
   },
 
@@ -370,6 +386,10 @@ export const supabaseStore = {
       template: 'basic',
       currency: '$',
       theme: 'light',
+      primary_color: '#000000',
+      accent_color: '#ef4444',
+      font_family: 'Inter',
+      layout_style: 'list',
     });
 
     const defaultCategories = [

@@ -14,12 +14,20 @@ export interface Category {
   name: string;
 }
 
+export type TemplateType = 'basic' | 'modern' | 'warm' | 'elegant' | 'vibrant' | 'minimalist' | 'rustic';
+export type FontFamily = 'Inter' | 'Playfair Display' | 'Roboto' | 'Lora' | 'Montserrat';
+export type LayoutStyle = 'list' | 'grid';
+
 export interface CafeSettings {
   name: string;
   tagline: string;
-  template: 'basic' | 'modern' | 'warm';
+  template: TemplateType;
   currency: string;
   theme?: 'light' | 'dark' | 'system';
+  primaryColor?: string;
+  accentColor?: string;
+  fontFamily?: FontFamily;
+  layoutStyle?: LayoutStyle;
 }
 
 export interface Analytics {

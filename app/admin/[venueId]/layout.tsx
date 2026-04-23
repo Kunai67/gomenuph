@@ -3,7 +3,7 @@
 import { use } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BarChart3, QrCode, LayoutDashboard, Settings, ArrowLeft } from 'lucide-react';
+import { BarChart3, QrCode, LayoutDashboard, Settings, ArrowLeft, Palette } from 'lucide-react';
 import ThemeToggle from '../../components/ThemeToggle';
 import LogoutButton from '../../components/LogoutButton';
 
@@ -20,6 +20,7 @@ export default function VenueLayout({
 
   const nav = [
     { href: `/admin/${venueId}/dashboard`, label: 'Dashboard', icon: LayoutDashboard },
+    { href: `/admin/${venueId}/templates`, label: 'Templates', icon: Palette },
     { href: `/admin/${venueId}/analytics`, label: 'Analytics', icon: BarChart3 },
     { href: `/admin/${venueId}/qr`, label: 'QR Code', icon: QrCode },
     { href: `/admin/${venueId}/settings`, label: 'Settings', icon: Settings },
