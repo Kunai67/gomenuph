@@ -2,7 +2,7 @@
 
 import { use, useState, useEffect, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Download, QrCode, RotateCcw, Upload, X, FileImage, Printer } from 'lucide-react';
+import { Download, QrCode, RotateCcw, Upload, X, FileImage, Printer, Copy, Check } from 'lucide-react';
 import { supabaseStore } from '../../../lib/supabase-store';
 import { createClient } from '../../../lib/supabase/client';
 import QRAnalytics from '../../../components/QRAnalytics';
@@ -20,6 +20,7 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const qrRef = useRef<HTMLDivElement>(null);
 
@@ -82,6 +83,16 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
     setLogoFile(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
+    }
+  };
+
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(menuUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
     }
   };
 
@@ -325,13 +336,31 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
         <div className="space-y-6">
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
           <label className="text-xs font-medium uppercase text-zinc-400">Menu URL</label>
-          <input
-            value={menuUrl}
-            readOnly
-            className="mt-1 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-          />
+          <div className="mt-1 flex gap-2">
+            <input
+              value={menuUrl}
+              readOnly
+              className="flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+            />
+            <button
+              onClick={copyToClipboard}
+              className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+            >
+              {copied ? (
+                <>
+                  <Check size={16} className="text-green-600 dark:text-green-400" />
+                  <span className="text-green-600 dark:text-green-400">Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={16} />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
 
-          <div className="mt-4">
+          {/* <div className="mt-4">
             <label className="text-xs font-medium uppercase text-zinc-400">Size (px)</label>
             <input
               type="range"
@@ -343,7 +372,7 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
               className="mt-2 w-full"
             />
             <p className="mt-1 text-sm text-zinc-500">{qrSize}px</p>
-          </div>
+          </div> */}
 
           <div className="mt-4 grid grid-cols-2 gap-4">
             <div>
@@ -366,7 +395,7 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
             </div>
           </div>
 
-          <div className="mt-4">
+          {/* <div className="mt-4">
             <label className="text-xs font-medium uppercase text-zinc-400">Presets</label>
             <div className="mt-2 flex gap-2">
               {presets.map((p) => (
@@ -382,7 +411,7 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
                 </button>
               ))}
             </div>
-          </div>
+          </div> */}
 
           <div className="mt-4">
             <label className="text-xs font-medium uppercase text-zinc-400">Logo (Optional)</label>
@@ -452,7 +481,7 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
                 <div className="text-xs text-zinc-500">High quality raster image</div>
               </div>
             </button>
-            <button
+            {/* <button
               onClick={downloadPDF}
               className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
             >
@@ -461,8 +490,8 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
                 <div className="font-semibold">PDF Format</div>
                 <div className="text-xs text-zinc-500">Print-ready document</div>
               </div>
-            </button>
-            <button
+            </button> */}
+            {/* <button
               onClick={downloadTableTent}
               className="flex w-full items-center gap-3 rounded-lg bg-zinc-900 px-4 py-3 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
             >
@@ -471,7 +500,7 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
                 <div className="font-semibold">Table Tent Template</div>
                 <div className="text-xs opacity-80">Foldable stand-up card</div>
               </div>
-            </button>
+            </button> */}
           </div>
         </div>
         </div>

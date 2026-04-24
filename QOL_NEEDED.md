@@ -1,23 +1,19 @@
 # Needs improvement
 
 ## Admin Dashboard
-- [] Fix hydration errors (admin page)
-- [] Add "+" button under categories to add items
-- [] Add tooltips for buttons (admin page - dashboard)
-- [] Add "i" icon for explaining menu items drag and drop
-- [] Add warning for bulk edit (it deletes categories without warning)
-- [] Add auto-save icon on dashboard for menu items
-- [] Move template options (cafe name, tagline, etc.) from venue admin's dashboard page to settings page
+- [] Improve look of checkbox for bulk edit
+- [] Improve "transition" after applying bulk edit (current implementation is not "seamless")
+- [] Move other buttons to a "..." dropdown menu
+    - [] Add titles (not just icons)
+
+## QR Codes
+- [] Add tabs (Settings, Analytics)
+    - [] Or move QR analytics to analytics page
 
 ## Templates & Customization
 - [] Custom template formats instead of just color changes
     - Find menu inspiration online for format
     - Note: 7 distinct templates now available with different layouts/styles
-
-## QR Codes
-- [] Remove excess controls on QR page
-    - [] Add way to export QR codes
-    - [] Add way to print QR codes
 
 ## Analytics
 - [] Improve analytics charts for mobile and desktop
@@ -71,3 +67,18 @@
 - [✅] Add template preview - Template gallery with visual previews implemented
 - [✅] Make it easier to pick templates - Template selector with images at /admin/[venueId]/templates
 - [✅] My Venues on admin sidebar doesn't belong there (maybe change to a back button) - Changed to "Back to Venues" button
+
+## Admin Dashboard
+- [✅] Fix hydration errors (admin page)
+- [✅] Add "+" button under categories to add items - Added "+ Add Item" button under each category
+- [✅] Add tooltips for buttons (admin page - dashboard) - Tooltips added to all action buttons
+- [✅] Add "i" icon for explaining menu items drag and drop - Info icon with tooltip explaining drag and drop functionality
+- [✅] Add warning for bulk edit (it deletes categories without warning) - Warning dialog shows item count before deleting category
+- [✅] Add auto-save icon on dashboard for menu items - Auto-save indicator with spinner and success checkmark
+- [✅] Move template options (cafe name, tagline, etc.) from venue admin's dashboard page to settings page - Template customization moved to Settings page
+
+## QR Codes
+- [✅] Remove excess controls on QR page
+- [✅] Add way to export QR codes
+- [✅] Add way to print QR codes
+- [✅] Add copy button on QR code URL

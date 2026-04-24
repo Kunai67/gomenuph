@@ -3,6 +3,8 @@
 import { use, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '../../../lib/supabase/client';
+import { supabaseStore } from '../../../lib/supabase-store';
+import { CafeSettings } from '../../../lib/types';
 import { Save, Trash2 } from 'lucide-react';
 
 interface VenueSettings {
@@ -16,6 +18,7 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
   const router = useRouter();
   
   const [settings, setSettings] = useState<VenueSettings>({ name: '', slug: '', tagline: '' });
+  const [menuSettings, setMenuSettings] = useState<CafeSettings | null>(null);
   const [originalSlug, setOriginalSlug] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -41,6 +44,10 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
           tagline: data.tagline || '',
         });
         setOriginalSlug(data.slug);
+        
+        const menuData = await supabaseStore.getSettings(venueId);
+        setMenuSettings(menuData);
+        
         setLoading(false);
       } catch (err: any) {
         setError(err.message || 'Failed to load venue');
@@ -169,8 +176,8 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
         </div>
       )}
 
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
-        <h2 className="mb-4 font-semibold">Venue Details</h2>
+      {/* <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
+        <h2 className="mb-4 font-semibold">Basic Information</h2>
         
         <div className="flex flex-col gap-4">
           <div>
@@ -218,7 +225,113 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
             {saving ? 'Saving...' : 'Save Changes'}
           </button>
         </div>
-      </div>
+      </div> */}
+
+      {menuSettings && (
+        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
+          <h2 className="mb-4 font-semibold">Menu Customization</h2>
+          
+          <div className="flex flex-col gap-4">
+            <div>
+              <label className="text-xs font-medium uppercase text-zinc-400">Cafe/Restaurant Name</label>
+              <input
+                type="text"
+                value={menuSettings.name}
+                onChange={(e) => setMenuSettings({ ...menuSettings, name: e.target.value })}
+                className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+                placeholder="My Awesome Cafe"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-medium uppercase text-zinc-400">Menu Tagline</label>
+              <input
+                type="text"
+                value={menuSettings.tagline}
+                onChange={(e) => setMenuSettings({ ...menuSettings, tagline: e.target.value })}
+                className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+                placeholder="The best coffee in town"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-medium uppercase text-zinc-400">Currency Symbol</label>
+              <input
+                type="text"
+                value={menuSettings.currency}
+                onChange={(e) => setMenuSettings({ ...menuSettings, currency: e.target.value })}
+                className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+                placeholder="$"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-medium uppercase text-zinc-400">Template</label>
+              <select
+                value={menuSettings.template}
+                onChange={(e) => setMenuSettings({ ...menuSettings, template: e.target.value as any })}
+                className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              >
+                <option value="basic">Basic</option>
+                <option value="modern">Modern</option>
+                <option value="warm">Warm</option>
+                <option value="elegant">Elegant</option>
+                <option value="vibrant">Vibrant</option>
+                <option value="minimalist">Minimalist</option>
+                <option value="rustic">Rustic</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="text-xs font-medium uppercase text-zinc-400">Font Family</label>
+              <select
+                value={menuSettings.fontFamily || 'Inter'}
+                onChange={(e) => setMenuSettings({ ...menuSettings, fontFamily: e.target.value as any })}
+                className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              >
+                <option value="Inter">Inter</option>
+                <option value="Playfair Display">Playfair Display</option>
+                <option value="Roboto">Roboto</option>
+                <option value="Lora">Lora</option>
+                <option value="Montserrat">Montserrat</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="text-xs font-medium uppercase text-zinc-400">Layout Style</label>
+              <select
+                value={menuSettings.layoutStyle || 'list'}
+                onChange={(e) => setMenuSettings({ ...menuSettings, layoutStyle: e.target.value as any })}
+                className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              >
+                <option value="list">List View</option>
+                <option value="grid">Grid View</option>
+              </select>
+            </div>
+
+            <button
+              onClick={async () => {
+                setSaving(true);
+                setError(null);
+                try {
+                  await supabaseStore.saveSettings(venueId, menuSettings);
+                  setSuccess(true);
+                  setTimeout(() => setSuccess(false), 3000);
+                } catch (err: any) {
+                  setError(err.message || 'Failed to save menu settings');
+                } finally {
+                  setSaving(false);
+                }
+              }}
+              disabled={saving}
+              className="flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+            >
+              <Save size={16} />
+              {saving ? 'Saving...' : 'Save Menu Settings'}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="rounded-2xl border border-red-200 bg-white p-6 shadow-sm dark:border-red-800 dark:bg-zinc-800">
         <h2 className="mb-2 font-semibold text-red-900 dark:text-red-200">Danger Zone</h2>

@@ -4,7 +4,7 @@ import { use, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabaseStore } from '../../../lib/supabase-store';
 import { MenuItem, Category, CafeSettings } from '../../../lib/types';
-import { Pencil, Trash2, Plus, Save, X, Eye, EyeOff, ChevronDown, ChevronUp, Image as ImageIcon, GripVertical, Copy, CheckSquare, Square } from 'lucide-react';
+import { Pencil, Trash2, Plus, Save, X, Eye, EyeOff, ChevronDown, ChevronUp, Image as ImageIcon, GripVertical, Copy, CheckSquare, Square, Info, Check } from 'lucide-react';
 import {
   DndContext,
   closestCenter,
@@ -115,7 +115,7 @@ function SortableCategory({
                 e.stopPropagation();
                 duplicateCategory(cat.id);
               }}
-              className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
+              className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
               title="Duplicate category"
             >
               <Copy size={14} />
@@ -125,7 +125,7 @@ function SortableCategory({
                 e.stopPropagation();
                 setEditingCatId(cat.id);
               }}
-              className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
+              className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
             >
               <Pencil size={14} />
             </button>
@@ -192,6 +192,8 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
   const [imageTarget, setImageTarget] = useState<'new' | 'edit' | null>(null);
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
   const [bulkMode, setBulkMode] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -248,25 +250,41 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
   const toggleSoldOut = async (id: string) => {
     const next = items.map((i) => (i.id === id ? { ...i, soldOut: !i.soldOut } : i));
     setItems(next);
+    setSaving(true);
     await supabaseStore.saveItems(venueId!, next);
+    setSaving(false);
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 2000);
   };
 
   const togglePopular = async (id: string) => {
     const next = items.map((i) => (i.id === id ? { ...i, popular: !i.popular } : i));
     setItems(next);
+    setSaving(true);
     await supabaseStore.saveItems(venueId!, next);
+    setSaving(false);
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 2000);
   };
 
   const deleteItem = async (id: string) => {
     const next = items.filter((i) => i.id !== id);
     setItems(next);
+    setSaving(true);
     await supabaseStore.saveItems(venueId!, next);
+    setSaving(false);
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 2000);
   };
 
   const saveItem = async (item: MenuItem) => {
     const next = items.map((i) => (i.id === item.id ? item : i));
     setItems(next);
+    setSaving(true);
     await supabaseStore.saveItems(venueId!, next);
+    setSaving(false);
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 2000);
     setEditingItem(null);
   };
 
@@ -284,7 +302,11 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
     };
     const next = [...items, item];
     setItems(next);
+    setSaving(true);
     await supabaseStore.saveItems(venueId!, next);
+    setSaving(false);
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 2000);
     setShowAdd(false);
     setNewItem({ soldOut: false, popular: false });
   };
@@ -301,25 +323,50 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
   };
 
   const deleteCategory = async (id: string) => {
+    const categoryItems = items.filter((i) => i.categoryId === id);
+    const itemCount = categoryItems.length;
+    
+    if (itemCount > 0) {
+      if (!confirm(`⚠️ Warning: This will delete the category and all ${itemCount} item(s) inside it. This action cannot be undone. Are you sure?`)) {
+        return;
+      }
+    } else {
+      if (!confirm('Are you sure you want to delete this category?')) {
+        return;
+      }
+    }
+    
     const next = categories.filter((c) => c.id !== id);
     setCategories(next);
+    setSaving(true);
     await supabaseStore.saveCategories(venueId!, next);
     const nextItems = items.filter((i) => i.categoryId !== id);
     setItems(nextItems);
     await supabaseStore.saveItems(venueId!, nextItems);
+    setSaving(false);
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 2000);
   };
 
   const renameCategory = async (id: string, name: string) => {
     const next = categories.map((c) => (c.id === id ? { ...c, name } : c));
     setCategories(next);
+    setSaving(true);
     await supabaseStore.saveCategories(venueId!, next);
+    setSaving(false);
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 2000);
     setEditingCatId(null);
   };
 
   const updateSettings = async (patch: Partial<CafeSettings>) => {
     const next = { ...settings, ...patch };
     setSettings(next);
+    setSaving(true);
     await supabaseStore.saveSettings(venueId!, next);
+    setSaving(false);
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 2000);
   };
 
   const toggleCat = (id: string) => {
@@ -417,81 +464,39 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
   return (
     <div className="flex flex-col gap-6 text-zinc-900 dark:text-zinc-100">
       <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
-        <h1 className="text-xl font-bold">Dashboard</h1>
-        <p className="mt-1 text-sm text-zinc-500">Manage your menu, pricing, and availability.</p>
-
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="flex items-center justify-between">
           <div>
-            <label className="text-xs font-medium uppercase text-zinc-400">Cafe Name</label>
-            <input
-              value={settings.name}
-              onChange={(e) => updateSettings({ name: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-            />
+            <h1 className="text-xl font-bold">Dashboard</h1>
+            <p className="mt-1 text-sm text-zinc-500">Manage your menu, pricing, and availability.</p>
           </div>
-          <div>
-            <label className="text-xs font-medium uppercase text-zinc-400">Tagline</label>
-            <input
-              value={settings.tagline}
-              onChange={(e) => updateSettings({ tagline: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-medium uppercase text-zinc-400">Currency Symbol</label>
-            <input
-              value={settings.currency}
-              onChange={(e) => updateSettings({ currency: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-medium uppercase text-zinc-400">Template</label>
-            <select
-              value={settings.template}
-              onChange={(e) => updateSettings({ template: e.target.value as any })}
-              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-            >
-              <option value="basic">Basic</option>
-              <option value="modern">Modern</option>
-              <option value="warm">Warm</option>
-              <option value="elegant">Elegant</option>
-              <option value="vibrant">Vibrant</option>
-              <option value="minimalist">Minimalist</option>
-              <option value="rustic">Rustic</option>
-            </select>
-          </div>
-          <div>
-            <label className="text-xs font-medium uppercase text-zinc-400">Font Family</label>
-            <select
-              value={settings.fontFamily || 'Inter'}
-              onChange={(e) => updateSettings({ fontFamily: e.target.value as any })}
-              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-            >
-              <option value="Inter">Inter</option>
-              <option value="Playfair Display">Playfair Display</option>
-              <option value="Roboto">Roboto</option>
-              <option value="Lora">Lora</option>
-              <option value="Montserrat">Montserrat</option>
-            </select>
-          </div>
-          <div>
-            <label className="text-xs font-medium uppercase text-zinc-400">Layout Style</label>
-            <select
-              value={settings.layoutStyle || 'list'}
-              onChange={(e) => updateSettings({ layoutStyle: e.target.value as any })}
-              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-            >
-              <option value="list">List View</option>
-              <option value="grid">Grid View</option>
-            </select>
-          </div>
+          {saving && (
+            <div className="flex items-center gap-2 text-sm text-zinc-500">
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-600"></div>
+              Saving...
+            </div>
+          )}
+          {saveSuccess && (
+            <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
+              <Check size={16} />
+              Saved
+            </div>
+          )}
         </div>
+
       </div>
 
       <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-semibold">Menu Items</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="font-semibold">Menu Items</h2>
+            <div className="group relative">
+              <Info size={16} className="text-zinc-400 cursor-help" />
+              <div className="pointer-events-none absolute left-0 top-6 z-10 hidden w-64 rounded-lg border border-zinc-200 bg-white p-3 text-xs text-zinc-600 shadow-lg group-hover:block dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                <p className="font-semibold mb-1">Drag and Drop</p>
+                <p>Use the grip icon (<GripVertical size={12} className="inline" />) to drag and reorder categories and menu items within each category.</p>
+              </div>
+            </div>
+          </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
@@ -785,7 +790,7 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
                             <div className="flex flex-1 flex-col">
                               <div className="flex items-center justify-between">
                                 <span className="font-medium">{item.name}</span>
-                                <span className="text-sm font-semibold text-zinc-700">
+                                <span className="text-sm font-semibold">
                                   {settings.currency}{item.price.toFixed(2)}
                                 </span>
                               </div>
@@ -816,12 +821,14 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
                                     <button
                                       onClick={() => setEditingItem(item)}
                                       className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                                      title="Edit item"
                                     >
                                       <Pencil size={14} />
                                     </button>
                                     <button
                                       onClick={() => deleteItem(item.id)}
                                       className="rounded p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600"
+                                      title="Delete item"
                                     >
                                       <Trash2 size={14} />
                                     </button>
@@ -832,6 +839,21 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
                             ))}
                           </SortableContext>
                         </DndContext>
+                        {expanded && (
+                          <div className="border-t border-zinc-100 px-4 py-3 dark:border-zinc-700">
+                            <button
+                              onClick={() => {
+                                setNewItem({ categoryId: cat.id, soldOut: false, popular: false });
+                                setShowAdd(true);
+                              }}
+                              className="flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                              title="Add item to this category"
+                            >
+                              <Plus size={14} />
+                              Add Item
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
                   </SortableCategory>
