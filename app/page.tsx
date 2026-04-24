@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import Link from "next/link";
 import ThemeToggle from "./components/ThemeToggle";
@@ -10,8 +10,12 @@ export default function Home() {
         <ThemeToggle />
       </div>
       <div className="text-center">
-        <h1 className="text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Roast Menu</h1>
-        <p className="mt-2 text-lg text-zinc-500 dark:text-zinc-400">Digital menu for modern cafes</p>
+        <h1 className="text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+          Roast Menu
+        </h1>
+        <p className="mt-2 text-lg text-zinc-500 dark:text-zinc-400">
+          Digital menu for modern cafes
+        </p>
       </div>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link
@@ -25,14 +29,6 @@ export default function Home() {
           className="flex h-12 items-center justify-center rounded-xl border border-zinc-200 bg-white px-8 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
         >
           Sign In
-        </Link>
-      </div>
-      <div className="mt-4">
-        <Link
-          href="/auth/signup"
-          className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-        >
-          Don&apos;t have an account? <span className="font-medium underline">Sign up</span>
         </Link>
       </div>
     </div>

@@ -17,13 +17,21 @@ export default function ThemeToggle({ compact = false }: { compact?: boolean }) 
       {themes.map(({ value, icon: Icon, label }) => (
         <button
           key={value}
-          onClick={() => setTheme(value)}
-          className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setTheme(value);
+          }}
+          onMouseDown={(e) => e.preventDefault()}
+          onTouchStart={(e) => e.preventDefault()}
+          className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition cursor-pointer touch-none select-none ${
             theme === value
               ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
               : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-700'
           }`}
           title={label}
+          aria-label={`Switch to ${label} theme`}
         >
           <Icon size={14} />
           <span className={compact ? 'hidden' : 'hidden sm:inline'}>{label}</span>

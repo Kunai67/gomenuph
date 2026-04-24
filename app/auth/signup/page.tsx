@@ -5,11 +5,14 @@ import { createClient } from '@/app/lib/supabase/client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ThemeToggle from '@/app/components/ThemeToggle';
+import { Eye, EyeOff, Check, X } from 'lucide-react';
+import { validatePassword } from '@/app/lib/password-validation';
 
 export default function SignupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -20,6 +23,13 @@ export default function SignupPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+
+    const validation = validatePassword(password);
+    if (!validation.isValid) {
+      setError(validation.errors.join('. '));
+      setLoading(false);
+      return;
+    }
 
     const { error } = await supabase.auth.signUp({
       email,
@@ -127,17 +137,77 @@ export default function SignupPage() {
               <label htmlFor="password" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Password
               </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-                className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-                placeholder="••••••••"
-              />
-              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Must be at least 6 characters</p>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={8}
+                  className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 pr-10 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setShowPassword(!showPassword);
+                  }}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onTouchStart={(e) => e.preventDefault()}
+                  tabIndex={-1}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-pointer touch-none select-none"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              <div className="mt-2 space-y-1 text-xs">
+                <div className="grid grid-cols-2 gap-2">
+                  <div
+                    className={`flex items-center gap-1 ${password.length >= 8 ? "text-green-600 dark:text-green-400" : "text-zinc-500 dark:text-zinc-400"}`}
+                  >
+                    {password.length >= 8 ? (
+                      <Check size={12} />
+                    ) : (
+                      <X size={12} />
+                    )}
+                    <span>At least 8 characters</span>
+                  </div>
+                  <div
+                    className={`flex items-center gap-1 ${/[A-Z]/.test(password) ? "text-green-600 dark:text-green-400" : "text-zinc-500 dark:text-zinc-400"}`}
+                  >
+                    {/[A-Z]/.test(password) ? (
+                      <Check size={12} />
+                    ) : (
+                      <X size={12} />
+                    )}
+                    <span>One uppercase letter</span>
+                  </div>
+                  <div
+                    className={`flex items-center gap-1 ${/[a-z]/.test(password) ? "text-green-600 dark:text-green-400" : "text-zinc-500 dark:text-zinc-400"}`}
+                  >
+                    {/[a-z]/.test(password) ? (
+                      <Check size={12} />
+                    ) : (
+                      <X size={12} />
+                    )}
+                    <span>One lowercase letter</span>
+                  </div>
+                  <div
+                    className={`flex items-center gap-1 ${/[0-9]/.test(password) ? "text-green-600 dark:text-green-400" : "text-zinc-500 dark:text-zinc-400"}`}
+                  >
+                    {/[0-9]/.test(password) ? (
+                      <Check size={12} />
+                    ) : (
+                      <X size={12} />
+                    )}
+                    <span>One number</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <button
