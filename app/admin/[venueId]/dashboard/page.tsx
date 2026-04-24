@@ -24,6 +24,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import ImageUpload from '../../../components/ImageUpload';
 import ImageGallery from '../../../components/ImageGallery';
+import ConfirmDialog from '../../../components/ConfirmDialog';
 
 interface SortableCategoryProps {
   id: string;
@@ -194,6 +195,8 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
   const [bulkMode, setBulkMode] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [deleteCategoryDialog, setDeleteCategoryDialog] = useState<{ open: boolean; categoryId: string; itemCount: number }>({ open: false, categoryId: '', itemCount: 0 });
+  const [bulkDeleteDialog, setBulkDeleteDialog] = useState<{ open: boolean; count: number }>({ open: false, count: 0 });
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -325,22 +328,16 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
   const deleteCategory = async (id: string) => {
     const categoryItems = items.filter((i) => i.categoryId === id);
     const itemCount = categoryItems.length;
-    
-    if (itemCount > 0) {
-      if (!confirm(`⚠️ Warning: This will delete the category and all ${itemCount} item(s) inside it. This action cannot be undone. Are you sure?`)) {
-        return;
-      }
-    } else {
-      if (!confirm('Are you sure you want to delete this category?')) {
-        return;
-      }
-    }
-    
-    const next = categories.filter((c) => c.id !== id);
+    setDeleteCategoryDialog({ open: true, categoryId: id, itemCount });
+  };
+
+  const confirmDeleteCategory = async () => {
+    const { categoryId } = deleteCategoryDialog;
+    const next = categories.filter((c) => c.id !== categoryId);
     setCategories(next);
     setSaving(true);
     await supabaseStore.saveCategories(venueId!, next);
-    const nextItems = items.filter((i) => i.categoryId !== id);
+    const nextItems = items.filter((i) => i.categoryId !== categoryId);
     setItems(nextItems);
     await supabaseStore.saveItems(venueId!, nextItems);
     setSaving(false);
@@ -428,8 +425,10 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
 
   const bulkDelete = async () => {
     if (selectedItems.size === 0) return;
-    if (!confirm(`Delete ${selectedItems.size} item(s)?`)) return;
+    setBulkDeleteDialog({ open: true, count: selectedItems.size });
+  };
 
+  const confirmBulkDelete = async () => {
     await supabaseStore.bulkDeleteItems(venueId!, Array.from(selectedItems));
     await refresh();
     setSelectedItems(new Set());
@@ -954,6 +953,30 @@ export default function AdminDashboard({ params }: { params: Promise<{ venueId: 
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={deleteCategoryDialog.open}
+        onClose={() => setDeleteCategoryDialog({ open: false, categoryId: '', itemCount: 0 })}
+        onConfirm={confirmDeleteCategory}
+        title="Delete Category"
+        description={
+          deleteCategoryDialog.itemCount > 0
+            ? `⚠️ Warning: This will delete the category and all ${deleteCategoryDialog.itemCount} item(s) inside it. This action cannot be undone. Are you sure?`
+            : 'Are you sure you want to delete this category?'
+        }
+        confirmText="Delete"
+        variant="destructive"
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteDialog.open}
+        onClose={() => setBulkDeleteDialog({ open: false, count: 0 })}
+        onConfirm={confirmBulkDelete}
+        title="Delete Items"
+        description={`Delete ${bulkDeleteDialog.count} item(s)?`}
+        confirmText="Delete"
+        variant="destructive"
+      />
     </div>
   );
 }

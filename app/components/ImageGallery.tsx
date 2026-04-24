@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Image as ImageIcon, Loader2, Trash2, Check } from 'lucide-react';
 import { listVenueImages, deleteImage } from '../lib/image-utils';
+import ConfirmDialog from './ConfirmDialog';
 
 interface ImageGalleryProps {
   venueId: string;
@@ -21,6 +22,7 @@ export default function ImageGallery({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; path: string }>({ open: false, path: '' });
 
   const loadImages = async () => {
     setLoading(true);
@@ -43,8 +45,11 @@ export default function ImageGallery({
 
   const handleDelete = async (path: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm('Are you sure you want to delete this image?')) return;
+    setDeleteDialog({ open: true, path });
+  };
 
+  const confirmDelete = async () => {
+    const { path } = deleteDialog;
     setDeleting(path);
     try {
       await deleteImage(path);
@@ -131,6 +136,16 @@ export default function ImageGallery({
           </div>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={deleteDialog.open}
+        onClose={() => setDeleteDialog({ open: false, path: '' })}
+        onConfirm={confirmDelete}
+        title="Delete Image"
+        description="Are you sure you want to delete this image?"
+        confirmText="Delete"
+        variant="destructive"
+      />
     </div>
   );
 }

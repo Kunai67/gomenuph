@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { X, AlertCircle, Info } from 'lucide-react';
-import { useEffect, useRef } from 'react';
-import { MenuItem } from '../lib/types';
+import { X, AlertCircle, Info } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { MenuItem } from "../lib/types";
 
 interface ItemDetailModalProps {
   item: MenuItem;
@@ -10,24 +10,28 @@ interface ItemDetailModalProps {
   onClose: () => void;
 }
 
-export default function ItemDetailModal({ item, currency, onClose }: ItemDetailModalProps) {
+export default function ItemDetailModal({
+  item,
+  currency,
+  onClose,
+}: ItemDetailModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         onClose();
       }
     };
-    document.addEventListener('keydown', handler);
-    
+    document.addEventListener("keydown", handler);
+
     closeButtonRef.current?.focus();
-    
+
     const previouslyFocused = document.activeElement as HTMLElement;
-    
+
     return () => {
-      document.removeEventListener('keydown', handler);
+      document.removeEventListener("keydown", handler);
       previouslyFocused?.focus();
     };
   }, [onClose]);
@@ -55,13 +59,13 @@ export default function ItemDetailModal({ item, currency, onClose }: ItemDetailM
         <button
           ref={closeButtonRef}
           onClick={onClose}
-          className="absolute right-4 top-4 z-10 rounded-full bg-black/50 p-2 text-white transition hover:bg-black/70 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black/50"
+          className="absolute right-3 top-3 z-10 rounded-full bg-black/60 p-1 text-white transition hover:bg-black/80 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black/60"
           aria-label="Close item details"
         >
-          <X size={20} />
+          <X size={16} />
         </button>
 
-        {item.image && (
+        {item.image ? (
           <div className="relative h-64 w-full overflow-hidden rounded-t-2xl bg-zinc-100 dark:bg-zinc-800">
             <img
               src={item.image}
@@ -69,6 +73,8 @@ export default function ItemDetailModal({ item, currency, onClose }: ItemDetailM
               className="h-full w-full object-cover"
             />
           </div>
+        ) : (
+          <div className="relative h-4 w-full overflow-hidden rounded-t-2xl"></div>
         )}
 
         <div className="p-6">
@@ -103,7 +109,8 @@ export default function ItemDetailModal({ item, currency, onClose }: ItemDetailM
             </div>
             <div className="ml-4 text-right">
               <p className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-                {currency}{item.price.toFixed(2)}
+                {currency}
+                {item.price.toFixed(2)}
               </p>
             </div>
           </div>
@@ -126,7 +133,10 @@ export default function ItemDetailModal({ item, currency, onClose }: ItemDetailM
             {item.allergens && (
               <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950">
                 <div className="flex items-start gap-2">
-                  <AlertCircle className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" size={20} />
+                  <AlertCircle
+                    className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400"
+                    size={20}
+                  />
                   <div>
                     <h3 className="mb-1 font-semibold text-amber-900 dark:text-amber-100">
                       Allergen Information
@@ -142,7 +152,10 @@ export default function ItemDetailModal({ item, currency, onClose }: ItemDetailM
             {item.nutritionalInfo && (
               <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-950">
                 <div className="flex items-start gap-2">
-                  <Info className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-400" size={20} />
+                  <Info
+                    className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-400"
+                    size={20}
+                  />
                   <div>
                     <h3 className="mb-1 font-semibold text-blue-900 dark:text-blue-100">
                       Nutritional Information

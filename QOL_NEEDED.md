@@ -5,6 +5,7 @@
 - [] Improve "transition" after applying bulk edit (current implementation is not "seamless")
 - [] Move other buttons to a "..." dropdown menu
     - [] Add titles (not just icons)
+- [] Add "i" icon for explaining menu items drag and drop - Info icon with tooltip explaining drag and drop functionality
 
 ## QR Codes
 - [] Add tabs (Settings, Analytics)
@@ -24,6 +25,7 @@
 - [] Add simple AI background remover for images
 - [] Do not show image URL when the photo is uploaded
 - [] Already uploaded image has gone missing? (check for token expiration)
+- [] For products without images, use cafe logo instead of "No Image" placeholder
 
 ## Venue Management
 - [] Limit venues for free tier (currently unlimited)
@@ -31,15 +33,8 @@
     - [] Possible Google Maps integration
 - [] Add "i" icon for explaining that venues are cafes, restaurants, etc.
     - [] Also explain that URL slugs are unique text that will be used in the link to their menu
-- [] Clicking a venue card should go to that venue's admin page
-- [] Add proper error for creating venue with same slug
-- [] Remove default venue description
-- [] Default currency is peso (₱)
 
 ## UI/UX Improvements
-- [] Add proper modals
-    - Admin/Dashboard/Image Upload
-- [] Improve "X" button size and placement for ItemDetailModal
 - [] Test app and improve UX
 
 ## Marketing & SEO
@@ -72,7 +67,6 @@
 - [✅] Fix hydration errors (admin page)
 - [✅] Add "+" button under categories to add items - Added "+ Add Item" button under each category
 - [✅] Add tooltips for buttons (admin page - dashboard) - Tooltips added to all action buttons
-- [✅] Add "i" icon for explaining menu items drag and drop - Info icon with tooltip explaining drag and drop functionality
 - [✅] Add warning for bulk edit (it deletes categories without warning) - Warning dialog shows item count before deleting category
 - [✅] Add auto-save icon on dashboard for menu items - Auto-save indicator with spinner and success checkmark
 - [✅] Move template options (cafe name, tagline, etc.) from venue admin's dashboard page to settings page - Template customization moved to Settings page
@@ -82,3 +76,14 @@
 - [✅] Add way to export QR codes
 - [✅] Add way to print QR codes
 - [✅] Add copy button on QR code URL
+
+## Venue Management
+- [✅] Clicking a venue card should go to that venue's admin page - Venue cards now clickable with proper event handling
+- [✅] Add proper error for creating venue with same slug - Shows specific error message when slug is already taken
+- [✅] Remove default venue description - Default tagline removed, now null by default
+- [✅] Default currency is peso (₱) - Changed default currency from $ to ₱
+
+## UI/UX Improvements
+- [✅] Improve "X" button size and placement for ItemDetailModal - Increased size to 24px and improved positioning
+- [✅] Add proper modals
+    - Admin/Dashboard/Image Upload

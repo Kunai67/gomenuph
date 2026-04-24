@@ -45,7 +45,11 @@ export default function CreateVenuePage() {
       await supabaseStore.createVenue(name.trim(), slug.trim());
       router.push('/admin');
     } catch (err: any) {
-      setError(err.message || 'Failed to create venue');
+      if (err.message?.includes('duplicate') || err.code === '23505') {
+        setError(`The URL slug "${slug}" is already taken. Please choose a different one.`);
+      } else {
+        setError(err.message || 'Failed to create venue');
+      }
       setLoading(false);
     }
   };

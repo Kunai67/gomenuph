@@ -497,7 +497,7 @@ export const supabaseStore = {
         owner_id: user.id,
         name,
         slug,
-        tagline: 'Artisan coffee & fresh bites',
+        tagline: null,
       })
       .select()
       .single();
@@ -507,7 +507,7 @@ export const supabaseStore = {
     await supabase.from('venue_settings').insert({
       venue_id: venue.id,
       template: 'basic',
-      currency: '$',
+      currency: '₱',
       theme: 'light',
       primary_color: '#000000',
       accent_color: '#ef4444',

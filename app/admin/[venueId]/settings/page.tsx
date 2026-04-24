@@ -6,6 +6,7 @@ import { createClient } from '../../../lib/supabase/client';
 import { supabaseStore } from '../../../lib/supabase-store';
 import { CafeSettings } from '../../../lib/types';
 import { Save, Trash2 } from 'lucide-react';
+import ConfirmDialog from '../../../components/ConfirmDialog';
 
 interface VenueSettings {
   name: string;
@@ -25,6 +26,7 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [deleteDialog, setDeleteDialog] = useState(false);
 
   useEffect(() => {
     const fetchVenue = async () => {
@@ -128,10 +130,10 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
   };
 
   const handleDelete = async () => {
-    if (!confirm(`Are you sure you want to delete "${settings.name}"? This will delete all menu items, categories, and analytics. This action cannot be undone.`)) {
-      return;
-    }
+    setDeleteDialog(true);
+  };
 
+  const confirmDelete = async () => {
     setDeleting(true);
     try {
       const supabase = createClient();
@@ -261,7 +263,7 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
                 value={menuSettings.currency}
                 onChange={(e) => setMenuSettings({ ...menuSettings, currency: e.target.value })}
                 className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-                placeholder="$"
+                placeholder="₱"
               />
             </div>
 
@@ -347,6 +349,16 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
           {deleting ? 'Deleting...' : 'Delete Venue'}
         </button>
       </div>
+
+      <ConfirmDialog
+        open={deleteDialog}
+        onClose={() => setDeleteDialog(false)}
+        onConfirm={confirmDelete}
+        title="Delete Venue"
+        description={`Are you sure you want to delete "${settings.name}"? This will delete all menu items, categories, and analytics. This action cannot be undone.`}
+        confirmText="Delete"
+        variant="destructive"
+      />
     </div>
   );
 }
