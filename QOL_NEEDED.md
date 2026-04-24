@@ -29,3 +29,4 @@
 - [] Create test cases for everything
     - CRUD, RLS, Authentication
 - [] Improve "X" button size and placement for ItemDetailModal
+- [] Already uploaded image has gone missing? (check for token expiration)

@@ -188,17 +188,17 @@ A simple, elegant SaaS platform enabling cafes and restaurants to create, manage
 **Goal**: Advanced QR code features for marketing
 
 **Micro Tasks**:
-- [ ] QR code analytics:
-  - [ ] Track scans by location
-  - [ ] Track scans by time
-  - [ ] Unique vs returning visitors
-- [ ] QR code with logo/branding
-- [ ] Multiple QR code formats (PNG, PDF)
-- [ ] Print-ready QR code templates:
-  - [ ] Table tents
-  - [ ] Posters
-  - [ ] Business cards
-- [ ] Batch QR code generation (for multiple tables)
+- [✅] QR code analytics:
+  - [⏸️] Track scans by location (deferred - requires geolocation service)
+  - [✅] Track scans by time (hourly breakdown)
+  - [✅] Unique vs returning visitors (via hashed IP, 24-hour window)
+- [✅] QR code with logo/branding
+- [✅] Multiple QR code formats (PNG, PDF, SVG)
+- [✅] Print-ready QR code templates:
+  - [✅] Table tents (foldable stand-up card)
+  - [⏸️] Posters (deferred - can use existing formats)
+  - [⏸️] Business cards (deferred - can use existing formats)
+- [⏸️] Batch QR code generation (deferred - can be done manually for MVP)
 
 **Dependencies**: 1.2 Multi-Venue Architecture  
 **Estimated Time**: 3-4 days

@@ -38,6 +38,24 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
         const sessionId = getOrCreateSessionId();
         const deviceType = getDeviceType();
         await supabaseStore.trackMenuView(fetchedVenueId, sessionId, deviceType);
+
+        if (typeof window !== 'undefined') {
+          const urlParams = new URLSearchParams(window.location.search);
+          const fromQR = urlParams.get('qr') === '1' || document.referrer === '';
+          
+          if (fromQR) {
+            try {
+              await fetch('/api/track-qr-scan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ venueId: fetchedVenueId }),
+              });
+            } catch (err) {
+              console.error('Failed to track QR scan:', err);
+            }
+          }
+        }
+
         setLoading(false);
       } catch (err) {
         setError('Failed to load menu');
