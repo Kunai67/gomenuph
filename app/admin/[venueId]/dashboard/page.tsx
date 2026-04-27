@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from "uuid";
 import { use, useState, useEffect, useCallback, useMemo, memo } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseStore } from "../../../lib/supabase-store";
+import { createClient } from "../../../lib/supabase/client";
 import { MenuItem, Category, CafeSettings } from "../../../lib/types";
 import {
   Pencil,
@@ -313,7 +314,9 @@ export default function AdminDashboard({
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showAddCategoryDialog, setShowAddCategoryDialog] = useState(false);
-  const [addDialogCategoryId, setAddDialogCategoryId] = useState<string | undefined>();
+  const [addDialogCategoryId, setAddDialogCategoryId] = useState<
+    string | undefined
+  >();
   const [dialogImageUrl, setDialogImageUrl] = useState<string | undefined>();
   const [editingCatId, setEditingCatId] = useState<string | null>(null);
   const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({});
@@ -337,6 +340,8 @@ export default function AdminDashboard({
   }>({ open: false, count: 0 });
   const [showHelpDialog, setShowHelpDialog] = useState(false);
   const [isDraggingOnContext, setIsDraggingOnContext] = useState(false);
+  const [menuUrl, setMenuUrl] = useState("");
+  const [copied, setCopied] = useState(false);
 
   const sensors = useSensors(
     useSensor(MouseSensor, {
@@ -370,6 +375,33 @@ export default function AdminDashboard({
     }
   }, [venueId]);
 
+  const copyToClipboard = useCallback(async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(menuUrl);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = menuUrl;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        textArea.style.top = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+          document.execCommand("copy");
+        } catch (err) {
+          console.error("Fallback copy failed:", err);
+        }
+        document.body.removeChild(textArea);
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy:", err);
+    }
+  }, [menuUrl]);
+
   useEffect(() => {
     if (venueId) {
       refresh().then(() => setLoading(false));
@@ -378,6 +410,35 @@ export default function AdminDashboard({
       setExpandedCats(init);
     }
   }, [venueId, refresh]);
+
+  useEffect(() => {
+    const fetchMenuUrl = async () => {
+      try {
+        const supabase = createClient();
+        const { data, error: fetchError } = await supabase
+          .from("venues")
+          .select("slug")
+          .eq("id", venueId)
+          .single();
+
+        if (fetchError) throw fetchError;
+        if (!data?.slug) return;
+
+        if (typeof window !== "undefined") {
+          const url = new URL(
+            `/menu/${data.slug}`,
+            window.location.origin,
+          ).toString();
+          setMenuUrl(url);
+        }
+      } catch (err) {
+        console.error("Failed to fetch menu URL:", err);
+      }
+    };
+    if (venueId) {
+      fetchMenuUrl();
+    }
+  }, [venueId]);
 
   const toggleSoldOut = useCallback(
     async (id: string) => {
@@ -436,23 +497,29 @@ export default function AdminDashboard({
     [items, venueId],
   );
 
-  const addItem = useCallback(async (item: MenuItem) => {
-    const next = [...items, item];
-    setItems(next);
-    setSaving(true);
-    await supabaseStore.saveItems(venueId!, next);
-    setSaving(false);
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 2000);
-  }, [items, venueId]);
+  const addItem = useCallback(
+    async (item: MenuItem) => {
+      const next = [...items, item];
+      setItems(next);
+      setSaving(true);
+      await supabaseStore.saveItems(venueId!, next);
+      setSaving(false);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2000);
+    },
+    [items, venueId],
+  );
 
-  const addCategory = useCallback(async (name: string) => {
-    const cat: Category = { id: uuidv4(), name };
-    const next = [...categories, cat];
-    setCategories(next);
-    await supabaseStore.saveCategories(venueId!, next);
-    setExpandedCats((prev) => ({ ...prev, [cat.id]: true }));
-  }, [categories, venueId]);
+  const addCategory = useCallback(
+    async (name: string) => {
+      const cat: Category = { id: uuidv4(), name };
+      const next = [...categories, cat];
+      setCategories(next);
+      await supabaseStore.saveCategories(venueId!, next);
+      setExpandedCats((prev) => ({ ...prev, [cat.id]: true }));
+    },
+    [categories, venueId],
+  );
 
   const deleteCategory = useCallback(
     async (id: string) => {
@@ -698,6 +765,39 @@ export default function AdminDashboard({
                   Saved
                 </div>
               )}
+            </div>
+          </div>
+          <div className="mb-4">
+            <div className="flex items-center gap-2">
+              <h2 className="font-semibold">Menu URL</h2>
+            </div>
+            <div className="mt-1 flex gap-2">
+              <input
+                value={menuUrl}
+                readOnly
+                className="flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              />
+              <button
+                onClick={copyToClipboard}
+                className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+              >
+                {copied ? (
+                  <>
+                    <Check
+                      size={16}
+                      className="text-green-600 dark:text-green-400"
+                    />
+                    <span className="text-green-600 dark:text-green-400">
+                      Copied!
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={16} />
+                    <span>Copy URL</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
           <div className="mb-4 flex items-center justify-between">

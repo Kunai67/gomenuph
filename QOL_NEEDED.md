@@ -1,33 +1,21 @@
 # Needs improvement
 
-## Admin Dashboard
-- [] Implement realtime updates
+## Menu
+- [] Slow modal opening
+- [] Slow page load
 
-## QR Codes
-- [] Add tabs (Settings, Analytics)
-    - [] Or move QR analytics to analytics page
+## Images & Media
+- [] Do not show image URL when the photo is uploaded
+- [] Already uploaded image has gone missing? (check for token expiration)
+- [] For products without images, use cafe logo instead of "No Image" placeholder
 
 ## Templates & Customization
 - [] Custom template formats instead of just color changes
     - Find menu inspiration online for format
     - Note: 7 distinct templates now available with different layouts/styles
 
-## Analytics
-- [] Improve analytics charts for mobile and desktop
-    - [] Device Breakdown labels are not visible
-    - [] Needs to be stacked on desktop instead of square
-
-## Images & Media
-- [] Add simple AI background remover for images
-- [] Do not show image URL when the photo is uploaded
-- [] Already uploaded image has gone missing? (check for token expiration)
-- [] For products without images, use cafe logo instead of "No Image" placeholder
-
 ## Venue Management
-- [] Limit venues for free tier (currently unlimited)
-- [] Add optional location details to cafes
-    - [] Possible Google Maps integration
-- [] Add "i" icon for explaining that venues are cafes, restaurants, etc.
+- [] Add "?" icon for explaining that venues are cafes, restaurants, etc.
     - [] Also explain that URL slugs are unique text that will be used in the link to their menu
 
 ## UI/UX Improvements
@@ -38,6 +26,20 @@
 - [] Add pricing page with subscription plans (no payment integration yet, just contact form)
 - [] Add branding to pages
 - [] Add favicon
+
+# AFTER MVP
+## Admin Dashboard
+- [] Implement realtime updates
+
+## Images & Media
+- [] Add simple AI background remover for images
+
+## Venue Management
+- [] Limit venues for free tier (currently unlimited)
+- [] Add optional location details to cafes
+    - [] Possible Google Maps integration
+
+## Marketing & SEO
 - [] Add meta tags for SEO
 - [] Get email host for domain emails
 
@@ -90,6 +92,17 @@
 - [✅] Add way to export QR codes
 - [✅] Add way to print QR codes
 - [✅] Add copy button on QR code URL
+- [✅] Add tabs (Settings, Analytics)
+    - [✅] Tabs implemented to separate QR settings from analytics
+
+## Analytics
+- [✅] Improve analytics charts for mobile and desktop
+    - [✅] Device Breakdown labels are now visible with legend sidebar
+    - [✅] Charts are now stacked vertically for better readability
+- [✅] Mobile responsiveness - Charts now responsive with proper breakpoints
+- [✅] Add more labels/legends - Legend sidebars added to pie charts
+- [✅] Add "?" icons and explain each metric and why it's important - Help icons with clickable dialogs added to all metrics with detailed explanations
+- [✅] Add data labels to charts - Numbers now displayed directly on bar charts and above line chart points for easier data consumption
 
 ## Venue Management
 - [✅] Clicking a venue card should go to that venue's admin page - Venue cards now clickable with proper event handling

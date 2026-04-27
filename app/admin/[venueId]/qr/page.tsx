@@ -10,8 +10,6 @@ import {
   X,
   FileImage,
   Printer,
-  Copy,
-  Check,
 } from "lucide-react";
 import { supabaseStore } from "../../../lib/supabase-store";
 import { createClient } from "../../../lib/supabase/client";
@@ -24,8 +22,8 @@ export default function QRPage({
 }) {
   const { venueId } = use(params);
 
-  const [menuUrl, setMenuUrl] = useState("");
   const [venueName, setVenueName] = useState("");
+  const [venueSlug, setVenueSlug] = useState("");
   const [qrSize, setQrSize] = useState(256);
   const [fgColor, setFgColor] = useState("#000000");
   const [bgColor, setBgColor] = useState("#ffffff");
@@ -34,7 +32,9 @@ export default function QRPage({
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState<"settings" | "analytics">(
+    "settings",
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const qrRef = useRef<HTMLDivElement>(null);
 
@@ -56,13 +56,7 @@ export default function QRPage({
         }
 
         setVenueName(data.name);
-        if (typeof window !== "undefined") {
-          const url = new URL(
-            `/menu/${data.slug}?qr=1`,
-            window.location.origin,
-          ).toString();
-          setMenuUrl(url);
-        }
+        setVenueSlug(data.slug);
         setLoading(false);
       } catch (err) {
         setError("Failed to load venue");
@@ -100,16 +94,6 @@ export default function QRPage({
     setLogoFile(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
-    }
-  };
-
-  const copyToClipboard = async () => {
-    try {
-      await navigator.clipboard.writeText(menuUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error("Failed to copy:", err);
     }
   };
 
@@ -363,83 +347,61 @@ export default function QRPage({
         <p className="mt-1 text-sm text-zinc-500">
           Generate a QR code linking to your public menu.
         </p>
+
+        {/* <div className="mt-4 flex gap-2 border-b border-zinc-200 dark:border-zinc-700">
+          <button
+            onClick={() => setActiveTab("settings")}
+            className={`px-4 py-2 text-sm font-medium transition border-b-2 ${
+              activeTab === "settings"
+                ? "border-zinc-900 text-zinc-900 dark:border-white dark:text-white"
+                : "border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-300"
+            }`}
+          >
+            Settings
+          </button>
+          <button
+            onClick={() => setActiveTab("analytics")}
+            className={`px-4 py-2 text-sm font-medium transition border-b-2 ${
+              activeTab === "analytics"
+                ? "border-zinc-900 text-zinc-900 dark:border-white dark:text-white"
+                : "border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-300"
+            }`}
+          >
+            Analytics
+          </button>
+        </div> */}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
-            <label className="text-xs font-medium uppercase text-zinc-400">
-              Menu URL
-            </label>
-            <div className="mt-1 flex gap-2">
-              <input
-                value={menuUrl}
-                readOnly
-                className="flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-              />
-              <button
-                onClick={copyToClipboard}
-                className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
-              >
-                {copied ? (
-                  <>
-                    <Check
-                      size={16}
-                      className="text-green-600 dark:text-green-400"
-                    />
-                    <span className="text-green-600 dark:text-green-400">
-                      Copied!
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={16} />
-                    <span>Copy</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {/* <div className="mt-4">
-            <label className="text-xs font-medium uppercase text-zinc-400">Size (px)</label>
-            <input
-              type="range"
-              min="128"
-              max="512"
-              step="16"
-              value={qrSize}
-              onChange={(e) => setQrSize(Number(e.target.value))}
-              className="mt-2 w-full"
-            />
-            <p className="mt-1 text-sm text-zinc-500">{qrSize}px</p>
-          </div> */}
-
-            <div className="mt-4 grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-xs font-medium uppercase text-zinc-400">
-                  Foreground
-                </label>
-                <input
-                  type="color"
-                  value={fgColor}
-                  onChange={(e) => setFgColor(e.target.value)}
-                  className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-600"
-                />
+      {activeTab === "settings" && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
+              <div className="mt-4 grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-medium uppercase text-zinc-400">
+                    Foreground
+                  </label>
+                  <input
+                    type="color"
+                    value={fgColor}
+                    onChange={(e) => setFgColor(e.target.value)}
+                    className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-600"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium uppercase text-zinc-400">
+                    Background
+                  </label>
+                  <input
+                    type="color"
+                    value={bgColor}
+                    onChange={(e) => setBgColor(e.target.value)}
+                    className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-600"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="text-xs font-medium uppercase text-zinc-400">
-                  Background
-                </label>
-                <input
-                  type="color"
-                  value={bgColor}
-                  onChange={(e) => setBgColor(e.target.value)}
-                  className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-600"
-                />
-              </div>
-            </div>
 
-            {/* <div className="mt-4">
+              {/* <div className="mt-4">
             <label className="text-xs font-medium uppercase text-zinc-400">Presets</label>
             <div className="mt-2 flex gap-2">
               {presets.map((p) => (
@@ -457,89 +419,89 @@ export default function QRPage({
             </div>
           </div> */}
 
-            <div className="mt-4">
-              <label className="text-xs font-medium uppercase text-zinc-400">
-                Logo (Optional)
-              </label>
-              <p className="mt-1 text-xs text-zinc-500">
-                Add your logo to the center of the QR code
-              </p>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleLogoUpload}
-                className="hidden"
-              />
-              {logoUrl ? (
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="relative h-16 w-16 overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-600">
-                    <img
-                      src={logoUrl}
-                      alt="Logo"
-                      className="h-full w-full object-cover"
-                    />
+              <div className="mt-4">
+                <label className="text-xs font-medium uppercase text-zinc-400">
+                  Logo (Optional)
+                </label>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Add your logo to the center of the QR code
+                </p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleLogoUpload}
+                  className="hidden"
+                />
+                {logoUrl ? (
+                  <div className="mt-2 flex items-center gap-2">
+                    <div className="relative h-16 w-16 overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-600">
+                      <img
+                        src={logoUrl}
+                        alt="Logo"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <button
+                      onClick={removeLogo}
+                      className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
+                    >
+                      <X size={14} />
+                    </button>
                   </div>
+                ) : (
                   <button
-                    onClick={removeLogo}
-                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
                   >
-                    <X size={14} />
+                    <Upload size={16} /> Upload Logo
                   </button>
-                </div>
-              ) : (
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
-                >
-                  <Upload size={16} /> Upload Logo
-                </button>
-              )}
+                )}
+              </div>
+
+              <button
+                onClick={() => {
+                  setQrSize(256);
+                  setFgColor("#000000");
+                  setBgColor("#ffffff");
+                  removeLogo();
+                }}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+              >
+                <RotateCcw size={14} /> Reset All
+              </button>
             </div>
 
-            <button
-              onClick={() => {
-                setQrSize(256);
-                setFgColor("#000000");
-                setBgColor("#ffffff");
-                removeLogo();
-              }}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
-            >
-              <RotateCcw size={14} /> Reset All
-            </button>
-          </div>
-
-          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
-              Download Options
-            </h3>
-            <div className="mt-4 space-y-2">
-              <button
-                onClick={downloadSVG}
-                className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
-              >
-                <FileImage size={18} />
-                <div className="flex-1 text-left">
-                  <div className="font-semibold">SVG Format</div>
-                  <div className="text-xs text-zinc-500">
-                    Vector, scalable to any size
+            <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+                Download Options
+              </h3>
+              <div className="mt-4 space-y-2">
+                <button
+                  onClick={downloadSVG}
+                  className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                >
+                  <FileImage size={18} />
+                  <div className="flex-1 text-left">
+                    <div className="font-semibold">SVG Format</div>
+                    <div className="text-xs text-zinc-500">
+                      Vector, scalable to any size
+                    </div>
                   </div>
-                </div>
-              </button>
-              <button
-                onClick={downloadPNG}
-                className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
-              >
-                <FileImage size={18} />
-                <div className="flex-1 text-left">
-                  <div className="font-semibold">PNG Format</div>
-                  <div className="text-xs text-zinc-500">
-                    High quality raster image
+                </button>
+                <button
+                  onClick={downloadPNG}
+                  className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                >
+                  <FileImage size={18} />
+                  <div className="flex-1 text-left">
+                    <div className="font-semibold">PNG Format</div>
+                    <div className="text-xs text-zinc-500">
+                      High quality raster image
+                    </div>
                   </div>
-                </div>
-              </button>
-              {/* <button
+                </button>
+                {/* <button
               onClick={downloadPDF}
               className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
             >
@@ -549,7 +511,7 @@ export default function QRPage({
                 <div className="text-xs text-zinc-500">Print-ready document</div>
               </div>
             </button> */}
-              {/* <button
+                {/* <button
               onClick={downloadTableTent}
               className="flex w-full items-center gap-3 rounded-lg bg-zinc-900 px-4 py-3 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
             >
@@ -559,45 +521,53 @@ export default function QRPage({
                 <div className="text-xs opacity-80">Foldable stand-up card</div>
               </div>
             </button> */}
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
-          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">
-            Preview
-          </h3>
-          <div
-            ref={qrRef}
-            className="relative rounded-xl p-6"
-            style={{ backgroundColor: bgColor }}
-          >
-            <QRCodeSVG
-              value={menuUrl}
-              size={qrSize}
-              fgColor={fgColor}
-              bgColor={bgColor}
-              level="H"
-              includeMargin={false}
-              imageSettings={
-                logoUrl
-                  ? {
-                      src: logoUrl,
-                      height: qrSize * 0.2,
-                      width: qrSize * 0.2,
-                      excavate: true,
-                    }
-                  : undefined
-              }
-            />
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
+            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">
+              Preview
+            </h3>
+            <div
+              ref={qrRef}
+              className="relative rounded-xl p-6"
+              style={{ backgroundColor: bgColor }}
+            >
+              <QRCodeSVG
+                value={
+                  typeof window !== "undefined" && venueSlug
+                    ? new URL(
+                        `/menu/${venueSlug}?qr=1`,
+                        window.location.origin,
+                      ).toString()
+                    : ""
+                }
+                size={qrSize}
+                fgColor={fgColor}
+                bgColor={bgColor}
+                level="H"
+                includeMargin={false}
+                imageSettings={
+                  logoUrl
+                    ? {
+                        src: logoUrl,
+                        height: qrSize * 0.2,
+                        width: qrSize * 0.2,
+                        excavate: true,
+                      }
+                    : undefined
+                }
+              />
+            </div>
+            <p className="mt-4 max-w-xs text-center text-xs text-zinc-500">
+              Customers can scan this QR code to access your menu instantly
+            </p>
           </div>
-          <p className="mt-4 max-w-xs text-center text-xs text-zinc-500">
-            Customers can scan this QR code to access your menu instantly
-          </p>
         </div>
-      </div>
+      )}
 
-      <QRAnalytics venueId={venueId} />
+      {activeTab === "analytics" && <QRAnalytics venueId={venueId} />}
     </div>
   );
 }
