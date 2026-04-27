@@ -1,11 +1,12 @@
 'use client';
 
-import { use, useEffect, useMemo, useState } from 'react';
+import { use, useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { supabaseStore } from '../../lib/supabase-store';
 import { MenuItem, Category, CafeSettings } from '../../lib/types';
-import ItemDetailModal from '../../components/ItemDetailModal';
 import { getOrCreateSessionId, getDeviceType } from '../../lib/analytics-utils';
+
+const ItemDetailModal = lazy(() => import('../../components/ItemDetailModal'));
 
 export default function MenuPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -163,11 +164,11 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
   const fontClass = settings.fontFamily ? `font-${settings.fontFamily.toLowerCase().replace(' ', '-')}` : '';
   const layoutIsGrid = settings.layoutStyle === 'grid';
 
-  const handleItemClick = async (item: MenuItem) => {
-    if (venueId) {
-      await supabaseStore.incrementItemClick(venueId, item.id);
-    }
+  const handleItemClick = (item: MenuItem) => {
     setSelectedItem(item);
+    if (venueId) {
+      supabaseStore.incrementItemClick(venueId, item.id);
+    }
   };
 
   const handleItemKeyDown = (e: React.KeyboardEvent, item: MenuItem) => {
@@ -177,12 +178,12 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
     }
   };
 
-  const handleCategoryClick = async (categoryId: string) => {
+  const handleCategoryClick = (categoryId: string) => {
     setActiveCategory(categoryId);
     if (venueId && categoryId !== 'all') {
       const sessionId = getOrCreateSessionId();
       const deviceType = getDeviceType();
-      await supabaseStore.trackMenuView(venueId, sessionId, deviceType, categoryId);
+      supabaseStore.trackMenuView(venueId, sessionId, deviceType, categoryId);
     }
   };
 
@@ -282,11 +283,13 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
       </main>
 
       {selectedItem && settings && (
-        <ItemDetailModal
-          item={selectedItem}
-          currency={settings.currency}
-          onClose={() => setSelectedItem(null)}
-        />
+        <Suspense fallback={null}>
+          <ItemDetailModal
+            item={selectedItem}
+            currency={settings.currency}
+            onClose={() => setSelectedItem(null)}
+          />
+        </Suspense>
       )}
     </div>
   );

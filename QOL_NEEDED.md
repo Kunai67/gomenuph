@@ -1,25 +1,9 @@
-# Needs improvement
-
-## Menu
-- [] Slow modal opening
-- [] Slow page load
+# ------------------ Needs improvement ------------------
 
 ## Images & Media
-- [] Do not show image URL when the photo is uploaded
-- [] Already uploaded image has gone missing? (check for token expiration)
 - [] For products without images, use cafe logo instead of "No Image" placeholder
-
-## Templates & Customization
-- [] Custom template formats instead of just color changes
-    - Find menu inspiration online for format
-    - Note: 7 distinct templates now available with different layouts/styles
-
-## Venue Management
-- [] Add "?" icon for explaining that venues are cafes, restaurants, etc.
-    - [] Also explain that URL slugs are unique text that will be used in the link to their menu
-
-## UI/UX Improvements
-- [] Test app and improve UX
+    - [] Add storage bucket for cafe logos
+    - [] Add way to upload cafe logo on settings
 
 ## Marketing & SEO
 - [] Add landing page, blog, about and other pages
@@ -27,9 +11,24 @@
 - [] Add branding to pages
 - [] Add favicon
 
-# AFTER MVP
+## Templates & Customization
+- [] Custom template formats instead of just color changes
+    - Find menu inspiration online for format
+    - Note: 7 distinct templates now available with different layouts/styles
+
+## UI/UX Improvements
+- [] Test app and improve UX
+- [] Add sample data for analytics
+    - [] Test 7d, 30d and all time
+- [] Test data gathering
+    - [] Check if IP is remembered and saved
+
+# ------------- AFTER MVP ------------------
 ## Admin Dashboard
 - [] Implement realtime updates
+
+## Menu
+- [] Make supabase updates grouped (per 3 sec intervals?)
 
 ## Images & Media
 - [] Add simple AI background remover for images
@@ -48,7 +47,7 @@
 - [] Create test cases for everything
     - CRUD, RLS, Authentication
 
-# Done
+# ------------------ Done ------------------
 ## Authentication & Security
 - [✅] Add way to view passwords - Password visibility toggle added to all auth pages
 - [✅] Reset password works even for non-existent emails (should show error) - Email validation added before sending reset link
@@ -76,7 +75,8 @@
 - [✅] Add tooltips to buttons for desktop
 - [✅] Move other buttons to a "..." dropdown menu for mobile
     - [✅] Add titles to buttons (not just icons)
-### (04-27-26)
+
+## Admin Dashboard (04-27-26)
 - [✅] Make bulk edit controls "float" on top of the page
 - [✅] Make dragging add touch none when dragging
 - [✅] Improve "transition" after applying bulk edit (current implementation is not "seamless")
@@ -86,6 +86,8 @@
     - [✅] "Add Category" button besides the "Add Item" button
     - [✅] Navbar/sidebar
 - [✅] Put add item, add category and image gallery to modals
+- [✅] Uploading an image clears the form fields - Fixed by removing imageUrl from useEffect dependency array
+- [✅] Add image preview for items - Enhanced image preview with aspect-video display in both add and edit dialogs
 
 ## QR Codes
 - [✅] Remove excess controls on QR page
@@ -109,8 +111,18 @@
 - [✅] Add proper error for creating venue with same slug - Shows specific error message when slug is already taken
 - [✅] Remove default venue description - Default tagline removed, now null by default
 - [✅] Default currency is peso (₱) - Changed default currency from $ to ₱
+- [✅] Add "?" icon for explaining that venues are cafes, restaurants, etc.
+    - [✅] Also explain that URL slugs are unique text that will be used in the link to their menu
 
 ## UI/UX Improvements
 - [✅] Improve "X" button size and placement for ItemDetailModal - Increased size to 24px and improved positioning
 - [✅] Add proper modals
     - Admin/Dashboard/Image Upload
+
+## Menu
+- [✅] Slow modal opening
+- [✅] Slow page load
+
+## Images & Media
+- [✅] Do not show image URL when the photo is uploaded
+- [✅] Already uploaded image has gone missing? (check for token expiration)

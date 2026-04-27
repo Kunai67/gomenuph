@@ -506,6 +506,8 @@ export default function AdminDashboard({
       setSaving(false);
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 2000);
+      setDialogImageUrl(undefined);
+      setAddDialogCategoryId(undefined);
     },
     [items, venueId],
   );
@@ -1074,44 +1076,80 @@ export default function AdminDashboard({
                                         className="rounded border border-zinc-200 px-2 py-1 text-sm sm:col-span-2"
                                       />
                                       <div className="flex flex-col gap-2 sm:col-span-2">
-                                        <div className="flex gap-2">
-                                          <input
-                                            value={editingItem.image || ""}
-                                            onChange={(e) =>
-                                              handleEditItemImage(
-                                                e.target.value,
-                                              )
-                                            }
-                                            className="flex-1 rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
-                                            placeholder="Image URL"
-                                          />
-                                          <button
-                                            type="button"
-                                            onClick={() => {
-                                              setImageTarget("edit");
-                                              setShowImageUpload(true);
-                                            }}
-                                            className="rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
-                                          >
-                                            <ImageIcon size={14} />
-                                          </button>
-                                          <button
-                                            type="button"
-                                            onClick={() => {
-                                              setImageTarget("edit");
-                                              setShowImageGallery(true);
-                                            }}
-                                            className="rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
-                                          >
-                                            Gallery
-                                          </button>
-                                        </div>
-                                        {editingItem.image && (
-                                          <img
-                                            src={editingItem.image}
-                                            alt="Preview"
-                                            className="h-16 w-16 rounded object-cover"
-                                          />
+                                        {!editingItem.image ? (
+                                          <div className="flex gap-2">
+                                            <input
+                                              value={editingItem.image || ""}
+                                              onChange={(e) =>
+                                                handleEditItemImage(
+                                                  e.target.value,
+                                                )
+                                              }
+                                              className="flex-1 rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
+                                              placeholder="Image URL (optional)"
+                                            />
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                setImageTarget("edit");
+                                                setShowImageUpload(true);
+                                              }}
+                                              className="rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
+                                            >
+                                              <ImageIcon size={14} />
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                setImageTarget("edit");
+                                                setShowImageGallery(true);
+                                              }}
+                                              className="rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
+                                            >
+                                              Gallery
+                                            </button>
+                                          </div>
+                                        ) : (
+                                          <div className="flex flex-col gap-2">
+                                            <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-600">
+                                              <img
+                                                src={editingItem.image}
+                                                alt="Preview"
+                                                className="w-full h-full object-cover"
+                                              />
+                                            </div>
+                                            <div className="flex gap-2">
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  setImageTarget("edit");
+                                                  setShowImageUpload(true);
+                                                }}
+                                                className="flex-1 rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
+                                              >
+                                                Change
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  setImageTarget("edit");
+                                                  setShowImageGallery(true);
+                                                }}
+                                                className="flex-1 rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
+                                              >
+                                                Gallery
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  handleEditItemImage("")
+                                                }
+                                                className="rounded border border-red-200 px-2 py-1 text-sm text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20"
+                                              >
+                                                Remove
+                                              </button>
+                                            </div>
+                                          </div>
                                         )}
                                       </div>
                                       <div className="flex gap-2 sm:col-span-2">
@@ -1131,19 +1169,28 @@ export default function AdminDashboard({
                                     </div>
                                   ) : (
                                     <>
-                                      <div className="flex flex-1 flex-col">
-                                        <div className="flex items-center justify-between">
-                                          <span className="font-medium">
-                                            {item.name}
-                                          </span>
-                                          <span className="text-sm font-semibold">
-                                            {settings.currency}
-                                            {item.price.toFixed(2)}
-                                          </span>
+                                      <div className="flex flex-1 items-center gap-3">
+                                        {item.image ? (
+                                          <img
+                                            src={item.image}
+                                            alt={item.name}
+                                            className="h-10 w-10 rounded object-cover shrink-0"
+                                          />
+                                        ) : <div className="h-10 w-10 rounded bg-zinc-200 dark:bg-zinc-700 shrink-0" />}
+                                        <div className="flex flex-1 flex-col min-w-0">
+                                          <div className="flex items-center justify-between">
+                                            <span className="font-medium truncate">
+                                              {item.name}
+                                            </span>
+                                            <span className="text-sm font-semibold shrink-0 ml-2">
+                                              {settings.currency}
+                                              {item.price.toFixed(2)}
+                                            </span>
+                                          </div>
+                                          <p className="text-xs text-zinc-500 truncate">
+                                            {item.description}
+                                          </p>
                                         </div>
-                                        <p className="text-xs text-zinc-500">
-                                          {item.description}
-                                        </p>
                                       </div>
                                       <div className="flex items-center gap-1">
                                         <div className="hidden sm:flex items-center gap-1">

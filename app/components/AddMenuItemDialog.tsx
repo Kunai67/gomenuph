@@ -50,7 +50,7 @@ export default function AddMenuItemDialog({
         image: imageUrl,
       });
     }
-  }, [open, preselectedCategoryId, imageUrl]);
+  }, [open, preselectedCategoryId]);
 
   useEffect(() => {
     if (imageUrl) {
@@ -101,9 +101,17 @@ export default function AddMenuItemDialog({
     };
 
     await onAddItem(item);
-    setNewItem({ soldOut: false, popular: false });
+    setNewItem({ 
+      soldOut: false, 
+      popular: false,
+      categoryId: preselectedCategoryId,
+      image: undefined,
+      name: undefined,
+      description: undefined,
+      price: undefined,
+    });
     onOpenChange(false);
-  }, [newItem, onAddItem, onOpenChange]);
+  }, [newItem, onAddItem, onOpenChange, preselectedCategoryId]);
 
   const handleCancel = useCallback(() => {
     setNewItem({ soldOut: false, popular: false });
@@ -145,34 +153,62 @@ export default function AddMenuItemDialog({
             ))}
           </select>
           <div className="flex flex-col gap-2 sm:col-span-2">
-            <div className="flex gap-2">
-              <input
-                placeholder="Image URL (optional)"
-                value={newItem.image || ""}
-                onChange={(e) => handleImageChange(e.target.value)}
-                className="flex-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-              />
-              <button
-                type="button"
-                onClick={onShowImageUpload}
-                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
-              >
-                <Upload size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={onShowImageGallery}
-                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
-              >
-                Gallery
-              </button>
-            </div>
-            {newItem.image && (
-              <img
-                src={newItem.image}
-                alt="Preview"
-                className="h-20 w-20 rounded-lg object-cover"
-              />
+            {!newItem.image ? (
+              <div className="flex gap-2">
+                <input
+                  placeholder="Image URL (optional)"
+                  value={newItem.image || ""}
+                  onChange={(e) => handleImageChange(e.target.value)}
+                  className="flex-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+                />
+                <button
+                  type="button"
+                  onClick={onShowImageUpload}
+                  className="rounded-lg border border-zinc-200 px-3 py-2 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
+                >
+                  <Upload size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={onShowImageGallery}
+                  className="rounded-lg border border-zinc-200 px-3 py-2 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
+                >
+                  Gallery
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3">
+                <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-600">
+                  <img
+                    src={newItem.image}
+                    alt="Preview"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={onShowImageUpload}
+                    className="flex-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
+                  >
+                    Change Image
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onShowImageGallery}
+                    className="flex-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
+                  >
+                    Gallery
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleImageChange("")}
+                    className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
             )}
           </div>
           <input

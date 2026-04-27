@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseStore } from "../../../lib/supabase-store";
-import { Save, X } from "lucide-react";
+import { Save, X, HelpCircle } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function CreateVenuePage() {
   const router = useRouter();
@@ -11,6 +18,11 @@ export default function CreateVenuePage() {
   const [slug, setSlug] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [helpDialog, setHelpDialog] = useState<{
+    open: boolean;
+    title: string;
+    content: string;
+  }>({ open: false, title: "", content: "" });
 
   const generateSlug = (venueName: string) => {
     return venueName
@@ -68,9 +80,25 @@ export default function CreateVenuePage() {
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
           <div>
-            <label className="text-xs font-medium uppercase text-zinc-400">
-              Venue Name
-            </label>
+            <div className="flex items-center gap-1">
+              <label className="text-xs font-medium uppercase text-zinc-400">
+                Venue Name
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setHelpDialog({
+                    open: true,
+                    title: "What is a Venue?",
+                    content:
+                      "A venue is your business location - such as a cafe, restaurant, bar, or any food establishment. Each venue has its own digital menu that customers can access via QR code or web link. You can create multiple venues if you manage more than one location.",
+                  })
+                }
+                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+              >
+                <HelpCircle size={14} />
+              </button>
+            </div>
             <input
               type="text"
               value={name}
@@ -83,9 +111,25 @@ export default function CreateVenuePage() {
           </div>
 
           <div>
-            <label className="text-xs font-medium uppercase text-zinc-400">
-              URL Slug
-            </label>
+            <div className="flex items-center gap-1">
+              <label className="text-xs font-medium uppercase text-zinc-400">
+                URL Slug
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setHelpDialog({
+                    open: true,
+                    title: "What is a URL Slug?",
+                    content:
+                      "A URL slug is the unique text identifier that appears in your menu's web address. For example, if your slug is 'my-cafe', your menu will be accessible at yoursite.com/menu/my-cafe. It should be unique, easy to remember, and can only contain lowercase letters, numbers, and hyphens. This is what you'll share with customers via QR codes or links.",
+                  })
+                }
+                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+              >
+                <HelpCircle size={14} />
+              </button>
+            </div>
             <input
               type="text"
               value={slug}
@@ -119,7 +163,7 @@ export default function CreateVenuePage() {
             </button>
             <button
               type="button"
-              onClick={() => router.push("/")}
+              onClick={() => router.push("/admin")}
               disabled={loading}
               className="flex items-center gap-2 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
             >
@@ -129,6 +173,20 @@ export default function CreateVenuePage() {
           </div>
         </form>
       </div>
+
+      <Dialog
+        open={helpDialog.open}
+        onOpenChange={(open) =>
+          setHelpDialog({ open, title: "", content: "" })
+        }
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{helpDialog.title}</DialogTitle>
+            <DialogDescription>{helpDialog.content}</DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
