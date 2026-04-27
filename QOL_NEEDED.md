@@ -4,7 +4,7 @@
 - [] Improve look of checkbox for bulk edit
 - [] Improve "transition" after applying bulk edit (current implementation is not "seamless")
 - [] Move other buttons to a "..." dropdown menu
-    - [] Add titles (not just icons)
+    - [] Add titles to buttons (not just icons)
 - [] Add "i" icon for explaining menu items drag and drop - Info icon with tooltip explaining drag and drop functionality
 
 ## QR Codes

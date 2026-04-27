@@ -30,6 +30,7 @@ import {
   useSensor,
   useSensors,
   DragEndEvent,
+  TouchSensor,
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -42,6 +43,7 @@ import { CSS } from "@dnd-kit/utilities";
 import ImageUpload from "../../../components/ImageUpload";
 import ImageGallery from "../../../components/ImageGallery";
 import ConfirmDialog from "../../../components/ConfirmDialog";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface SortableCategoryProps {
   id: string;
@@ -251,9 +253,20 @@ export default function AdminDashboard({
   }>({ open: false, count: 0 });
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        delay: 150,
+        tolerance: 0,
+      },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 150,
+        tolerance: 0,
+      },
     }),
   );
 
@@ -718,22 +731,20 @@ export default function AdminDashboard({
                 className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 sm:col-span-2"
               />
               <div className="flex items-center gap-4 sm:col-span-2">
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
+                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                  <Checkbox
                     checked={newItem.soldOut || false}
-                    onChange={(e) =>
-                      setNewItem({ ...newItem, soldOut: e.target.checked })
+                    onCheckedChange={(checked) =>
+                      setNewItem({ ...newItem, soldOut: checked as boolean })
                     }
                   />
                   Sold Out
                 </label>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
+                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                  <Checkbox
                     checked={newItem.popular || false}
-                    onChange={(e) =>
-                      setNewItem({ ...newItem, popular: e.target.checked })
+                    onCheckedChange={(checked) =>
+                      setNewItem({ ...newItem, popular: checked as boolean })
                     }
                   />
                   Popular
@@ -766,7 +777,10 @@ export default function AdminDashboard({
             items={categories.map((c) => c.id)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="flex flex-col gap-4">
+            <div
+              className="flex flex-col gap-4"
+              style={{ touchAction: "none" }}
+            >
               {categories.map((cat) => {
                 const catItems = items.filter((i) => i.categoryId === cat.id);
                 const expanded = expandedCats[cat.id] ?? true;
@@ -808,13 +822,11 @@ export default function AdminDashboard({
                             {catItems.map((item) => (
                               <SortableItem key={item.id} id={item.id}>
                                 {bulkMode && (
-                                  <input
-                                    type="checkbox"
+                                  <Checkbox
                                     checked={selectedItems.has(item.id)}
-                                    onChange={() =>
+                                    onCheckedChange={() =>
                                       toggleItemSelection(item.id)
                                     }
-                                    className="h-4 w-4 rounded border-zinc-300"
                                   />
                                 )}
                                 {editingItem?.id === item.id ? (
