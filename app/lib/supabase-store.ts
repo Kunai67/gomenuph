@@ -1,3 +1,4 @@
+import { v4 as uuidv4 } from 'uuid';
 import { createClient } from './supabase/client';
 import { MenuItem, Category, CafeSettings, Analytics, AnalyticsDateRange, AnalyticsHourly, QRScanSummary } from './types';
 
@@ -569,7 +570,7 @@ export const supabaseStore = {
 
     if (!item) throw new Error('Item not found');
 
-    const newId = crypto.randomUUID();
+    const newId = uuidv4();
     await supabase.from('menu_items').insert({
       id: newId,
       venue_id: venueId,
@@ -598,7 +599,7 @@ export const supabaseStore = {
 
     if (!category) throw new Error('Category not found');
 
-    const newId = crypto.randomUUID();
+    const newId = uuidv4();
     await supabase.from('categories').insert({
       id: newId,
       venue_id: venueId,
@@ -614,7 +615,7 @@ export const supabaseStore = {
 
     if (items && items.length > 0) {
       const newItems = items.map((item) => ({
-        id: crypto.randomUUID(),
+        id: uuidv4(),
         venue_id: venueId,
         category_id: newId,
         name: item.name,

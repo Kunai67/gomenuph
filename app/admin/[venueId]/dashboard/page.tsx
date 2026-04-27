@@ -1,5 +1,6 @@
 "use client";
 
+import { v4 as uuidv4 } from "uuid";
 import { use, useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseStore } from "../../../lib/supabase-store";
@@ -445,7 +446,7 @@ export default function AdminDashboard({
   const addItem = async () => {
     if (!newItem.name || !newItem.categoryId || newItem.price == null) return;
     const item: MenuItem = {
-      id: crypto.randomUUID(),
+      id: uuidv4(),
       name: newItem.name,
       description: newItem.description || "",
       price: Number(newItem.price),
@@ -467,7 +468,7 @@ export default function AdminDashboard({
 
   const addCategory = async () => {
     if (!newCategory.trim()) return;
-    const cat: Category = { id: crypto.randomUUID(), name: newCategory.trim() };
+    const cat: Category = { id: uuidv4(), name: newCategory.trim() };
     const next = [...categories, cat];
     setCategories(next);
     await supabaseStore.saveCategories(venueId!, next);
