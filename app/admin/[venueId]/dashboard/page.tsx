@@ -1,7 +1,7 @@
 "use client";
 
 import { v4 as uuidv4 } from "uuid";
-import { use, useState, useEffect, useCallback } from "react";
+import { use, useState, useEffect, useCallback, useMemo, memo } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseStore } from "../../../lib/supabase-store";
 import { MenuItem, Category, CafeSettings } from "../../../lib/types";
@@ -9,7 +9,6 @@ import {
   Pencil,
   Trash2,
   Plus,
-  Save,
   X,
   Eye,
   EyeOff,
@@ -25,17 +24,15 @@ import {
   MoreVertical,
   Star,
   StarOff,
-  Upload,
 } from "lucide-react";
 import {
   DndContext,
   closestCenter,
-  KeyboardSensor,
-  PointerSensor,
   useSensor,
   useSensors,
   DragEndEvent,
   TouchSensor,
+  MouseSensor,
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -48,6 +45,8 @@ import { CSS } from "@dnd-kit/utilities";
 import ImageUpload from "../../../components/ImageUpload";
 import ImageGallery from "../../../components/ImageGallery";
 import ConfirmDialog from "../../../components/ConfirmDialog";
+import AddMenuItemDialog from "../../../components/AddMenuItemDialog";
+import AddCategoryDialog from "../../../components/AddCategoryDialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -85,7 +84,7 @@ interface SortableCategoryProps {
   children: React.ReactNode;
 }
 
-function SortableCategory({
+const SortableCategory = memo(function SortableCategory({
   id,
   cat,
   catItems,
@@ -265,9 +264,9 @@ function SortableCategory({
       {children}
     </div>
   );
-}
+});
 
-function SortableItem({
+const SortableItem = memo(function SortableItem({
   id,
   children,
 }: {
@@ -298,7 +297,7 @@ function SortableItem({
       {children}
     </div>
   );
-}
+});
 
 export default function AdminDashboard({
   params,
@@ -313,12 +312,9 @@ export default function AdminDashboard({
   const [settings, setSettings] = useState<CafeSettings | null>(null);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [showAddDialog, setShowAddDialog] = useState(false);
-  const [newItem, setNewItem] = useState<Partial<MenuItem>>({
-    soldOut: false,
-    popular: false,
-  });
-  const [newCategory, setNewCategory] = useState("");
   const [showAddCategoryDialog, setShowAddCategoryDialog] = useState(false);
+  const [addDialogCategoryId, setAddDialogCategoryId] = useState<string | undefined>();
+  const [dialogImageUrl, setDialogImageUrl] = useState<string | undefined>();
   const [editingCatId, setEditingCatId] = useState<string | null>(null);
   const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
@@ -343,7 +339,7 @@ export default function AdminDashboard({
   const [isDraggingOnContext, setIsDraggingOnContext] = useState(false);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    useSensor(MouseSensor, {
       activationConstraint: {
         delay: 150,
         tolerance: 0,
@@ -383,6 +379,282 @@ export default function AdminDashboard({
     }
   }, [venueId, refresh]);
 
+  const toggleSoldOut = useCallback(
+    async (id: string) => {
+      const next = items.map((i) =>
+        i.id === id ? { ...i, soldOut: !i.soldOut } : i,
+      );
+      setItems(next);
+      setSaving(true);
+      await supabaseStore.saveItems(venueId!, next);
+      setSaving(false);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2000);
+    },
+    [items, venueId],
+  );
+
+  const togglePopular = useCallback(
+    async (id: string) => {
+      const next = items.map((i) =>
+        i.id === id ? { ...i, popular: !i.popular } : i,
+      );
+      setItems(next);
+      setSaving(true);
+      await supabaseStore.saveItems(venueId!, next);
+      setSaving(false);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2000);
+    },
+    [items, venueId],
+  );
+
+  const deleteItem = useCallback(
+    async (id: string) => {
+      const next = items.filter((i) => i.id !== id);
+      setItems(next);
+      setSaving(true);
+      await supabaseStore.saveItems(venueId!, next);
+      setSaving(false);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2000);
+    },
+    [items, venueId],
+  );
+
+  const saveItem = useCallback(
+    async (item: MenuItem) => {
+      const next = items.map((i) => (i.id === item.id ? item : i));
+      setItems(next);
+      setSaving(true);
+      await supabaseStore.saveItems(venueId!, next);
+      setSaving(false);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2000);
+      setEditingItem(null);
+    },
+    [items, venueId],
+  );
+
+  const addItem = useCallback(async (item: MenuItem) => {
+    const next = [...items, item];
+    setItems(next);
+    setSaving(true);
+    await supabaseStore.saveItems(venueId!, next);
+    setSaving(false);
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 2000);
+  }, [items, venueId]);
+
+  const addCategory = useCallback(async (name: string) => {
+    const cat: Category = { id: uuidv4(), name };
+    const next = [...categories, cat];
+    setCategories(next);
+    await supabaseStore.saveCategories(venueId!, next);
+    setExpandedCats((prev) => ({ ...prev, [cat.id]: true }));
+  }, [categories, venueId]);
+
+  const deleteCategory = useCallback(
+    async (id: string) => {
+      const categoryItems = items.filter((i) => i.categoryId === id);
+      const itemCount = categoryItems.length;
+      setDeleteCategoryDialog({ open: true, categoryId: id, itemCount });
+    },
+    [items],
+  );
+
+  const confirmDeleteCategory = useCallback(async () => {
+    const { categoryId } = deleteCategoryDialog;
+    const next = categories.filter((c) => c.id !== categoryId);
+    setCategories(next);
+    setSaving(true);
+    await supabaseStore.saveCategories(venueId!, next);
+    const nextItems = items.filter((i) => i.categoryId !== categoryId);
+    setItems(nextItems);
+    await supabaseStore.saveItems(venueId!, nextItems);
+    setSaving(false);
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 2000);
+  }, [categories, deleteCategoryDialog, items, venueId]);
+
+  const renameCategory = useCallback(
+    async (id: string, name: string) => {
+      const next = categories.map((c) => (c.id === id ? { ...c, name } : c));
+      setCategories(next);
+      setSaving(true);
+      await supabaseStore.saveCategories(venueId!, next);
+      setSaving(false);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2000);
+      setEditingCatId(null);
+    },
+    [categories, venueId],
+  );
+
+  const toggleCat = useCallback((id: string) => {
+    setExpandedCats((prev) => ({ ...prev, [id]: !prev[id] }));
+  }, []);
+
+  const handleCategoryDragStart = useCallback(async (event: DragEndEvent) => {
+    setIsDraggingOnContext(true);
+  }, []);
+
+  const handleCategoryDragEnd = useCallback(
+    async (event: DragEndEvent) => {
+      const { active, over } = event;
+      if (!over || active.id === over.id) return;
+
+      const oldIndex = categories.findIndex((c) => c.id === active.id);
+      const newIndex = categories.findIndex((c) => c.id === over.id);
+
+      const reordered = arrayMove(categories, oldIndex, newIndex);
+      setCategories(reordered);
+      setIsDraggingOnContext(false);
+      await supabaseStore.saveCategories(venueId!, reordered);
+    },
+    [categories, venueId],
+  );
+
+  const handleItemDragEnd = useCallback(
+    async (event: DragEndEvent, categoryId: string) => {
+      const { active, over } = event;
+      if (!over || active.id === over.id) return;
+
+      const catItems = items.filter((i) => i.categoryId === categoryId);
+      const oldIndex = catItems.findIndex((i) => i.id === active.id);
+      const newIndex = catItems.findIndex((i) => i.id === over.id);
+
+      const reordered = arrayMove(catItems, oldIndex, newIndex);
+      const otherItems = items.filter((i) => i.categoryId !== categoryId);
+      const allItems = [...otherItems, ...reordered];
+
+      setItems(allItems);
+      await supabaseStore.saveItems(venueId!, allItems);
+    },
+    [items, venueId],
+  );
+
+  const toggleItemSelection = useCallback((itemId: string) => {
+    setSelectedItems((prev) => {
+      const next = new Set(prev);
+      if (next.has(itemId)) {
+        next.delete(itemId);
+      } else {
+        next.add(itemId);
+      }
+      return next;
+    });
+  }, []);
+
+  const selectAllInCategory = useCallback(
+    (categoryId: string) => {
+      const catItems = items.filter((i) => i.categoryId === categoryId);
+      setSelectedItems((prev) => {
+        const next = new Set(prev);
+        catItems.forEach((item) => next.add(item.id));
+        return next;
+      });
+    },
+    [items],
+  );
+
+  const deselectAll = useCallback(() => {
+    setSelectedItems(new Set());
+  }, []);
+
+  const bulkDelete = useCallback(async () => {
+    if (selectedItems.size === 0) return;
+    setBulkDeleteDialog({ open: true, count: selectedItems.size });
+  }, [selectedItems.size]);
+
+  const confirmBulkDelete = useCallback(async () => {
+    await supabaseStore.bulkDeleteItems(venueId!, Array.from(selectedItems));
+    await refresh();
+    setSelectedItems(new Set());
+  }, [venueId, selectedItems, refresh]);
+
+  const bulkChangeCategory = useCallback(
+    async (newCategoryId: string) => {
+      if (selectedItems.size === 0) return;
+
+      const itemsToUpdate = Array.from(selectedItems);
+      const updatedItems = items.map((item) =>
+        itemsToUpdate.includes(item.id)
+          ? { ...item, categoryId: newCategoryId }
+          : item,
+      );
+      setItems(updatedItems);
+      setSelectedItems(new Set());
+
+      await supabaseStore.bulkUpdateItems(venueId!, itemsToUpdate, {
+        categoryId: newCategoryId,
+      });
+    },
+    [selectedItems, items, venueId],
+  );
+
+  const bulkToggleSoldOut = useCallback(
+    async (soldOut: boolean) => {
+      if (selectedItems.size === 0) return;
+
+      const itemsToUpdate = Array.from(selectedItems);
+      const updatedItems = items.map((item) =>
+        itemsToUpdate.includes(item.id) ? { ...item, soldOut } : item,
+      );
+      setItems(updatedItems);
+      setSelectedItems(new Set());
+
+      await supabaseStore.bulkUpdateItems(venueId!, itemsToUpdate, {
+        soldOut,
+      });
+    },
+    [selectedItems, items, venueId],
+  );
+
+  const duplicateItem = useCallback(
+    async (itemId: string) => {
+      await supabaseStore.duplicateItem(venueId!, itemId);
+      await refresh();
+    },
+    [venueId, refresh],
+  );
+
+  const duplicateCategory = useCallback(
+    async (categoryId: string) => {
+      await supabaseStore.duplicateCategory(venueId!, categoryId);
+      await refresh();
+    },
+    [venueId, refresh],
+  );
+
+  const itemsByCategory = useMemo(() => {
+    const map = new Map<string, MenuItem[]>();
+    items.forEach((item) => {
+      const catItems = map.get(item.categoryId) || [];
+      catItems.push(item);
+      map.set(item.categoryId, catItems);
+    });
+    return map;
+  }, [items]);
+
+  const handleEditItemName = useCallback((value: string) => {
+    setEditingItem((prev) => (prev ? { ...prev, name: value } : null));
+  }, []);
+
+  const handleEditItemPrice = useCallback((value: string) => {
+    setEditingItem((prev) =>
+      prev ? { ...prev, price: parseFloat(value) } : null,
+    );
+  }, []);
+
+  const handleEditItemDescription = useCallback((value: string) => {
+    setEditingItem((prev) => (prev ? { ...prev, description: value } : null));
+  }, []);
+
+  const handleEditItemImage = useCallback((value: string) => {
+    setEditingItem((prev) => (prev ? { ...prev, image: value } : null));
+  }, []);
+
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
@@ -401,241 +673,6 @@ export default function AdminDashboard({
   }
 
   if (!settings || !venueId) return null;
-
-  const toggleSoldOut = async (id: string) => {
-    const next = items.map((i) =>
-      i.id === id ? { ...i, soldOut: !i.soldOut } : i,
-    );
-    setItems(next);
-    setSaving(true);
-    await supabaseStore.saveItems(venueId!, next);
-    setSaving(false);
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 2000);
-  };
-
-  const togglePopular = async (id: string) => {
-    const next = items.map((i) =>
-      i.id === id ? { ...i, popular: !i.popular } : i,
-    );
-    setItems(next);
-    setSaving(true);
-    await supabaseStore.saveItems(venueId!, next);
-    setSaving(false);
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 2000);
-  };
-
-  const deleteItem = async (id: string) => {
-    const next = items.filter((i) => i.id !== id);
-    setItems(next);
-    setSaving(true);
-    await supabaseStore.saveItems(venueId!, next);
-    setSaving(false);
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 2000);
-  };
-
-  const saveItem = async (item: MenuItem) => {
-    const next = items.map((i) => (i.id === item.id ? item : i));
-    setItems(next);
-    setSaving(true);
-    await supabaseStore.saveItems(venueId!, next);
-    setSaving(false);
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 2000);
-    setEditingItem(null);
-  };
-
-  const addItem = async () => {
-    if (!newItem.name || !newItem.categoryId || newItem.price == null) return;
-    const item: MenuItem = {
-      id: uuidv4(),
-      name: newItem.name,
-      description: newItem.description || "",
-      price: Number(newItem.price),
-      categoryId: newItem.categoryId,
-      image: newItem.image || "",
-      soldOut: newItem.soldOut || false,
-      popular: newItem.popular || false,
-    };
-    const next = [...items, item];
-    setItems(next);
-    setSaving(true);
-    await supabaseStore.saveItems(venueId!, next);
-    setSaving(false);
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 2000);
-    setShowAddDialog(false);
-    setNewItem({ soldOut: false, popular: false });
-  };
-
-  const addCategory = async () => {
-    if (!newCategory.trim()) return;
-    const cat: Category = { id: uuidv4(), name: newCategory.trim() };
-    const next = [...categories, cat];
-    setCategories(next);
-    await supabaseStore.saveCategories(venueId!, next);
-    setNewCategory("");
-    setShowAddCategoryDialog(false);
-    setExpandedCats((prev) => ({ ...prev, [cat.id]: true }));
-  };
-
-  const deleteCategory = async (id: string) => {
-    const categoryItems = items.filter((i) => i.categoryId === id);
-    const itemCount = categoryItems.length;
-    setDeleteCategoryDialog({ open: true, categoryId: id, itemCount });
-  };
-
-  const confirmDeleteCategory = async () => {
-    const { categoryId } = deleteCategoryDialog;
-    const next = categories.filter((c) => c.id !== categoryId);
-    setCategories(next);
-    setSaving(true);
-    await supabaseStore.saveCategories(venueId!, next);
-    const nextItems = items.filter((i) => i.categoryId !== categoryId);
-    setItems(nextItems);
-    await supabaseStore.saveItems(venueId!, nextItems);
-    setSaving(false);
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 2000);
-  };
-
-  const renameCategory = async (id: string, name: string) => {
-    const next = categories.map((c) => (c.id === id ? { ...c, name } : c));
-    setCategories(next);
-    setSaving(true);
-    await supabaseStore.saveCategories(venueId!, next);
-    setSaving(false);
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 2000);
-    setEditingCatId(null);
-  };
-
-  const updateSettings = async (patch: Partial<CafeSettings>) => {
-    const next = { ...settings, ...patch };
-    setSettings(next);
-    setSaving(true);
-    await supabaseStore.saveSettings(venueId!, next);
-    setSaving(false);
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 2000);
-  };
-
-  const toggleCat = (id: string) => {
-    setExpandedCats((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const handleCategoryDragStart = async (event: DragEndEvent) => {
-    setIsDraggingOnContext(true);
-  };
-
-  const handleCategoryDragEnd = async (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    const oldIndex = categories.findIndex((c) => c.id === active.id);
-    const newIndex = categories.findIndex((c) => c.id === over.id);
-
-    const reordered = arrayMove(categories, oldIndex, newIndex);
-    setCategories(reordered);
-    setIsDraggingOnContext(false);
-    await supabaseStore.saveCategories(venueId!, reordered);
-  };
-
-  const handleItemDragEnd = async (event: DragEndEvent, categoryId: string) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    const catItems = items.filter((i) => i.categoryId === categoryId);
-    const oldIndex = catItems.findIndex((i) => i.id === active.id);
-    const newIndex = catItems.findIndex((i) => i.id === over.id);
-
-    const reordered = arrayMove(catItems, oldIndex, newIndex);
-    const otherItems = items.filter((i) => i.categoryId !== categoryId);
-    const allItems = [...otherItems, ...reordered];
-
-    setItems(allItems);
-    await supabaseStore.saveItems(venueId!, allItems);
-  };
-
-  const toggleItemSelection = (itemId: string) => {
-    setSelectedItems((prev) => {
-      const next = new Set(prev);
-      if (next.has(itemId)) {
-        next.delete(itemId);
-      } else {
-        next.add(itemId);
-      }
-      return next;
-    });
-  };
-
-  const selectAllInCategory = (categoryId: string) => {
-    const catItems = items.filter((i) => i.categoryId === categoryId);
-    setSelectedItems((prev) => {
-      const next = new Set(prev);
-      catItems.forEach((item) => next.add(item.id));
-      return next;
-    });
-  };
-
-  const deselectAll = () => {
-    setSelectedItems(new Set());
-  };
-
-  const bulkDelete = async () => {
-    if (selectedItems.size === 0) return;
-    setBulkDeleteDialog({ open: true, count: selectedItems.size });
-  };
-
-  const confirmBulkDelete = async () => {
-    await supabaseStore.bulkDeleteItems(venueId!, Array.from(selectedItems));
-    await refresh();
-    setSelectedItems(new Set());
-  };
-
-  const bulkChangeCategory = async (newCategoryId: string) => {
-    if (selectedItems.size === 0) return;
-
-    const itemsToUpdate = Array.from(selectedItems);
-    const updatedItems = items.map((item) =>
-      itemsToUpdate.includes(item.id)
-        ? { ...item, categoryId: newCategoryId }
-        : item,
-    );
-    setItems(updatedItems);
-    setSelectedItems(new Set());
-
-    await supabaseStore.bulkUpdateItems(venueId!, itemsToUpdate, {
-      categoryId: newCategoryId,
-    });
-  };
-
-  const bulkToggleSoldOut = async (soldOut: boolean) => {
-    if (selectedItems.size === 0) return;
-
-    const itemsToUpdate = Array.from(selectedItems);
-    const updatedItems = items.map((item) =>
-      itemsToUpdate.includes(item.id) ? { ...item, soldOut } : item,
-    );
-    setItems(updatedItems);
-    setSelectedItems(new Set());
-
-    await supabaseStore.bulkUpdateItems(venueId!, itemsToUpdate, {
-      soldOut,
-    });
-  };
-
-  const duplicateItem = async (itemId: string) => {
-    await supabaseStore.duplicateItem(venueId!, itemId);
-    await refresh();
-  };
-
-  const duplicateCategory = async (categoryId: string) => {
-    await supabaseStore.duplicateCategory(venueId!, categoryId);
-    await refresh();
-  };
 
   return (
     <TooltipProvider>
@@ -862,7 +899,7 @@ export default function AdminDashboard({
                 }}
               >
                 {categories.map((cat) => {
-                  const catItems = items.filter((i) => i.categoryId === cat.id);
+                  const catItems = itemsByCategory.get(cat.id) || [];
                   const expanded = expandedCats[cat.id] ?? true;
 
                   return (
@@ -914,10 +951,7 @@ export default function AdminDashboard({
                                       <input
                                         value={editingItem.name}
                                         onChange={(e) =>
-                                          setEditingItem({
-                                            ...editingItem,
-                                            name: e.target.value,
-                                          })
+                                          handleEditItemName(e.target.value)
                                         }
                                         className="rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
                                       />
@@ -926,20 +960,16 @@ export default function AdminDashboard({
                                         type="number"
                                         step="0.01"
                                         onChange={(e) =>
-                                          setEditingItem({
-                                            ...editingItem,
-                                            price: parseFloat(e.target.value),
-                                          })
+                                          handleEditItemPrice(e.target.value)
                                         }
                                         className="rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
                                       />
                                       <input
                                         value={editingItem.description}
                                         onChange={(e) =>
-                                          setEditingItem({
-                                            ...editingItem,
-                                            description: e.target.value,
-                                          })
+                                          handleEditItemDescription(
+                                            e.target.value,
+                                          )
                                         }
                                         className="rounded border border-zinc-200 px-2 py-1 text-sm sm:col-span-2"
                                       />
@@ -948,10 +978,9 @@ export default function AdminDashboard({
                                           <input
                                             value={editingItem.image || ""}
                                             onChange={(e) =>
-                                              setEditingItem({
-                                                ...editingItem,
-                                                image: e.target.value,
-                                              })
+                                              handleEditItemImage(
+                                                e.target.value,
+                                              )
                                             }
                                             className="flex-1 rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
                                             placeholder="Image URL"
@@ -1205,11 +1234,7 @@ export default function AdminDashboard({
                             <div className="border-t border-zinc-100 px-4 py-3 dark:border-zinc-700">
                               <button
                                 onClick={() => {
-                                  setNewItem({
-                                    categoryId: cat.id,
-                                    soldOut: false,
-                                    popular: false,
-                                  });
+                                  setAddDialogCategoryId(cat.id);
                                   setShowAddDialog(true);
                                 }}
                                 className="flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
@@ -1228,15 +1253,6 @@ export default function AdminDashboard({
               </div>
             </SortableContext>
           </DndContext>
-
-          <div className="mt-4">
-            <button
-              onClick={() => setShowAddCategoryDialog(true)}
-              className="flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
-            >
-              <Plus size={14} /> Add Category
-            </button>
-          </div>
         </div>
 
         <Dialog open={showImageUpload} onOpenChange={setShowImageUpload}>
@@ -1251,7 +1267,7 @@ export default function AdminDashboard({
               venueId={venueId}
               onImageUploaded={(url, path) => {
                 if (imageTarget === "new") {
-                  setNewItem({ ...newItem, image: url, imagePath: path });
+                  setDialogImageUrl(url);
                 } else if (imageTarget === "edit" && editingItem) {
                   setEditingItem({
                     ...editingItem,
@@ -1277,11 +1293,11 @@ export default function AdminDashboard({
             <ImageGallery
               venueId={venueId}
               selectedImage={
-                imageTarget === "new" ? newItem.image : editingItem?.image
+                imageTarget === "new" ? dialogImageUrl : editingItem?.image
               }
               onImageSelected={(url, path) => {
                 if (imageTarget === "new") {
-                  setNewItem({ ...newItem, image: url, imagePath: path });
+                  setDialogImageUrl(url);
                 } else if (imageTarget === "edit" && editingItem) {
                   setEditingItem({
                     ...editingItem,
@@ -1369,170 +1385,28 @@ export default function AdminDashboard({
           </DialogContent>
         </Dialog>
 
-        <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add Menu Item</DialogTitle>
-              <DialogDescription>Add a new item to your menu</DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <input
-                placeholder="Name"
-                value={newItem.name || ""}
-                onChange={(e) =>
-                  setNewItem({ ...newItem, name: e.target.value })
-                }
-                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-              />
-              <input
-                placeholder="Price"
-                type="number"
-                step="0.01"
-                value={newItem.price || ""}
-                onChange={(e) =>
-                  setNewItem({
-                    ...newItem,
-                    price: parseFloat(e.target.value),
-                  })
-                }
-                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-              />
-              <select
-                value={newItem.categoryId || ""}
-                onChange={(e) =>
-                  setNewItem({ ...newItem, categoryId: e.target.value })
-                }
-                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 sm:col-span-2 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-              >
-                <option value="">Select category</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <div className="flex flex-col gap-2 sm:col-span-2">
-                <div className="flex gap-2">
-                  <input
-                    placeholder="Image URL (optional)"
-                    value={newItem.image || ""}
-                    onChange={(e) =>
-                      setNewItem({ ...newItem, image: e.target.value })
-                    }
-                    className="flex-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setImageTarget("new");
-                      setShowImageUpload(true);
-                    }}
-                    className="rounded-lg border border-zinc-200 px-3 py-2 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
-                  >
-                    <Upload size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setImageTarget("new");
-                      setShowImageGallery(true);
-                    }}
-                    className="rounded-lg border border-zinc-200 px-3 py-2 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
-                  >
-                    Gallery
-                  </button>
-                </div>
-                {newItem.image && (
-                  <img
-                    src={newItem.image}
-                    alt="Preview"
-                    className="h-20 w-20 rounded-lg object-cover"
-                  />
-                )}
-              </div>
-              <input
-                placeholder="Description"
-                value={newItem.description || ""}
-                onChange={(e) =>
-                  setNewItem({ ...newItem, description: e.target.value })
-                }
-                className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 sm:col-span-2 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-              />
-              <div className="flex items-center gap-4 sm:col-span-2">
-                <label className="flex items-center gap-2 text-sm cursor-pointer">
-                  <Checkbox
-                    checked={newItem.soldOut || false}
-                    onCheckedChange={(checked) =>
-                      setNewItem({ ...newItem, soldOut: checked as boolean })
-                    }
-                  />
-                  Sold Out
-                </label>
-                <label className="flex items-center gap-2 text-sm cursor-pointer">
-                  <Checkbox
-                    checked={newItem.popular || false}
-                    onCheckedChange={(checked) =>
-                      setNewItem({ ...newItem, popular: checked as boolean })
-                    }
-                  />
-                  Popular
-                </label>
-              </div>
-            </div>
-            <div className="flex gap-2 justify-end mt-4">
-              <button
-                onClick={() => setShowAddDialog(false)}
-                className="flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 dark:border-zinc-600 dark:text-zinc-400"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={addItem}
-                className="flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white dark:bg-white dark:text-zinc-900"
-              >
-                <Save size={14} /> Add Item
-              </button>
-            </div>
-          </DialogContent>
-        </Dialog>
+        <AddMenuItemDialog
+          open={showAddDialog}
+          onOpenChange={setShowAddDialog}
+          categories={categories}
+          onAddItem={addItem}
+          onShowImageUpload={() => {
+            setImageTarget("new");
+            setShowImageUpload(true);
+          }}
+          onShowImageGallery={() => {
+            setImageTarget("new");
+            setShowImageGallery(true);
+          }}
+          preselectedCategoryId={addDialogCategoryId}
+          imageUrl={dialogImageUrl}
+        />
 
-        <Dialog
+        <AddCategoryDialog
           open={showAddCategoryDialog}
           onOpenChange={setShowAddCategoryDialog}
-        >
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add Category</DialogTitle>
-              <DialogDescription>
-                Create a new category for your menu items
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              <input
-                autoFocus
-                placeholder="Category name"
-                value={newCategory}
-                onChange={(e) => setNewCategory(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && addCategory()}
-                className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-              />
-              <div className="flex gap-2 justify-end">
-                <button
-                  onClick={() => setShowAddCategoryDialog(false)}
-                  className="rounded-lg border border-zinc-200 px-3 py-2 text-sm text-zinc-600 dark:border-zinc-600 dark:text-zinc-400"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={addCategory}
-                  className="rounded-lg bg-zinc-900 px-3 py-2 text-sm text-white dark:bg-white dark:text-zinc-900"
-                >
-                  Add Category
-                </button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
+          onAddCategory={addCategory}
+        />
       </div>
     </TooltipProvider>
   );
