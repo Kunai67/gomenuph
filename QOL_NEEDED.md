@@ -1,15 +1,7 @@
 # Needs improvement
 
 ## Admin Dashboard
-- [] Improve "transition" after applying bulk edit (current implementation is not "seamless")
-- [] Fix bulk edit controls to "float"
-- [] Mobile design for venue dashboard pages
-    - [✅] Navbar/sidebar
-    - [] Add Category button
 - [] Implement realtime updates
-- [] Fix hydration errors (admin page)
-    - Button under button
-- [✅] Put add item, add category and image gallery to modals
 
 ## QR Codes
 - [] Add tabs (Settings, Analytics)
@@ -82,6 +74,16 @@
 - [✅] Add tooltips to buttons for desktop
 - [✅] Move other buttons to a "..." dropdown menu for mobile
     - [✅] Add titles to buttons (not just icons)
+### (04-27-26)
+- [✅] Make bulk edit controls "float" on top of the page
+- [✅] Make dragging add touch none when dragging
+- [✅] Improve "transition" after applying bulk edit (current implementation is not "seamless")
+- [✅] Fix hydration errors (admin page)
+    - [✅] Button under button hydration error
+- [✅] Mobile design for venue dashboard pages
+    - [✅] "Add Category" button besides the "Add Item" button
+    - [✅] Navbar/sidebar
+- [✅] Put add item, add category and image gallery to modals
 
 ## QR Codes
 - [✅] Remove excess controls on QR page

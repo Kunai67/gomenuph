@@ -110,7 +110,7 @@ function SortableCategory({
   } = useSortable({ id });
 
   const style = {
-    transform: CSS.Transform.toString(transform),
+    transform: CSS.Translate.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : 1,
   };
@@ -129,7 +129,7 @@ function SortableCategory({
         >
           <GripVertical size={16} />
         </button>
-        <button
+        <div
           onClick={() => toggleCat(cat.id)}
           className="flex flex-1 items-center justify-between py-3 pr-4 text-left"
         >
@@ -169,43 +169,49 @@ function SortableCategory({
             <div className="hidden sm:flex items-center gap-1">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      duplicateCategory(cat.id);
-                    }}
-                    className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
-                  >
-                    <Copy size={14} />
-                  </button>
+                  <div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        duplicateCategory(cat.id);
+                      }}
+                      className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
+                    >
+                      <Copy size={14} />
+                    </button>
+                  </div>
                 </TooltipTrigger>
                 <TooltipContent>Duplicate category</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setEditingCatId(cat.id);
-                    }}
-                    className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
-                  >
-                    <Pencil size={14} />
-                  </button>
+                  <div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditingCatId(cat.id);
+                      }}
+                      className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
+                    >
+                      <Pencil size={14} />
+                    </button>
+                  </div>
                 </TooltipTrigger>
                 <TooltipContent>Rename category</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      deleteCategory(cat.id);
-                    }}
-                    className="rounded p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20"
-                  >
-                    <Trash2 size={14} />
-                  </button>
+                  <div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteCategory(cat.id);
+                      }}
+                      className="rounded p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
                 </TooltipTrigger>
                 <TooltipContent>Delete category</TooltipContent>
               </Tooltip>
@@ -254,7 +260,7 @@ function SortableCategory({
             </div>
             {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </div>
-        </button>
+        </div>
       </div>
       {children}
     </div>
@@ -272,7 +278,7 @@ function SortableItem({
     useSortable({ id });
 
   const style = {
-    transform: CSS.Transform.toString(transform),
+    transform: CSS.Translate.toString(transform),
     transition,
   };
 
@@ -334,6 +340,7 @@ export default function AdminDashboard({
     count: number;
   }>({ open: false, count: 0 });
   const [showHelpDialog, setShowHelpDialog] = useState(false);
+  const [isDraggingOnContext, setIsDraggingOnContext] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -341,9 +348,6 @@ export default function AdminDashboard({
         delay: 150,
         tolerance: 0,
       },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
     }),
     useSensor(TouchSensor, {
       activationConstraint: {
@@ -522,6 +526,10 @@ export default function AdminDashboard({
     setExpandedCats((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const handleCategoryDragStart = async (event: DragEndEvent) => {
+    setIsDraggingOnContext(true);
+  };
+
   const handleCategoryDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
@@ -531,6 +539,7 @@ export default function AdminDashboard({
 
     const reordered = arrayMove(categories, oldIndex, newIndex);
     setCategories(reordered);
+    setIsDraggingOnContext(false);
     await supabaseStore.saveCategories(venueId!, reordered);
   };
 
@@ -589,21 +598,33 @@ export default function AdminDashboard({
   const bulkChangeCategory = async (newCategoryId: string) => {
     if (selectedItems.size === 0) return;
 
-    await supabaseStore.bulkUpdateItems(venueId!, Array.from(selectedItems), {
+    const itemsToUpdate = Array.from(selectedItems);
+    const updatedItems = items.map((item) =>
+      itemsToUpdate.includes(item.id)
+        ? { ...item, categoryId: newCategoryId }
+        : item,
+    );
+    setItems(updatedItems);
+    setSelectedItems(new Set());
+
+    await supabaseStore.bulkUpdateItems(venueId!, itemsToUpdate, {
       categoryId: newCategoryId,
     });
-    await refresh();
-    setSelectedItems(new Set());
   };
 
   const bulkToggleSoldOut = async (soldOut: boolean) => {
     if (selectedItems.size === 0) return;
 
-    await supabaseStore.bulkUpdateItems(venueId!, Array.from(selectedItems), {
+    const itemsToUpdate = Array.from(selectedItems);
+    const updatedItems = items.map((item) =>
+      itemsToUpdate.includes(item.id) ? { ...item, soldOut } : item,
+    );
+    setItems(updatedItems);
+    setSelectedItems(new Set());
+
+    await supabaseStore.bulkUpdateItems(venueId!, itemsToUpdate, {
       soldOut,
     });
-    await refresh();
-    setSelectedItems(new Set());
   };
 
   const duplicateItem = async (itemId: string) => {
@@ -653,7 +674,7 @@ export default function AdminDashboard({
                 <HelpCircle size={16} />
               </button>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => {
                   setBulkMode(!bulkMode);
@@ -670,26 +691,50 @@ export default function AdminDashboard({
               </button>
               <button
                 onClick={() => setShowAddDialog(true)}
+                className="hidden md:flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+              >
+                <Plus size={14} /> Add Item
+              </button>
+              <button
+                onClick={() => setShowAddCategoryDialog(true)}
+                className="hidden md:flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+              >
+                <Plus size={14} /> Add Category
+              </button>
+            </div>
+          </div>
+          <div className="sm:hidden mb-4 flex items-center justify-end">
+            <div className="flex flex-wrap items-center gap-2 justify-between">
+              <button
+                onClick={() => setShowAddDialog(true)}
                 className="flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
               >
-                <Plus size={14} /> Add{" "}
-                <span className="hidden sm:inline">Item</span>
+                <Plus size={14} /> Add Item
+              </button>
+              <button
+                onClick={() => setShowAddCategoryDialog(true)}
+                className="flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+              >
+                <Plus size={14} /> Add Category
               </button>
             </div>
           </div>
 
           {bulkMode && selectedItems.size > 0 && (
-            <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-900/20">
-              <span className="text-sm font-medium text-blue-900 dark:text-blue-200">
-                {selectedItems.size} selected
-              </span>
-              <button
-                onClick={deselectAll}
-                className="text-sm text-blue-700 underline hover:text-blue-900 dark:text-blue-300"
-              >
-                Deselect all
-              </button>
-              <div className="ml-auto flex gap-2">
+            <div className="fixed bottom-0 left-0 right-0 lg:right-auto lg:translate-x-1/2 z-10 mx-2 lg:mx-0 rounded-lg border border-blue-200 bg-blue-50 p-2 lg:p-3 shadow-md dark:border-blue-800 dark:bg-blue-900/20">
+              {/* Mobile: Vertical Stack */}
+              <div className="flex flex-col gap-2 lg:hidden">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-blue-900 dark:text-blue-200">
+                    {selectedItems.size} selected
+                  </span>
+                  <button
+                    onClick={deselectAll}
+                    className="text-xs text-blue-700 underline hover:text-blue-900 dark:text-blue-300"
+                  >
+                    Deselect all
+                  </button>
+                </div>
                 <select
                   onChange={(e) => {
                     if (e.target.value) {
@@ -697,33 +742,105 @@ export default function AdminDashboard({
                       e.target.value = "";
                     }
                   }}
-                  className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-700"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-xs hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-700 dark:hover:bg-zinc-600"
                 >
-                  <option value="">Move to category...</option>
+                  <option value="">Move to Category...</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
                   ))}
                 </select>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => bulkToggleSoldOut(true)}
+                    className="flex-1 rounded-lg border border-orange-200 bg-orange-50 px-2 py-1.5 text-xs text-orange-700 hover:bg-orange-100 dark:border-orange-800 dark:bg-orange-900/30 dark:text-orange-300 dark:hover:bg-orange-900/50"
+                  >
+                    Mark Sold Out
+                  </button>
+                  <button
+                    onClick={() => bulkToggleSoldOut(false)}
+                    className="flex-1 rounded-lg border border-green-200 bg-green-50 px-2 py-1.5 text-xs text-green-700 hover:bg-green-100 dark:border-green-800 dark:bg-green-900/30 dark:text-green-300 dark:hover:bg-green-900/50"
+                  >
+                    Mark Available
+                  </button>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={bulkDelete}
+                    className="flex-1 rounded-lg bg-red-600 px-2 py-1.5 text-xs text-white hover:bg-red-700 flex items-center justify-center gap-1"
+                  >
+                    <Trash2 size={14} />
+                    <span>Delete</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setBulkMode(!bulkMode);
+                      if (bulkMode) setSelectedItems(new Set());
+                    }}
+                    className="flex-1 rounded-lg bg-blue-600 px-2 py-1.5 text-xs text-white hover:bg-blue-700"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+
+              {/* Desktop: Original Horizontal Layout */}
+              <div className="hidden lg:flex lg:flex-wrap lg:items-center lg:gap-2">
+                <span className="text-sm font-medium text-blue-900 dark:text-blue-200">
+                  {selectedItems.size} selected
+                </span>
                 <button
-                  onClick={() => bulkToggleSoldOut(true)}
-                  className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-600 dark:hover:bg-zinc-700"
+                  onClick={deselectAll}
+                  className="text-sm text-blue-700 underline hover:text-blue-900 dark:text-blue-300"
                 >
-                  Mark Sold Out
+                  Deselect all
                 </button>
-                <button
-                  onClick={() => bulkToggleSoldOut(false)}
-                  className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-600 dark:hover:bg-zinc-700"
-                >
-                  Mark Available
-                </button>
-                <button
-                  onClick={bulkDelete}
-                  className="rounded-lg bg-red-600 px-3 py-1.5 text-sm text-white hover:bg-red-700"
-                >
-                  Delete
-                </button>
+                <div className="ml-auto flex gap-2">
+                  <select
+                    onChange={(e) => {
+                      if (e.target.value) {
+                        bulkChangeCategory(e.target.value);
+                        e.target.value = "";
+                      }
+                    }}
+                    className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+                  >
+                    <option value="">Move to Category...</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    onClick={() => bulkToggleSoldOut(true)}
+                    className="rounded-lg border border-orange-200 bg-orange-50 px-3 py-1.5 text-sm text-orange-700 hover:bg-orange-100 dark:border-orange-800 dark:bg-orange-900/30 dark:text-orange-300 dark:hover:bg-orange-900/50"
+                  >
+                    Mark Sold Out
+                  </button>
+                  <button
+                    onClick={() => bulkToggleSoldOut(false)}
+                    className="rounded-lg border border-green-200 bg-green-50 px-3 py-1.5 text-sm text-green-700 hover:bg-green-100 dark:border-green-800 dark:bg-green-900/30 dark:text-green-300 dark:hover:bg-green-900/50"
+                  >
+                    Mark Available
+                  </button>
+                  <button
+                    onClick={bulkDelete}
+                    className="rounded-lg bg-red-600 px-3 py-1.5 text-sm text-white hover:bg-red-700"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                  <button
+                    onClick={() => {
+                      setBulkMode(!bulkMode);
+                      if (bulkMode) setSelectedItems(new Set());
+                    }}
+                    className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700"
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -731,6 +848,7 @@ export default function AdminDashboard({
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}
+            onDragStart={handleCategoryDragStart}
             onDragEnd={handleCategoryDragEnd}
           >
             <SortableContext
@@ -739,7 +857,9 @@ export default function AdminDashboard({
             >
               <div
                 className="flex flex-col gap-4"
-                style={{ touchAction: "none" }}
+                style={{
+                  touchAction: isDraggingOnContext ? "none" : "initial",
+                }}
               >
                 {categories.map((cat) => {
                   const catItems = items.filter((i) => i.categoryId === cat.id);
@@ -900,14 +1020,16 @@ export default function AdminDashboard({
                                         <div className="hidden sm:flex items-center gap-1">
                                           <Tooltip>
                                             <TooltipTrigger asChild>
-                                              <button
-                                                onClick={() =>
-                                                  duplicateItem(item.id)
-                                                }
-                                                className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
-                                              >
-                                                <Copy size={14} />
-                                              </button>
+                                              <div>
+                                                <button
+                                                  onClick={() =>
+                                                    duplicateItem(item.id)
+                                                  }
+                                                  className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
+                                                >
+                                                  <Copy size={14} />
+                                                </button>
+                                              </div>
                                             </TooltipTrigger>
                                             <TooltipContent>
                                               Duplicate item
@@ -915,18 +1037,20 @@ export default function AdminDashboard({
                                           </Tooltip>
                                           <Tooltip>
                                             <TooltipTrigger asChild>
-                                              <button
-                                                onClick={() =>
-                                                  togglePopular(item.id)
-                                                }
-                                                className={`rounded p-1.5 ${item.popular ? "bg-rose-100 text-rose-700 dark:bg-rose-900/20 dark:text-rose-400" : "text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700"}`}
-                                              >
-                                                {item.popular ? (
-                                                  <Star size={14} />
-                                                ) : (
-                                                  <StarOff size={14} />
-                                                )}
-                                              </button>
+                                              <div>
+                                                <button
+                                                  onClick={() =>
+                                                    togglePopular(item.id)
+                                                  }
+                                                  className={`rounded p-1.5 ${item.popular ? "bg-rose-100 text-rose-700 dark:bg-rose-900/20 dark:text-rose-400" : "text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700"}`}
+                                                >
+                                                  {item.popular ? (
+                                                    <Star size={14} />
+                                                  ) : (
+                                                    <StarOff size={14} />
+                                                  )}
+                                                </button>
+                                              </div>
                                             </TooltipTrigger>
                                             <TooltipContent>
                                               {item.popular
@@ -936,18 +1060,20 @@ export default function AdminDashboard({
                                           </Tooltip>
                                           <Tooltip>
                                             <TooltipTrigger asChild>
-                                              <button
-                                                onClick={() =>
-                                                  toggleSoldOut(item.id)
-                                                }
-                                                className={`rounded p-1.5 ${item.soldOut ? "bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-400" : "text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700"}`}
-                                              >
-                                                {item.soldOut ? (
-                                                  <EyeOff size={14} />
-                                                ) : (
-                                                  <Eye size={14} />
-                                                )}
-                                              </button>
+                                              <div>
+                                                <button
+                                                  onClick={() =>
+                                                    toggleSoldOut(item.id)
+                                                  }
+                                                  className={`rounded p-1.5 ${item.soldOut ? "bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-400" : "text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700"}`}
+                                                >
+                                                  {item.soldOut ? (
+                                                    <EyeOff size={14} />
+                                                  ) : (
+                                                    <Eye size={14} />
+                                                  )}
+                                                </button>
+                                              </div>
                                             </TooltipTrigger>
                                             <TooltipContent>
                                               {item.soldOut
@@ -957,14 +1083,16 @@ export default function AdminDashboard({
                                           </Tooltip>
                                           <Tooltip>
                                             <TooltipTrigger asChild>
-                                              <button
-                                                onClick={() =>
-                                                  setEditingItem(item)
-                                                }
-                                                className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
-                                              >
-                                                <Pencil size={14} />
-                                              </button>
+                                              <div>
+                                                <button
+                                                  onClick={() =>
+                                                    setEditingItem(item)
+                                                  }
+                                                  className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
+                                                >
+                                                  <Pencil size={14} />
+                                                </button>
+                                              </div>
                                             </TooltipTrigger>
                                             <TooltipContent>
                                               Edit item
@@ -972,14 +1100,16 @@ export default function AdminDashboard({
                                           </Tooltip>
                                           <Tooltip>
                                             <TooltipTrigger asChild>
-                                              <button
-                                                onClick={() =>
-                                                  deleteItem(item.id)
-                                                }
-                                                className="rounded p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20"
-                                              >
-                                                <Trash2 size={14} />
-                                              </button>
+                                              <div>
+                                                <button
+                                                  onClick={() =>
+                                                    deleteItem(item.id)
+                                                  }
+                                                  className="rounded p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20"
+                                                >
+                                                  <Trash2 size={14} />
+                                                </button>
+                                              </div>
                                             </TooltipTrigger>
                                             <TooltipContent>
                                               Delete item
