@@ -1,11 +1,15 @@
 # Needs improvement
 
 ## Admin Dashboard
-- [] Improve look of checkbox for bulk edit
 - [] Improve "transition" after applying bulk edit (current implementation is not "seamless")
-- [] Move other buttons to a "..." dropdown menu
-    - [] Add titles to buttons (not just icons)
-- [] Add "i" icon for explaining menu items drag and drop - Info icon with tooltip explaining drag and drop functionality
+- [] Fix bulk edit controls to "float"
+- [] Mobile design for venue dashboard pages
+    - [✅] Navbar/sidebar
+    - [] Add Category button
+- [] Implement realtime updates
+- [] Fix hydration errors (admin page)
+    - Button under button
+- [✅] Put add item, add category and image gallery to modals
 
 ## QR Codes
 - [] Add tabs (Settings, Analytics)
@@ -64,12 +68,20 @@
 - [✅] My Venues on admin sidebar doesn't belong there (maybe change to a back button) - Changed to "Back to Venues" button
 
 ## Admin Dashboard
-- [✅] Fix hydration errors (admin page)
 - [✅] Add "+" button under categories to add items - Added "+ Add Item" button under each category
 - [✅] Add tooltips for buttons (admin page - dashboard) - Tooltips added to all action buttons
 - [✅] Add warning for bulk edit (it deletes categories without warning) - Warning dialog shows item count before deleting category
 - [✅] Add auto-save icon on dashboard for menu items - Auto-save indicator with spinner and success checkmark
 - [✅] Move template options (cafe name, tagline, etc.) from venue admin's dashboard page to settings page - Template customization moved to Settings page
+- [✅] Add "i" icon for explaining menu items drag and drop 
+    - [✅] Question mark icon with tooltip explaining drag and drop functionality
+    - [✅] Explain bulk edit as well
+- [✅] Fix drag and drop issue for mobile
+- [✅] Improve look of checkbox for bulk edit (use shadcn)
+- [✅] Make menu items instruction into a dialog
+- [✅] Add tooltips to buttons for desktop
+- [✅] Move other buttons to a "..." dropdown menu for mobile
+    - [✅] Add titles to buttons (not just icons)
 
 ## QR Codes
 - [✅] Remove excess controls on QR page
