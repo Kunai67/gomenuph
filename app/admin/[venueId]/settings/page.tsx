@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { use, useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { createClient } from '../../../lib/supabase/client';
-import { supabaseStore } from '../../../lib/supabase-store';
-import { CafeSettings } from '../../../lib/types';
-import { Save, Trash2 } from 'lucide-react';
-import ConfirmDialog from '../../../components/ConfirmDialog';
+import { use, useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "../../../lib/supabase/client";
+import { supabaseStore } from "../../../lib/supabase-store";
+import { CafeSettings } from "../../../lib/types";
+import { Save, Trash2 } from "lucide-react";
+import ConfirmDialog from "../../../components/ConfirmDialog";
 
 interface VenueSettings {
   name: string;
@@ -14,13 +14,21 @@ interface VenueSettings {
   tagline: string;
 }
 
-export default function VenueSettingsPage({ params }: { params: Promise<{ venueId: string }> }) {
+export default function VenueSettingsPage({
+  params,
+}: {
+  params: Promise<{ venueId: string }>;
+}) {
   const { venueId } = use(params);
   const router = useRouter();
-  
-  const [settings, setSettings] = useState<VenueSettings>({ name: '', slug: '', tagline: '' });
+
+  const [settings, setSettings] = useState<VenueSettings>({
+    name: "",
+    slug: "",
+    tagline: "",
+  });
   const [menuSettings, setMenuSettings] = useState<CafeSettings | null>(null);
-  const [originalSlug, setOriginalSlug] = useState('');
+  const [originalSlug, setOriginalSlug] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -33,9 +41,9 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
       try {
         const supabase = createClient();
         const { data, error: fetchError } = await supabase
-          .from('venues')
-          .select('name, slug, tagline')
-          .eq('id', venueId)
+          .from("venues")
+          .select("name, slug, tagline")
+          .eq("id", venueId)
           .single();
 
         if (fetchError) throw fetchError;
@@ -43,16 +51,16 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
         setSettings({
           name: data.name,
           slug: data.slug,
-          tagline: data.tagline || '',
+          tagline: data.tagline || "",
         });
         setOriginalSlug(data.slug);
-        
+
         const menuData = await supabaseStore.getSettings(venueId);
         setMenuSettings(menuData);
-        
+
         setLoading(false);
       } catch (err: any) {
-        setError(err.message || 'Failed to load venue');
+        setError(err.message || "Failed to load venue");
         setLoading(false);
       }
     };
@@ -62,15 +70,16 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
   const generateSlug = (name: string) => {
     return name
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
   };
 
   const handleNameChange = (value: string) => {
-    setSettings(prev => ({
+    setSettings((prev) => ({
       ...prev,
       name: value,
-      slug: prev.slug === generateSlug(prev.name) ? generateSlug(value) : prev.slug
+      slug:
+        prev.slug === generateSlug(prev.name) ? generateSlug(value) : prev.slug,
     }));
   };
 
@@ -79,43 +88,43 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
     setSuccess(false);
 
     if (!settings.name.trim() || !settings.slug.trim()) {
-      setError('Name and slug are required');
+      setError("Name and slug are required");
       return;
     }
 
     if (!/^[a-z0-9-]+$/.test(settings.slug)) {
-      setError('Slug can only contain lowercase letters, numbers, and hyphens');
+      setError("Slug can only contain lowercase letters, numbers, and hyphens");
       return;
     }
 
     setSaving(true);
     try {
       const supabase = createClient();
-      
+
       // Check if slug is taken by another venue
       if (settings.slug !== originalSlug) {
         const { data: existing } = await supabase
-          .from('venues')
-          .select('id')
-          .eq('slug', settings.slug)
-          .neq('id', venueId)
+          .from("venues")
+          .select("id")
+          .eq("slug", settings.slug)
+          .neq("id", venueId)
           .single();
 
         if (existing) {
-          setError('This slug is already taken');
+          setError("This slug is already taken");
           setSaving(false);
           return;
         }
       }
 
       const { error: updateError } = await supabase
-        .from('venues')
+        .from("venues")
         .update({
           name: settings.name.trim(),
           slug: settings.slug.trim(),
           tagline: settings.tagline.trim() || null,
         })
-        .eq('id', venueId);
+        .eq("id", venueId);
 
       if (updateError) throw updateError;
 
@@ -123,7 +132,7 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (err: any) {
-      setError(err.message || 'Failed to save venue');
+      setError(err.message || "Failed to save venue");
     } finally {
       setSaving(false);
     }
@@ -138,15 +147,15 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
     try {
       const supabase = createClient();
       const { error: deleteError } = await supabase
-        .from('venues')
+        .from("venues")
         .delete()
-        .eq('id', venueId);
+        .eq("id", venueId);
 
       if (deleteError) throw deleteError;
 
-      router.push('/admin');
+      router.push("/admin");
     } catch (err: any) {
-      setError(err.message || 'Failed to delete venue');
+      setError(err.message || "Failed to delete venue");
       setDeleting(false);
     }
   };
@@ -163,7 +172,9 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
     <div className="flex flex-col gap-6 text-zinc-900 dark:text-zinc-100">
       <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
         <h1 className="text-xl font-bold">Venue Settings</h1>
-        <p className="mt-1 text-sm text-zinc-500">Manage your venue details and settings.</p>
+        <p className="mt-1 text-sm text-zinc-500">
+          Manage your venue details and settings.
+        </p>
       </div>
 
       {error && (
@@ -232,46 +243,65 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
       {menuSettings && (
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
           <h2 className="mb-4 font-semibold">Menu Customization</h2>
-          
+
           <div className="flex flex-col gap-4">
             <div>
-              <label className="text-xs font-medium uppercase text-zinc-400">Cafe/Restaurant Name</label>
+              <label className="text-xs font-medium uppercase text-zinc-400">
+                Cafe/Restaurant Name
+              </label>
               <input
                 type="text"
                 value={menuSettings.name}
-                onChange={(e) => setMenuSettings({ ...menuSettings, name: e.target.value })}
+                onChange={(e) =>
+                  setMenuSettings({ ...menuSettings, name: e.target.value })
+                }
                 className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
                 placeholder="My Awesome Cafe"
               />
             </div>
 
             <div>
-              <label className="text-xs font-medium uppercase text-zinc-400">Menu Tagline</label>
+              <label className="text-xs font-medium uppercase text-zinc-400">
+                Menu Tagline
+              </label>
               <input
                 type="text"
                 value={menuSettings.tagline}
-                onChange={(e) => setMenuSettings({ ...menuSettings, tagline: e.target.value })}
+                onChange={(e) =>
+                  setMenuSettings({ ...menuSettings, tagline: e.target.value })
+                }
                 className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
                 placeholder="The best coffee in town"
               />
             </div>
 
             <div>
-              <label className="text-xs font-medium uppercase text-zinc-400">Currency Symbol</label>
+              <label className="text-xs font-medium uppercase text-zinc-400">
+                Currency Symbol
+              </label>
               <input
                 type="text"
                 value={menuSettings.currency}
-                onChange={(e) => setMenuSettings({ ...menuSettings, currency: e.target.value })}
+                onChange={(e) =>
+                  setMenuSettings({ ...menuSettings, currency: e.target.value })
+                }
                 className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
                 placeholder="₱"
               />
             </div>
 
             <div>
-              <label className="text-xs font-medium uppercase text-zinc-400">Template</label>
+              <label className="text-xs font-medium uppercase text-zinc-400">
+                Template
+              </label>
               <select
                 value={menuSettings.template}
-                onChange={(e) => setMenuSettings({ ...menuSettings, template: e.target.value as any })}
+                onChange={(e) =>
+                  setMenuSettings({
+                    ...menuSettings,
+                    template: e.target.value as any,
+                  })
+                }
                 className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
               >
                 <option value="basic">Basic</option>
@@ -285,10 +315,17 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
             </div>
 
             <div>
-              <label className="text-xs font-medium uppercase text-zinc-400">Font Family</label>
+              <label className="text-xs font-medium uppercase text-zinc-400">
+                Font Family
+              </label>
               <select
-                value={menuSettings.fontFamily || 'Inter'}
-                onChange={(e) => setMenuSettings({ ...menuSettings, fontFamily: e.target.value as any })}
+                value={menuSettings.fontFamily || "Inter"}
+                onChange={(e) =>
+                  setMenuSettings({
+                    ...menuSettings,
+                    fontFamily: e.target.value as any,
+                  })
+                }
                 className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
               >
                 <option value="Inter">Inter</option>
@@ -300,10 +337,17 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
             </div>
 
             <div>
-              <label className="text-xs font-medium uppercase text-zinc-400">Layout Style</label>
+              <label className="text-xs font-medium uppercase text-zinc-400">
+                Layout Style
+              </label>
               <select
-                value={menuSettings.layoutStyle || 'list'}
-                onChange={(e) => setMenuSettings({ ...menuSettings, layoutStyle: e.target.value as any })}
+                value={menuSettings.layoutStyle || "list"}
+                onChange={(e) =>
+                  setMenuSettings({
+                    ...menuSettings,
+                    layoutStyle: e.target.value as any,
+                  })
+                }
                 className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
               >
                 <option value="list">List View</option>
@@ -320,7 +364,7 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
                   setSuccess(true);
                   setTimeout(() => setSuccess(false), 3000);
                 } catch (err: any) {
-                  setError(err.message || 'Failed to save menu settings');
+                  setError(err.message || "Failed to save menu settings");
                 } finally {
                   setSaving(false);
                 }
@@ -329,16 +373,19 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
               className="flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
             >
               <Save size={16} />
-              {saving ? 'Saving...' : 'Save Menu Settings'}
+              {saving ? "Saving..." : "Save Menu Settings"}
             </button>
           </div>
         </div>
       )}
 
       <div className="rounded-2xl border border-red-200 bg-white p-6 shadow-sm dark:border-red-800 dark:bg-zinc-800">
-        <h2 className="mb-2 font-semibold text-red-900 dark:text-red-200">Danger Zone</h2>
+        <h2 className="mb-2 font-semibold text-red-900 dark:text-red-200">
+          Danger Zone
+        </h2>
         <p className="mb-4 text-sm text-zinc-500">
-          Once you delete a venue, there is no going back. This will permanently delete all menu items, categories, and analytics.
+          Once you delete a venue, there is no going back. This will permanently
+          delete all menu items, categories, and analytics.
         </p>
         <button
           onClick={handleDelete}
@@ -346,7 +393,7 @@ export default function VenueSettingsPage({ params }: { params: Promise<{ venueI
           className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-100 disabled:opacity-50 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/30"
         >
           <Trash2 size={16} />
-          {deleting ? 'Deleting...' : 'Delete Venue'}
+          {deleting ? "Deleting..." : "Delete Venue"}
         </button>
       </div>
 

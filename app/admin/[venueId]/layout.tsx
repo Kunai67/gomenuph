@@ -1,16 +1,23 @@
-'use client';
+"use client";
 
-import { use } from 'react';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { BarChart3, QrCode, LayoutDashboard, Settings, ArrowLeft, Palette } from 'lucide-react';
-import ThemeToggle from '../../components/ThemeToggle';
-import LogoutButton from '../../components/LogoutButton';
+import { use } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  BarChart3,
+  QrCode,
+  LayoutDashboard,
+  Settings,
+  ArrowLeft,
+  Palette,
+} from "lucide-react";
+import ThemeToggle from "../../components/ThemeToggle";
+import LogoutButton from "../../components/LogoutButton";
 
-export default function VenueLayout({ 
-  children, 
-  params 
-}: { 
+export default function VenueLayout({
+  children,
+  params,
+}: {
   children: React.ReactNode;
   params: Promise<{ venueId: string }>;
 }) {
@@ -19,11 +26,19 @@ export default function VenueLayout({
   const router = useRouter();
 
   const nav = [
-    { href: `/admin/${venueId}/dashboard`, label: 'Dashboard', icon: LayoutDashboard },
-    { href: `/admin/${venueId}/templates`, label: 'Templates', icon: Palette },
-    { href: `/admin/${venueId}/analytics`, label: 'Analytics', icon: BarChart3 },
-    { href: `/admin/${venueId}/qr`, label: 'QR Code', icon: QrCode },
-    { href: `/admin/${venueId}/settings`, label: 'Settings', icon: Settings },
+    {
+      href: `/admin/${venueId}/dashboard`,
+      label: "Dashboard",
+      icon: LayoutDashboard,
+    },
+    { href: `/admin/${venueId}/templates`, label: "Templates", icon: Palette },
+    {
+      href: `/admin/${venueId}/analytics`,
+      label: "Analytics",
+      icon: BarChart3,
+    },
+    { href: `/admin/${venueId}/qr`, label: "QR Code", icon: QrCode },
+    { href: `/admin/${venueId}/settings`, label: "Settings", icon: Settings },
   ];
 
   return (
@@ -43,7 +58,7 @@ export default function VenueLayout({
               </div>
             </div>
             <button
-              onClick={() => router.push('/admin')}
+              onClick={() => router.push("/admin")}
               className="mb-3 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-700"
             >
               <ArrowLeft size={16} />
@@ -59,8 +74,8 @@ export default function VenueLayout({
                     href={n.href}
                     className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${
                       active
-                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
-                        : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-700'
+                        ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                        : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-700"
                     }`}
                   >
                     <Icon size={16} />

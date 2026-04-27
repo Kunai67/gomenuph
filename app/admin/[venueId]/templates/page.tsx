@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { use, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { supabaseStore } from '../../../lib/supabase-store';
-import { CafeSettings, TemplateType } from '../../../lib/types';
-import { Check } from 'lucide-react';
+import { use, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabaseStore } from "../../../lib/supabase-store";
+import { CafeSettings, TemplateType } from "../../../lib/types";
+import { Check } from "lucide-react";
 
 const templates: Array<{
   id: TemplateType;
@@ -14,57 +14,73 @@ const templates: Array<{
   colors: { bg: string; card: string; accent: string };
 }> = [
   {
-    id: 'basic',
-    name: 'Basic',
-    description: 'Clean and simple design for any venue',
-    preview: 'bg-white',
-    colors: { bg: 'bg-white', card: 'bg-zinc-100', accent: 'bg-zinc-900' },
+    id: "basic",
+    name: "Basic",
+    description: "Clean and simple design for any venue",
+    preview: "bg-white",
+    colors: { bg: "bg-white", card: "bg-zinc-100", accent: "bg-zinc-900" },
   },
   {
-    id: 'modern',
-    name: 'Modern',
-    description: 'Dark, sleek aesthetic for contemporary spaces',
-    preview: 'bg-zinc-950',
-    colors: { bg: 'bg-zinc-950', card: 'bg-zinc-900', accent: 'bg-white' },
+    id: "modern",
+    name: "Modern",
+    description: "Dark, sleek aesthetic for contemporary spaces",
+    preview: "bg-zinc-950",
+    colors: { bg: "bg-zinc-950", card: "bg-zinc-900", accent: "bg-white" },
   },
   {
-    id: 'warm',
-    name: 'Warm',
-    description: 'Cozy amber tones for welcoming atmospheres',
-    preview: 'bg-amber-50',
-    colors: { bg: 'bg-amber-50', card: 'bg-white', accent: 'bg-amber-800' },
+    id: "warm",
+    name: "Warm",
+    description: "Cozy amber tones for welcoming atmospheres",
+    preview: "bg-amber-50",
+    colors: { bg: "bg-amber-50", card: "bg-white", accent: "bg-amber-800" },
   },
   {
-    id: 'elegant',
-    name: 'Elegant',
-    description: 'Sophisticated slate palette for fine dining',
-    preview: 'bg-slate-50',
-    colors: { bg: 'bg-slate-50', card: 'bg-white', accent: 'bg-slate-800' },
+    id: "elegant",
+    name: "Elegant",
+    description: "Sophisticated slate palette for fine dining",
+    preview: "bg-slate-50",
+    colors: { bg: "bg-slate-50", card: "bg-white", accent: "bg-slate-800" },
   },
   {
-    id: 'vibrant',
-    name: 'Vibrant',
-    description: 'Bold purple-pink gradient for energetic brands',
-    preview: 'bg-gradient-to-br from-purple-50 to-pink-50',
-    colors: { bg: 'bg-gradient-to-br from-purple-100 to-pink-100', card: 'bg-white', accent: 'bg-purple-600' },
+    id: "vibrant",
+    name: "Vibrant",
+    description: "Bold purple-pink gradient for energetic brands",
+    preview: "bg-gradient-to-br from-purple-50 to-pink-50",
+    colors: {
+      bg: "bg-gradient-to-br from-purple-100 to-pink-100",
+      card: "bg-white",
+      accent: "bg-purple-600",
+    },
   },
   {
-    id: 'minimalist',
-    name: 'Minimalist',
-    description: 'Ultra-clean, typography-focused design',
-    preview: 'bg-neutral-50',
-    colors: { bg: 'bg-neutral-50', card: 'bg-transparent', accent: 'bg-neutral-900' },
+    id: "minimalist",
+    name: "Minimalist",
+    description: "Ultra-clean, typography-focused design",
+    preview: "bg-neutral-50",
+    colors: {
+      bg: "bg-neutral-50",
+      card: "bg-transparent",
+      accent: "bg-neutral-900",
+    },
   },
   {
-    id: 'rustic',
-    name: 'Rustic',
-    description: 'Warm stone tones with handcrafted feel',
-    preview: 'bg-stone-100',
-    colors: { bg: 'bg-stone-100', card: 'bg-amber-50/50', accent: 'bg-amber-800' },
+    id: "rustic",
+    name: "Rustic",
+    description: "Warm stone tones with handcrafted feel",
+    preview: "bg-stone-100",
+    colors: {
+      bg: "bg-stone-100",
+      card: "bg-amber-50/50",
+      accent: "bg-amber-800",
+    },
   },
 ];
 
-export default function TemplatesPage({ params }: { params: Promise<{ venueId: string }> }) {
+export default function TemplatesPage({
+  params,
+}: {
+  params: Promise<{ venueId: string }>;
+}) {
   const { venueId } = use(params);
   const router = useRouter();
   const [settings, setSettings] = useState<CafeSettings | null>(null);
@@ -99,7 +115,8 @@ export default function TemplatesPage({ params }: { params: Promise<{ venueId: s
       <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
         <h1 className="text-xl font-bold">Choose a Template</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Select a pre-made template for your digital menu. You can customize colors and fonts after selection.
+          Select a pre-made template for your digital menu. You can customize
+          colors and fonts after selection.
         </p>
       </div>
 
@@ -112,8 +129,8 @@ export default function TemplatesPage({ params }: { params: Promise<{ venueId: s
               onClick={() => selectTemplate(template.id)}
               className={`group relative overflow-hidden rounded-2xl border-2 text-left transition-all ${
                 isSelected
-                  ? 'border-zinc-900 shadow-lg dark:border-white'
-                  : 'border-zinc-200 hover:border-zinc-300 dark:border-zinc-700 dark:hover:border-zinc-600'
+                  ? "border-zinc-900 shadow-lg dark:border-white"
+                  : "border-zinc-200 hover:border-zinc-300 dark:border-zinc-700 dark:hover:border-zinc-600"
               }`}
             >
               {isSelected && (
@@ -121,18 +138,28 @@ export default function TemplatesPage({ params }: { params: Promise<{ venueId: s
                   <Check size={16} />
                 </div>
               )}
-              
-              <div className={`h-32 ${template.preview} flex items-center justify-center p-4`}>
+
+              <div
+                className={`h-32 ${template.preview} flex items-center justify-center p-4`}
+              >
                 <div className="flex w-full flex-col gap-2">
-                  <div className={`h-3 w-3/4 rounded ${template.colors.card}`} />
-                  <div className={`h-2 w-1/2 rounded ${template.colors.card}`} />
-                  <div className={`mt-2 h-2 w-1/4 rounded ${template.colors.accent}`} />
+                  <div
+                    className={`h-3 w-3/4 rounded ${template.colors.card}`}
+                  />
+                  <div
+                    className={`h-2 w-1/2 rounded ${template.colors.card}`}
+                  />
+                  <div
+                    className={`mt-2 h-2 w-1/4 rounded ${template.colors.accent}`}
+                  />
                 </div>
               </div>
 
               <div className="bg-white p-4 dark:bg-zinc-800">
                 <h3 className="font-semibold">{template.name}</h3>
-                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{template.description}</p>
+                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                  {template.description}
+                </p>
               </div>
             </button>
           );
@@ -142,7 +169,10 @@ export default function TemplatesPage({ params }: { params: Promise<{ venueId: s
       <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
         <h2 className="font-semibold">Current Selection</h2>
         <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-          Template: <span className="font-medium text-zinc-900 dark:text-zinc-100">{settings.template}</span>
+          Template:{" "}
+          <span className="font-medium text-zinc-900 dark:text-zinc-100">
+            {settings.template}
+          </span>
         </p>
         <button
           onClick={() => router.push(`/admin/${venueId}/dashboard`)}

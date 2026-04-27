@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { createClient } from '../lib/supabase/client';
-import { Trash2, Plus, ExternalLink, Building2 } from 'lucide-react';
-import ConfirmDialog from '../components/ConfirmDialog';
-import AlertDialog from '../components/AlertDialog';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "../lib/supabase/client";
+import { Trash2, Plus, ExternalLink, Building2 } from "lucide-react";
+import ConfirmDialog from "../components/ConfirmDialog";
+import AlertDialog from "../components/AlertDialog";
 
 interface Venue {
   id: string;
@@ -21,8 +21,15 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; venueId: string; venueName: string }>({ open: false, venueId: '', venueName: '' });
-  const [alertDialog, setAlertDialog] = useState<{ open: boolean; message: string }>({ open: false, message: '' });
+  const [deleteDialog, setDeleteDialog] = useState<{
+    open: boolean;
+    venueId: string;
+    venueName: string;
+  }>({ open: false, venueId: "", venueName: "" });
+  const [alertDialog, setAlertDialog] = useState<{
+    open: boolean;
+    message: string;
+  }>({ open: false, message: "" });
 
   useEffect(() => {
     fetchVenues();
@@ -31,30 +38,32 @@ export default function AdminPage() {
   const fetchVenues = async () => {
     try {
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
       if (!user) {
-        router.push('/auth/login');
+        router.push("/auth/login");
         return;
       }
 
       const { data, error: fetchError } = await supabase
-        .from('venues')
-        .select('id, name, slug, tagline, created_at')
-        .eq('owner_id', user.id)
-        .order('created_at', { ascending: false });
+        .from("venues")
+        .select("id, name, slug, tagline, created_at")
+        .eq("owner_id", user.id)
+        .order("created_at", { ascending: false });
 
       if (fetchError) throw fetchError;
 
       if (!data || data.length === 0) {
-        router.push('/admin/venue/create');
+        router.push("/admin/venue/create");
         return;
       }
 
       setVenues(data);
       setLoading(false);
     } catch (err: any) {
-      setError(err.message || 'Failed to load venues');
+      setError(err.message || "Failed to load venues");
       setLoading(false);
     }
   };
@@ -69,20 +78,23 @@ export default function AdminPage() {
     try {
       const supabase = createClient();
       const { error: deleteError } = await supabase
-        .from('venues')
+        .from("venues")
         .delete()
-        .eq('id', venueId);
+        .eq("id", venueId);
 
       if (deleteError) throw deleteError;
 
-      const remainingVenues = venues.filter(v => v.id !== venueId);
+      const remainingVenues = venues.filter((v) => v.id !== venueId);
       setVenues(remainingVenues);
-      
+
       if (remainingVenues.length === 0) {
-        router.push('/admin/venue/create');
+        router.push("/admin/venue/create");
       }
     } catch (err: any) {
-      setAlertDialog({ open: true, message: `Failed to delete venue: ${err.message}` });
+      setAlertDialog({
+        open: true,
+        message: `Failed to delete venue: ${err.message}`,
+      });
     } finally {
       setDeletingId(null);
     }
@@ -116,11 +128,15 @@ export default function AdminPage() {
       <div className="mx-auto max-w-3xl">
         <div className="mb-8 flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">My Venues</h1>
-            <p className="mt-2 text-sm text-zinc-500">Select a venue to manage</p>
+            <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
+              My Venues
+            </h1>
+            <p className="mt-2 text-sm text-zinc-500">
+              Select a venue to manage
+            </p>
           </div>
           <button
-            onClick={() => router.push('/admin/venue/create')}
+            onClick={() => router.push("/admin/venue/create")}
             className="flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
           >
             <Plus size={16} />
@@ -141,19 +157,23 @@ export default function AdminPage() {
                     {venue.name}
                   </h3>
                   {venue.tagline && (
-                    <p className="mt-1 text-sm text-zinc-500">{venue.tagline}</p>
+                    <p className="mt-1 text-sm text-zinc-500">
+                      {venue.tagline}
+                    </p>
                   )}
                   <div className="mt-3 flex items-center gap-4 text-xs text-zinc-400">
                     <span>/{venue.slug}</span>
                     <span>•</span>
-                    <span>Created {new Date(venue.created_at).toLocaleDateString()}</span>
+                    <span>
+                      Created {new Date(venue.created_at).toLocaleDateString()}
+                    </span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      window.open(`/menu/${venue.slug}`, '_blank');
+                      window.open(`/menu/${venue.slug}`, "_blank");
                     }}
                     className="rounded-lg border border-zinc-200 p-2 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
                     title="View public menu"
@@ -180,7 +200,9 @@ export default function AdminPage() {
 
       <ConfirmDialog
         open={deleteDialog.open}
-        onClose={() => setDeleteDialog({ open: false, venueId: '', venueName: '' })}
+        onClose={() =>
+          setDeleteDialog({ open: false, venueId: "", venueName: "" })
+        }
         onConfirm={confirmDelete}
         title="Delete Venue"
         description={`Are you sure you want to delete "${deleteDialog.venueName}"? This will delete all menu items, categories, and analytics. This action cannot be undone.`}
@@ -190,7 +212,7 @@ export default function AdminPage() {
 
       <AlertDialog
         open={alertDialog.open}
-        onClose={() => setAlertDialog({ open: false, message: '' })}
+        onClose={() => setAlertDialog({ open: false, message: "" })}
         title="Error"
         description={alertDialog.message}
       />

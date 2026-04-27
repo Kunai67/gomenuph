@@ -1,20 +1,34 @@
-'use client';
+"use client";
 
-import { use, useState, useEffect, useRef } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
-import { Download, QrCode, RotateCcw, Upload, X, FileImage, Printer, Copy, Check } from 'lucide-react';
-import { supabaseStore } from '../../../lib/supabase-store';
-import { createClient } from '../../../lib/supabase/client';
-import QRAnalytics from '../../../components/QRAnalytics';
+import { use, useState, useEffect, useRef } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import {
+  Download,
+  QrCode,
+  RotateCcw,
+  Upload,
+  X,
+  FileImage,
+  Printer,
+  Copy,
+  Check,
+} from "lucide-react";
+import { supabaseStore } from "../../../lib/supabase-store";
+import { createClient } from "../../../lib/supabase/client";
+import QRAnalytics from "../../../components/QRAnalytics";
 
-export default function QRPage({ params }: { params: Promise<{ venueId: string }> }) {
+export default function QRPage({
+  params,
+}: {
+  params: Promise<{ venueId: string }>;
+}) {
   const { venueId } = use(params);
-  
-  const [menuUrl, setMenuUrl] = useState('');
-  const [venueName, setVenueName] = useState('');
+
+  const [menuUrl, setMenuUrl] = useState("");
+  const [venueName, setVenueName] = useState("");
   const [qrSize, setQrSize] = useState(256);
-  const [fgColor, setFgColor] = useState('#000000');
-  const [bgColor, setBgColor] = useState('#ffffff');
+  const [fgColor, setFgColor] = useState("#000000");
+  const [bgColor, setBgColor] = useState("#ffffff");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -29,26 +43,29 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
       try {
         const supabase = createClient();
         const { data, error: fetchError } = await supabase
-          .from('venues')
-          .select('slug, name')
-          .eq('id', venueId)
+          .from("venues")
+          .select("slug, name")
+          .eq("id", venueId)
           .single();
 
         if (fetchError) throw fetchError;
         if (!data?.slug) {
-          setError('Venue slug not found');
+          setError("Venue slug not found");
           setLoading(false);
           return;
         }
 
         setVenueName(data.name);
-        if (typeof window !== 'undefined') {
-          const url = new URL(`/menu/${data.slug}?qr=1`, window.location.origin).toString();
+        if (typeof window !== "undefined") {
+          const url = new URL(
+            `/menu/${data.slug}?qr=1`,
+            window.location.origin,
+          ).toString();
           setMenuUrl(url);
         }
         setLoading(false);
       } catch (err) {
-        setError('Failed to load venue');
+        setError("Failed to load venue");
         console.error(err);
         setLoading(false);
       }
@@ -60,13 +77,13 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setError('Please upload an image file');
+    if (!file.type.startsWith("image/")) {
+      setError("Please upload an image file");
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      setError('Logo must be less than 2MB');
+      setError("Logo must be less than 2MB");
       return;
     }
 
@@ -82,7 +99,7 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
     setLogoUrl(null);
     setLogoFile(null);
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
   };
 
@@ -92,22 +109,22 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy:', err);
+      console.error("Failed to copy:", err);
     }
   };
 
   const downloadSVG = () => {
     if (!qrRef.current) return;
-    const svg = qrRef.current.querySelector('svg');
+    const svg = qrRef.current.querySelector("svg");
     if (!svg) return;
 
     const serializer = new XMLSerializer();
     const svgString = serializer.serializeToString(svg);
-    const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+    const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
-    link.download = `${venueName.toLowerCase().replace(/\s+/g, '-')}-qr.svg`;
+    link.download = `${venueName.toLowerCase().replace(/\s+/g, "-")}-qr.svg`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -116,16 +133,18 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
 
   const downloadPNG = async () => {
     if (!qrRef.current) return;
-    const svg = qrRef.current.querySelector('svg');
+    const svg = qrRef.current.querySelector("svg");
     if (!svg) return;
 
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     const svgData = new XMLSerializer().serializeToString(svg);
     const img = new Image();
-    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const svgBlob = new Blob([svgData], {
+      type: "image/svg+xml;charset=utf-8",
+    });
     const url = URL.createObjectURL(svgBlob);
 
     img.onload = () => {
@@ -138,9 +157,9 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
       canvas.toBlob((blob) => {
         if (!blob) return;
         const pngUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = pngUrl;
-        link.download = `${venueName.toLowerCase().replace(/\s+/g, '-')}-qr.png`;
+        link.download = `${venueName.toLowerCase().replace(/\s+/g, "-")}-qr.png`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -154,16 +173,18 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
 
   const downloadPDF = async () => {
     if (!qrRef.current) return;
-    const svg = qrRef.current.querySelector('svg');
+    const svg = qrRef.current.querySelector("svg");
     if (!svg) return;
 
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     const svgData = new XMLSerializer().serializeToString(svg);
     const img = new Image();
-    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const svgBlob = new Blob([svgData], {
+      type: "image/svg+xml;charset=utf-8",
+    });
     const url = URL.createObjectURL(svgBlob);
 
     img.onload = () => {
@@ -174,7 +195,7 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
 
       canvas.width = pdfWidth * 3;
       canvas.height = pdfHeight * 3;
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const x = (canvas.width - qrPdfSize * 3) / 2;
@@ -184,20 +205,24 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
       ctx.fillRect(x, y, qrPdfSize * 3, qrPdfSize * 3);
       ctx.drawImage(img, x, y, qrPdfSize * 3, qrPdfSize * 3);
 
-      ctx.fillStyle = '#000000';
-      ctx.font = 'bold 48px Arial';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = "#000000";
+      ctx.font = "bold 48px Arial";
+      ctx.textAlign = "center";
       ctx.fillText(venueName, canvas.width / 2, margin * 3 + 30);
 
-      ctx.font = '32px Arial';
-      ctx.fillText('Scan to view our menu', canvas.width / 2, y + qrPdfSize * 3 + 50);
+      ctx.font = "32px Arial";
+      ctx.fillText(
+        "Scan to view our menu",
+        canvas.width / 2,
+        y + qrPdfSize * 3 + 50,
+      );
 
       canvas.toBlob((blob) => {
         if (!blob) return;
         const pdfUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = pdfUrl;
-        link.download = `${venueName.toLowerCase().replace(/\s+/g, '-')}-qr.pdf`;
+        link.download = `${venueName.toLowerCase().replace(/\s+/g, "-")}-qr.pdf`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -211,16 +236,18 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
 
   const downloadTableTent = async () => {
     if (!qrRef.current) return;
-    const svg = qrRef.current.querySelector('svg');
+    const svg = qrRef.current.querySelector("svg");
     if (!svg) return;
 
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     const svgData = new XMLSerializer().serializeToString(svg);
     const img = new Image();
-    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const svgBlob = new Blob([svgData], {
+      type: "image/svg+xml;charset=utf-8",
+    });
     const url = URL.createObjectURL(svgBlob);
 
     img.onload = () => {
@@ -230,40 +257,44 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
       canvas.height = height;
 
       const gradient = ctx.createLinearGradient(0, 0, 0, height);
-      gradient.addColorStop(0, '#fafafa');
-      gradient.addColorStop(1, '#f4f4f5');
+      gradient.addColorStop(0, "#fafafa");
+      gradient.addColorStop(1, "#f4f4f5");
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, width, height);
 
-      ctx.fillStyle = '#000000';
-      ctx.font = 'bold 72px Arial';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = "#000000";
+      ctx.font = "bold 72px Arial";
+      ctx.textAlign = "center";
       ctx.fillText(venueName, width / 2, 120);
 
-      ctx.font = '36px Arial';
-      ctx.fillStyle = '#52525b';
-      ctx.fillText('Scan for our digital menu', width / 2, 180);
+      ctx.font = "36px Arial";
+      ctx.fillStyle = "#52525b";
+      ctx.fillText("Scan for our digital menu", width / 2, 180);
 
       const qrDisplaySize = 500;
       const qrX = (width - qrDisplaySize) / 2;
       const qrY = 250;
 
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
+      ctx.shadowColor = "rgba(0, 0, 0, 0.1)";
       ctx.shadowBlur = 20;
       ctx.shadowOffsetX = 0;
       ctx.shadowOffsetY = 10;
       ctx.fillStyle = bgColor;
       ctx.fillRect(qrX - 20, qrY - 20, qrDisplaySize + 40, qrDisplaySize + 40);
-      ctx.shadowColor = 'transparent';
+      ctx.shadowColor = "transparent";
 
       ctx.drawImage(img, qrX, qrY, qrDisplaySize, qrDisplaySize);
 
-      ctx.fillStyle = '#71717a';
-      ctx.font = '28px Arial';
-      ctx.fillText('Point your camera at the QR code', width / 2, qrY + qrDisplaySize + 100);
-      ctx.fillText('No app required', width / 2, qrY + qrDisplaySize + 140);
+      ctx.fillStyle = "#71717a";
+      ctx.font = "28px Arial";
+      ctx.fillText(
+        "Point your camera at the QR code",
+        width / 2,
+        qrY + qrDisplaySize + 100,
+      );
+      ctx.fillText("No app required", width / 2, qrY + qrDisplaySize + 140);
 
-      ctx.strokeStyle = '#e4e4e7';
+      ctx.strokeStyle = "#e4e4e7";
       ctx.lineWidth = 2;
       ctx.setLineDash([10, 10]);
       ctx.beginPath();
@@ -275,21 +306,21 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
       ctx.save();
       ctx.translate(width / 2, height);
       ctx.rotate(Math.PI);
-      ctx.fillStyle = '#000000';
-      ctx.font = 'bold 72px Arial';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = "#000000";
+      ctx.font = "bold 72px Arial";
+      ctx.textAlign = "center";
       ctx.fillText(venueName, 0, 120);
-      ctx.font = '36px Arial';
-      ctx.fillStyle = '#52525b';
-      ctx.fillText('Scan for our digital menu', 0, 180);
+      ctx.font = "36px Arial";
+      ctx.fillStyle = "#52525b";
+      ctx.fillText("Scan for our digital menu", 0, 180);
       ctx.restore();
 
       canvas.toBlob((blob) => {
         if (!blob) return;
         const tentUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = tentUrl;
-        link.download = `${venueName.toLowerCase().replace(/\s+/g, '-')}-table-tent.png`;
+        link.download = `${venueName.toLowerCase().replace(/\s+/g, "-")}-table-tent.png`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -302,10 +333,10 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
   };
 
   const presets = [
-    { label: 'Classic', fg: '#000000', bg: '#ffffff' },
-    { label: 'Warm', fg: '#78350f', bg: '#fffbeb' },
-    { label: 'Modern', fg: '#18181b', bg: '#fafafa' },
-    { label: 'Mint', fg: '#064e3b', bg: '#ecfdf5' },
+    { label: "Classic", fg: "#000000", bg: "#ffffff" },
+    { label: "Warm", fg: "#78350f", bg: "#fffbeb" },
+    { label: "Modern", fg: "#18181b", bg: "#fafafa" },
+    { label: "Mint", fg: "#064e3b", bg: "#ecfdf5" },
   ];
 
   if (loading) {
@@ -329,38 +360,47 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
     <div className="flex flex-col gap-6 text-zinc-900 dark:text-zinc-100">
       <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
         <h1 className="text-xl font-bold">QR Code</h1>
-        <p className="mt-1 text-sm text-zinc-500">Generate a QR code linking to your public menu.</p>
+        <p className="mt-1 text-sm text-zinc-500">
+          Generate a QR code linking to your public menu.
+        </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-6">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
-          <label className="text-xs font-medium uppercase text-zinc-400">Menu URL</label>
-          <div className="mt-1 flex gap-2">
-            <input
-              value={menuUrl}
-              readOnly
-              className="flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-            />
-            <button
-              onClick={copyToClipboard}
-              className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
-            >
-              {copied ? (
-                <>
-                  <Check size={16} className="text-green-600 dark:text-green-400" />
-                  <span className="text-green-600 dark:text-green-400">Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy size={16} />
-                  <span>Copy</span>
-                </>
-              )}
-            </button>
-          </div>
+          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
+            <label className="text-xs font-medium uppercase text-zinc-400">
+              Menu URL
+            </label>
+            <div className="mt-1 flex gap-2">
+              <input
+                value={menuUrl}
+                readOnly
+                className="flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              />
+              <button
+                onClick={copyToClipboard}
+                className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+              >
+                {copied ? (
+                  <>
+                    <Check
+                      size={16}
+                      className="text-green-600 dark:text-green-400"
+                    />
+                    <span className="text-green-600 dark:text-green-400">
+                      Copied!
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={16} />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            </div>
 
-          {/* <div className="mt-4">
+            {/* <div className="mt-4">
             <label className="text-xs font-medium uppercase text-zinc-400">Size (px)</label>
             <input
               type="range"
@@ -374,28 +414,32 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
             <p className="mt-1 text-sm text-zinc-500">{qrSize}px</p>
           </div> */}
 
-          <div className="mt-4 grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs font-medium uppercase text-zinc-400">Foreground</label>
-              <input
-                type="color"
-                value={fgColor}
-                onChange={(e) => setFgColor(e.target.value)}
-                className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-600"
-              />
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs font-medium uppercase text-zinc-400">
+                  Foreground
+                </label>
+                <input
+                  type="color"
+                  value={fgColor}
+                  onChange={(e) => setFgColor(e.target.value)}
+                  className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-600"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium uppercase text-zinc-400">
+                  Background
+                </label>
+                <input
+                  type="color"
+                  value={bgColor}
+                  onChange={(e) => setBgColor(e.target.value)}
+                  className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-600"
+                />
+              </div>
             </div>
-            <div>
-              <label className="text-xs font-medium uppercase text-zinc-400">Background</label>
-              <input
-                type="color"
-                value={bgColor}
-                onChange={(e) => setBgColor(e.target.value)}
-                className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-600"
-              />
-            </div>
-          </div>
 
-          {/* <div className="mt-4">
+            {/* <div className="mt-4">
             <label className="text-xs font-medium uppercase text-zinc-400">Presets</label>
             <div className="mt-2 flex gap-2">
               {presets.map((p) => (
@@ -413,75 +457,89 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
             </div>
           </div> */}
 
-          <div className="mt-4">
-            <label className="text-xs font-medium uppercase text-zinc-400">Logo (Optional)</label>
-            <p className="mt-1 text-xs text-zinc-500">Add your logo to the center of the QR code</p>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleLogoUpload}
-              className="hidden"
-            />
-            {logoUrl ? (
-              <div className="mt-2 flex items-center gap-2">
-                <div className="relative h-16 w-16 overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-600">
-                  <img src={logoUrl} alt="Logo" className="h-full w-full object-cover" />
+            <div className="mt-4">
+              <label className="text-xs font-medium uppercase text-zinc-400">
+                Logo (Optional)
+              </label>
+              <p className="mt-1 text-xs text-zinc-500">
+                Add your logo to the center of the QR code
+              </p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleLogoUpload}
+                className="hidden"
+              />
+              {logoUrl ? (
+                <div className="mt-2 flex items-center gap-2">
+                  <div className="relative h-16 w-16 overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-600">
+                    <img
+                      src={logoUrl}
+                      alt="Logo"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <button
+                    onClick={removeLogo}
+                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
+                  >
+                    <X size={14} />
+                  </button>
                 </div>
+              ) : (
                 <button
-                  onClick={removeLogo}
-                  className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
                 >
-                  <X size={14} />
+                  <Upload size={16} /> Upload Logo
                 </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
-              >
-                <Upload size={16} /> Upload Logo
-              </button>
-            )}
+              )}
+            </div>
+
+            <button
+              onClick={() => {
+                setQrSize(256);
+                setFgColor("#000000");
+                setBgColor("#ffffff");
+                removeLogo();
+              }}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+            >
+              <RotateCcw size={14} /> Reset All
+            </button>
           </div>
 
-          <button
-            onClick={() => {
-              setQrSize(256);
-              setFgColor('#000000');
-              setBgColor('#ffffff');
-              removeLogo();
-            }}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
-          >
-            <RotateCcw size={14} /> Reset All
-          </button>
-        </div>
-
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Download Options</h3>
-          <div className="mt-4 space-y-2">
-            <button
-              onClick={downloadSVG}
-              className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
-            >
-              <FileImage size={18} />
-              <div className="flex-1 text-left">
-                <div className="font-semibold">SVG Format</div>
-                <div className="text-xs text-zinc-500">Vector, scalable to any size</div>
-              </div>
-            </button>
-            <button
-              onClick={downloadPNG}
-              className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
-            >
-              <FileImage size={18} />
-              <div className="flex-1 text-left">
-                <div className="font-semibold">PNG Format</div>
-                <div className="text-xs text-zinc-500">High quality raster image</div>
-              </div>
-            </button>
-            {/* <button
+          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+              Download Options
+            </h3>
+            <div className="mt-4 space-y-2">
+              <button
+                onClick={downloadSVG}
+                className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
+              >
+                <FileImage size={18} />
+                <div className="flex-1 text-left">
+                  <div className="font-semibold">SVG Format</div>
+                  <div className="text-xs text-zinc-500">
+                    Vector, scalable to any size
+                  </div>
+                </div>
+              </button>
+              <button
+                onClick={downloadPNG}
+                className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
+              >
+                <FileImage size={18} />
+                <div className="flex-1 text-left">
+                  <div className="font-semibold">PNG Format</div>
+                  <div className="text-xs text-zinc-500">
+                    High quality raster image
+                  </div>
+                </div>
+              </button>
+              {/* <button
               onClick={downloadPDF}
               className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
             >
@@ -491,7 +549,7 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
                 <div className="text-xs text-zinc-500">Print-ready document</div>
               </div>
             </button> */}
-            {/* <button
+              {/* <button
               onClick={downloadTableTent}
               className="flex w-full items-center gap-3 rounded-lg bg-zinc-900 px-4 py-3 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
             >
@@ -501,12 +559,14 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
                 <div className="text-xs opacity-80">Foldable stand-up card</div>
               </div>
             </button> */}
+            </div>
           </div>
-        </div>
         </div>
 
         <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
-          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Preview</h3>
+          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">
+            Preview
+          </h3>
           <div
             ref={qrRef}
             className="relative rounded-xl p-6"
@@ -519,12 +579,16 @@ export default function QRPage({ params }: { params: Promise<{ venueId: string }
               bgColor={bgColor}
               level="H"
               includeMargin={false}
-              imageSettings={logoUrl ? {
-                src: logoUrl,
-                height: qrSize * 0.2,
-                width: qrSize * 0.2,
-                excavate: true,
-              } : undefined}
+              imageSettings={
+                logoUrl
+                  ? {
+                      src: logoUrl,
+                      height: qrSize * 0.2,
+                      width: qrSize * 0.2,
+                      excavate: true,
+                    }
+                  : undefined
+              }
             />
           </div>
           <p className="mt-4 max-w-xs text-center text-xs text-zinc-500">

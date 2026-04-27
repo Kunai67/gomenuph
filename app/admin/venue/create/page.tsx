@@ -1,22 +1,22 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { supabaseStore } from '../../../lib/supabase-store';
-import { Save, X } from 'lucide-react';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabaseStore } from "../../../lib/supabase-store";
+import { Save, X } from "lucide-react";
 
 export default function CreateVenuePage() {
   const router = useRouter();
-  const [name, setName] = useState('');
-  const [slug, setSlug] = useState('');
+  const [name, setName] = useState("");
+  const [slug, setSlug] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const generateSlug = (venueName: string) => {
     return venueName
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
   };
 
   const handleNameChange = (value: string) => {
@@ -31,24 +31,26 @@ export default function CreateVenuePage() {
     setError(null);
 
     if (!name.trim() || !slug.trim()) {
-      setError('Please fill in all fields');
+      setError("Please fill in all fields");
       return;
     }
 
     if (!/^[a-z0-9-]+$/.test(slug)) {
-      setError('Slug can only contain lowercase letters, numbers, and hyphens');
+      setError("Slug can only contain lowercase letters, numbers, and hyphens");
       return;
     }
 
     setLoading(true);
     try {
       await supabaseStore.createVenue(name.trim(), slug.trim());
-      router.push('/admin');
+      router.push("/admin");
     } catch (err: any) {
-      if (err.message?.includes('duplicate') || err.code === '23505') {
-        setError(`The URL slug "${slug}" is already taken. Please choose a different one.`);
+      if (err.message?.includes("duplicate") || err.code === "23505") {
+        setError(
+          `The URL slug "${slug}" is already taken. Please choose a different one.`,
+        );
       } else {
-        setError(err.message || 'Failed to create venue');
+        setError(err.message || "Failed to create venue");
       }
       setLoading(false);
     }
@@ -57,12 +59,18 @@ export default function CreateVenuePage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 dark:bg-zinc-900">
       <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
-        <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Create Your Venue</h1>
-        <p className="mt-2 text-sm text-zinc-500">Set up your menu and start sharing it with customers.</p>
+        <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+          Create Your Venue
+        </h1>
+        <p className="mt-2 text-sm text-zinc-500">
+          Set up your menu and start sharing it with customers.
+        </p>
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
           <div>
-            <label className="text-xs font-medium uppercase text-zinc-400">Venue Name</label>
+            <label className="text-xs font-medium uppercase text-zinc-400">
+              Venue Name
+            </label>
             <input
               type="text"
               value={name}
@@ -75,7 +83,9 @@ export default function CreateVenuePage() {
           </div>
 
           <div>
-            <label className="text-xs font-medium uppercase text-zinc-400">URL Slug</label>
+            <label className="text-xs font-medium uppercase text-zinc-400">
+              URL Slug
+            </label>
             <input
               type="text"
               value={slug}
@@ -86,7 +96,9 @@ export default function CreateVenuePage() {
               required
             />
             <p className="mt-1 text-xs text-zinc-400">
-              Your menu will be at: {typeof window !== 'undefined' && window.location.origin}/menu/{slug || 'your-slug'}
+              Your menu will be at:{" "}
+              {typeof window !== "undefined" && window.location.origin}/menu/
+              {slug || "your-slug"}
             </p>
           </div>
 
@@ -103,11 +115,11 @@ export default function CreateVenuePage() {
               className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
             >
               <Save size={16} />
-              {loading ? 'Creating...' : 'Create Venue'}
+              {loading ? "Creating..." : "Create Venue"}
             </button>
             <button
               type="button"
-              onClick={() => router.push('/')}
+              onClick={() => router.push("/")}
               disabled={loading}
               className="flex items-center gap-2 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
             >
