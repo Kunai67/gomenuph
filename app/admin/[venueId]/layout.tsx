@@ -76,13 +76,13 @@ export default function VenueLayout({
 
       {/* Mobile Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 transform border-r border-zinc-200 bg-white p-4 shadow-lg transition-transform duration-300 dark:border-zinc-700 dark:bg-zinc-800 md:hidden ${
-          isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 right-0 z-50 w-64 transform border-l border-zinc-200 bg-white p-4 shadow-lg transition-transform duration-300 dark:border-zinc-700 dark:bg-zinc-800 md:hidden ${
+          isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
         <div className="mb-4">
           <div className="mb-4 flex items-center justify-between">
-            <BrandLogo size="lg" />
+            <BrandLogo size="xs" />
             <button
               onClick={() => setIsMobileMenuOpen(false)}
               className="rounded-lg p-1 hover:bg-zinc-100 dark:hover:bg-zinc-700"

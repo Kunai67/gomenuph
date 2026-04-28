@@ -37,28 +37,26 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
         setItems(itemsData);
         setCategories(categoriesData);
         setSettings(settingsData);
+        setLoading(false);
+
         const sessionId = getOrCreateSessionId();
         const deviceType = getDeviceType();
-        await supabaseStore.trackMenuView(fetchedVenueId, sessionId, deviceType);
+        supabaseStore.trackMenuView(fetchedVenueId, sessionId, deviceType).catch(err => 
+          console.error('Failed to track menu view:', err)
+        );
 
         if (typeof window !== 'undefined') {
           const urlParams = new URLSearchParams(window.location.search);
           const fromQR = urlParams.get('qr') === '1' || document.referrer === '';
           
           if (fromQR) {
-            try {
-              await fetch('/api/track-qr-scan', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ venueId: fetchedVenueId }),
-              });
-            } catch (err) {
-              console.error('Failed to track QR scan:', err);
-            }
+            fetch('/api/track-qr-scan', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ venueId: fetchedVenueId }),
+            }).catch(err => console.error('Failed to track QR scan:', err));
           }
         }
-
-        setLoading(false);
       } catch (err) {
         setError('Failed to load menu');
         console.error(err);
@@ -168,7 +166,9 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
   const handleItemClick = (item: MenuItem) => {
     setSelectedItem(item);
     if (venueId) {
-      supabaseStore.incrementItemClick(venueId, item.id);
+      supabaseStore.incrementItemClick(venueId, item.id).catch(err => 
+        console.error('Failed to track item click:', err)
+      );
     }
   };
 
@@ -184,7 +184,9 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
     if (venueId && categoryId !== 'all') {
       const sessionId = getOrCreateSessionId();
       const deviceType = getDeviceType();
-      supabaseStore.trackMenuView(venueId, sessionId, deviceType, categoryId);
+      supabaseStore.trackMenuView(venueId, sessionId, deviceType, categoryId).catch(err => 
+        console.error('Failed to track category view:', err)
+      );
     }
   };
 
@@ -254,12 +256,18 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
                         src={item.image}
                         alt={`${item.name} photo`}
                         className="h-20 w-20 shrink-0 rounded-lg object-cover"
+                        loading="lazy"
+                        width="80"
+                        height="80"
                       />
                     ) : settings.logoUrl ? (
                       <img
                         src={settings.logoUrl}
                         alt={`${settings.name} logo`}
                         className="h-20 w-20 shrink-0 rounded-lg object-cover"
+                        loading="lazy"
+                        width="80"
+                        height="80"
                       />
                     ) : (
                       <div className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-lg ${t === 'modern' ? 'bg-zinc-800' : 'bg-zinc-100'}`} aria-hidden="true">

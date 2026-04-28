@@ -48,7 +48,6 @@ export async function POST(request: NextRequest) {
     }
 
     const clientIP = getClientIP(request);
-    const hashedIP = await hashIP(clientIP);
     const userAgent = request.headers.get('user-agent') || 'unknown';
     const deviceType = getDeviceType(userAgent);
     const referrer = request.headers.get('referer');
@@ -62,18 +61,20 @@ export async function POST(request: NextRequest) {
     yesterday.setDate(yesterday.getDate() - 1);
     const yesterdayStr = yesterday.toISOString().split('T')[0];
 
-    const { data: recentScan } = await supabase
-      .from('qr_scan_analytics')
-      .select('id')
-      .eq('venue_id', venueId)
-      .eq('visitor_ip', hashedIP)
-      .gte('scan_date', yesterdayStr)
-      .limit(1)
-      .maybeSingle();
+    const [hashedIP, recentScanResult] = await Promise.all([
+      hashIP(clientIP),
+      supabase
+        .from('qr_scan_analytics')
+        .select('id')
+        .eq('venue_id', venueId)
+        .gte('scan_date', yesterdayStr)
+        .limit(1)
+        .maybeSingle()
+    ]);
 
-    const isUniqueVisitor = !recentScan;
+    const isUniqueVisitor = !recentScanResult.data;
 
-    await supabase.from('qr_scan_analytics').insert({
+    const analyticsInsert = supabase.from('qr_scan_analytics').insert({
       venue_id: venueId,
       scan_date: today,
       scan_hour: hour,
@@ -84,6 +85,30 @@ export async function POST(request: NextRequest) {
       referrer: referrer,
     });
 
+    updateSummaryAsync(supabase, venueId, today, hour, deviceType, isUniqueVisitor);
+
+    await analyticsInsert;
+
+    return NextResponse.json({ 
+      success: true, 
+      isUniqueVisitor,
+      deviceType 
+    });
+  } catch (error) {
+    console.error('Error tracking QR scan:', error);
+    return NextResponse.json({ error: 'Failed to track scan' }, { status: 500 });
+  }
+}
+
+async function updateSummaryAsync(
+  supabase: any,
+  venueId: string,
+  today: string,
+  hour: number,
+  deviceType: 'mobile' | 'desktop' | 'tablet',
+  isUniqueVisitor: boolean
+) {
+  try {
     const { data: existing } = await supabase
       .from('qr_scan_summary')
       .select('*')
@@ -123,14 +148,7 @@ export async function POST(request: NextRequest) {
         hourly_breakdown: hourlyBreakdown,
       });
     }
-
-    return NextResponse.json({ 
-      success: true, 
-      isUniqueVisitor,
-      deviceType 
-    });
   } catch (error) {
-    console.error('Error tracking QR scan:', error);
-    return NextResponse.json({ error: 'Failed to track scan' }, { status: 500 });
+    console.error('Error updating QR scan summary:', error);
   }
 }

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { supabaseStore } from "../../../lib/supabase-store";
 import { createClient } from "../../../lib/supabase/client";
 import { MenuItem, Category, CafeSettings } from "../../../lib/types";
+import { deleteImage } from "../../../lib/image-utils";
 import {
   Pencil,
   Trash2,
@@ -342,6 +343,8 @@ export default function AdminDashboard({
   const [isDraggingOnContext, setIsDraggingOnContext] = useState(false);
   const [menuUrl, setMenuUrl] = useState("");
   const [copied, setCopied] = useState(false);
+  const [isSavingItem, setIsSavingItem] = useState(false);
+  const [isAddingItem, setIsAddingItem] = useState(false);
 
   const sensors = useSensors(
     useSensor(MouseSensor, {
@@ -485,29 +488,40 @@ export default function AdminDashboard({
 
   const saveItem = useCallback(
     async (item: MenuItem) => {
+      setIsSavingItem(true);
       const next = items.map((i) => (i.id === item.id ? item : i));
       setItems(next);
-      setSaving(true);
-      await supabaseStore.saveItems(venueId!, next);
-      setSaving(false);
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 2000);
       setEditingItem(null);
+      try {
+        await supabaseStore.saveItems(venueId!, next);
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 2000);
+      } catch (error) {
+        console.error("Failed to save item:", error);
+      } finally {
+        setIsSavingItem(false);
+      }
     },
     [items, venueId],
   );
 
   const addItem = useCallback(
     async (item: MenuItem) => {
+      setIsAddingItem(true);
       const next = [...items, item];
       setItems(next);
-      setSaving(true);
-      await supabaseStore.saveItems(venueId!, next);
-      setSaving(false);
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 2000);
+      setShowAddDialog(false);
       setDialogImageUrl(undefined);
       setAddDialogCategoryId(undefined);
+      try {
+        await supabaseStore.saveItems(venueId!, next);
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 2000);
+      } catch (error) {
+        console.error("Failed to add item:", error);
+      } finally {
+        setIsAddingItem(false);
+      }
     },
     [items, venueId],
   );
@@ -1121,30 +1135,17 @@ export default function AdminDashboard({
                                             <div className="flex gap-2">
                                               <button
                                                 type="button"
-                                                onClick={() => {
-                                                  setImageTarget("edit");
-                                                  setShowImageUpload(true);
+                                                onClick={async () => {
+                                                  if (editingItem.imagePath) {
+                                                    try {
+                                                      await deleteImage(editingItem.imagePath);
+                                                    } catch (error) {
+                                                      console.error("Failed to delete image:", error);
+                                                    }
+                                                  }
+                                                  handleEditItemImage("");
                                                 }}
-                                                className="flex-1 rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
-                                              >
-                                                Change
-                                              </button>
-                                              <button
-                                                type="button"
-                                                onClick={() => {
-                                                  setImageTarget("edit");
-                                                  setShowImageGallery(true);
-                                                }}
-                                                className="flex-1 rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
-                                              >
-                                                Gallery
-                                              </button>
-                                              <button
-                                                type="button"
-                                                onClick={() =>
-                                                  handleEditItemImage("")
-                                                }
-                                                className="rounded border border-red-200 px-2 py-1 text-sm text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20"
+                                                className="flex-1 rounded border border-red-200 px-2 py-1 text-sm text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20"
                                               >
                                                 Remove
                                               </button>
@@ -1155,13 +1156,18 @@ export default function AdminDashboard({
                                       <div className="flex gap-2 sm:col-span-2">
                                         <button
                                           onClick={() => saveItem(editingItem)}
-                                          className="rounded bg-zinc-900 px-3 py-1.5 text-sm text-white dark:bg-white dark:text-zinc-900"
+                                          disabled={isSavingItem}
+                                          className="rounded bg-zinc-900 px-3 py-1.5 text-sm text-white dark:bg-white dark:text-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                                         >
+                                          {isSavingItem && (
+                                            <div className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent dark:border-zinc-900 dark:border-t-transparent"></div>
+                                          )}
                                           Save
                                         </button>
                                         <button
                                           onClick={() => setEditingItem(null)}
-                                          className="rounded border border-zinc-200 px-3 py-1.5 text-sm text-zinc-600 dark:border-zinc-600 dark:text-zinc-400"
+                                          disabled={isSavingItem}
+                                          className="rounded border border-zinc-200 px-3 py-1.5 text-sm text-zinc-600 dark:border-zinc-600 dark:text-zinc-400 disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                           Cancel
                                         </button>
@@ -1193,7 +1199,7 @@ export default function AdminDashboard({
                                               {item.price.toFixed(2)}
                                             </span>
                                           </div>
-                                          <p className="text-xs text-zinc-500 truncate">
+                                          <p className="text-xs text-zinc-500 line-clamp-2 break-words">
                                             {item.description}
                                           </p>
                                         </div>
@@ -1553,6 +1559,7 @@ export default function AdminDashboard({
           }}
           preselectedCategoryId={addDialogCategoryId}
           imageUrl={dialogImageUrl}
+          isAdding={isAddingItem}
         />
 
         <AddCategoryDialog

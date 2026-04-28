@@ -22,6 +22,7 @@ interface AddMenuItemDialogProps {
   onShowImageGallery: () => void;
   preselectedCategoryId?: string;
   imageUrl?: string;
+  isAdding?: boolean;
 }
 
 export default function AddMenuItemDialog({
@@ -33,6 +34,7 @@ export default function AddMenuItemDialog({
   onShowImageGallery,
   preselectedCategoryId,
   imageUrl,
+  isAdding = false,
 }: AddMenuItemDialogProps) {
   const [newItem, setNewItem] = useState<Partial<MenuItem>>({
     soldOut: false,
@@ -110,7 +112,6 @@ export default function AddMenuItemDialog({
       description: undefined,
       price: undefined,
     });
-    onOpenChange(false);
   }, [newItem, onAddItem, onOpenChange, preselectedCategoryId]);
 
   const handleCancel = useCallback(() => {
@@ -243,8 +244,12 @@ export default function AddMenuItemDialog({
           </button>
           <button
             onClick={handleAdd}
-            className="flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white dark:bg-white dark:text-zinc-900"
+            disabled={isAdding}
+            className="flex items-center gap-2 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white dark:bg-white dark:text-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed"
           >
+            {isAdding && (
+              <div className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent dark:border-zinc-900 dark:border-t-transparent"></div>
+            )}
             Add Item
           </button>
         </div>

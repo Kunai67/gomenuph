@@ -20,12 +20,12 @@ export default function AddCategoryDialog({
   onOpenChange,
   onAddCategory,
 }: AddCategoryDialogProps) {
-  const [newCategory, setNewCategory] = useState("");
+  const [newCategory, setNewCategory] = useState("Coffee");
 
   const handleAdd = useCallback(async () => {
     if (!newCategory.trim()) return;
     await onAddCategory(newCategory.trim());
-    setNewCategory("");
+    setNewCategory("Coffee");
     onOpenChange(false);
   }, [newCategory, onAddCategory, onOpenChange]);
 
