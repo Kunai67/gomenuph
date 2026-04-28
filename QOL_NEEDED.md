@@ -3,7 +3,11 @@
 ## Marketing & SEO
 - [] Website name would be gomenu.ph
 - [] Main colors would be dark green and white
-- [] Add landing page, blog, about and other pages
+- [] Add landing page and other relevant pages
+- [] Add blog
+    - [] Add blog table on supabase
+    - [] Add blog creation page
+         - [] Not included in build
 - [] Add pricing page with subscription plans (no payment integration yet, just contact form)
 - [] Add branding to pages
 - [] Add favicon
@@ -25,9 +29,7 @@
 - [] Create a Canva/Google Docs template for pitching to cafes
 
 # ------------- ISSUES ------------------
-## Images & Media
-- [] QR png and svg download not including cafe logo
-    - Maybe remove svg download? Use one download button instead
+
 
 # ------------- AFTER MVP ------------------
 ## Admin Dashboard
@@ -137,3 +139,5 @@
 - [✅] Add storage bucket for cafe logos
 - [✅] Add way to upload cafe logo on settings
 - [✅] For products without images, use cafe logo instead of "No Image" placeholder
+- [✅] QR png and svg download not including cafe logo
+    - Maybe remove svg download? Use one download button instead

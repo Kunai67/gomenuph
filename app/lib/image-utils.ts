@@ -198,6 +198,52 @@ export function validateImageFile(file: File): { valid: boolean; error?: string 
   return { valid: true };
 }
 
+export async function compressImageWithTransparency(file: File): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let { width, height } = img;
+
+        if (width > MAX_WIDTH || height > MAX_HEIGHT) {
+          const ratio = Math.min(MAX_WIDTH / width, MAX_HEIGHT / height);
+          width *= ratio;
+          height *= ratio;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Failed to get canvas context'));
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, width, height);
+
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              resolve(blob);
+            } else {
+              reject(new Error('Failed to compress image'));
+            }
+          },
+          'image/png',
+          1
+        );
+      };
+      img.onerror = () => reject(new Error('Failed to load image'));
+      img.src = e.target?.result as string;
+    };
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export async function uploadLogo(
   venueId: string,
   file: File,
@@ -215,8 +261,12 @@ export async function uploadLogo(
   const supabase = createClient();
 
   let uploadBlob: Blob = file;
-  if (compress && (file.type === 'image/jpeg' || file.type === 'image/png')) {
-    uploadBlob = await compressImage(file);
+  if (compress) {
+    if (file.type === 'image/png') {
+      uploadBlob = file;
+    } else if (file.type === 'image/jpeg' || file.type === 'image/jpg') {
+      uploadBlob = await compressImage(file);
+    }
   }
 
   const fileExt = file.name.split('.').pop();

@@ -31,6 +31,7 @@ export default function QRPage({
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [usingCafeLogo, setUsingCafeLogo] = useState(false);
+  const [logoBgColor, setLogoBgColor] = useState("#ffffff");
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -109,22 +110,83 @@ export default function QRPage({
     }
   };
 
-  const downloadSVG = () => {
+  const downloadSVG = async () => {
     if (!qrRef.current) return;
     const svg = qrRef.current.querySelector("svg");
     if (!svg) return;
 
-    const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(svg);
-    const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${venueName.toLowerCase().replace(/\s+/g, "-")}-qr.svg`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    if (!logoUrl) {
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svg);
+      const blob = new Blob([svgString], {
+        type: "image/svg+xml;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${venueName.toLowerCase().replace(/\s+/g, "-")}-qr.svg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      return;
+    }
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const svgBlob = new Blob([svgData], {
+      type: "image/svg+xml;charset=utf-8",
+    });
+    const url = URL.createObjectURL(svgBlob);
+
+    img.onload = async () => {
+      canvas.width = qrSize;
+      canvas.height = qrSize;
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, qrSize, qrSize);
+      ctx.drawImage(img, 0, 0);
+
+      const logoImg = new Image();
+      logoImg.crossOrigin = "anonymous";
+
+      await new Promise<void>((resolve, reject) => {
+        logoImg.onload = () => {
+          const logoSize = qrSize * 0.2;
+          const logoX = (qrSize - logoSize) / 2;
+          const logoY = (qrSize - logoSize) / 2;
+
+          if (logoBgColor !== "transparent") {
+            ctx.fillStyle = logoBgColor;
+            ctx.fillRect(logoX - 4, logoY - 4, logoSize + 8, logoSize + 8);
+          }
+
+          ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
+          resolve();
+        };
+        logoImg.onerror = () => resolve();
+        logoImg.src = logoUrl;
+      });
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const pngUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = pngUrl;
+        link.download = `${venueName.toLowerCase().replace(/\s+/g, "-")}-qr.svg`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(pngUrl);
+        URL.revokeObjectURL(url);
+      });
+    };
+
+    img.src = url;
   };
 
   const downloadPNG = async () => {
@@ -138,17 +200,52 @@ export default function QRPage({
 
     const svgData = new XMLSerializer().serializeToString(svg);
     const img = new Image();
+    img.crossOrigin = "anonymous";
     const svgBlob = new Blob([svgData], {
       type: "image/svg+xml;charset=utf-8",
     });
     const url = URL.createObjectURL(svgBlob);
 
-    img.onload = () => {
-      canvas.width = qrSize;
-      canvas.height = qrSize;
+    img.onload = async () => {
+      const scale = 4;
+      const outputSize = qrSize * scale;
+      canvas.width = outputSize;
+      canvas.height = outputSize;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
       ctx.fillStyle = bgColor;
-      ctx.fillRect(0, 0, qrSize, qrSize);
-      ctx.drawImage(img, 0, 0);
+      ctx.fillRect(0, 0, outputSize, outputSize);
+      ctx.drawImage(img, 0, 0, outputSize, outputSize);
+
+      if (logoUrl) {
+        const logoImg = new Image();
+        logoImg.crossOrigin = "anonymous";
+
+        await new Promise<void>((resolve, reject) => {
+          logoImg.onload = () => {
+            const logoSize = outputSize * 0.2;
+            const logoX = (outputSize - logoSize) / 2;
+            const logoY = (outputSize - logoSize) / 2;
+
+            if (logoBgColor !== "transparent") {
+              ctx.fillStyle = logoBgColor;
+              ctx.fillRect(
+                logoX - 4 * scale,
+                logoY - 4 * scale,
+                logoSize + 8 * scale,
+                logoSize + 8 * scale,
+              );
+            }
+
+            ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
+            resolve();
+          };
+          logoImg.onerror = () => resolve();
+          logoImg.src = logoUrl;
+        });
+      }
 
       canvas.toBlob((blob) => {
         if (!blob) return;
@@ -178,12 +275,13 @@ export default function QRPage({
 
     const svgData = new XMLSerializer().serializeToString(svg);
     const img = new Image();
+    img.crossOrigin = "anonymous";
     const svgBlob = new Blob([svgData], {
       type: "image/svg+xml;charset=utf-8",
     });
     const url = URL.createObjectURL(svgBlob);
 
-    img.onload = () => {
+    img.onload = async () => {
       const pdfWidth = 210;
       const pdfHeight = 297;
       const margin = 20;
@@ -200,6 +298,29 @@ export default function QRPage({
       ctx.fillStyle = bgColor;
       ctx.fillRect(x, y, qrPdfSize * 3, qrPdfSize * 3);
       ctx.drawImage(img, x, y, qrPdfSize * 3, qrPdfSize * 3);
+
+      if (logoUrl) {
+        const logoImg = new Image();
+        logoImg.crossOrigin = "anonymous";
+
+        await new Promise<void>((resolve) => {
+          logoImg.onload = () => {
+            const logoSize = qrPdfSize * 3 * 0.2;
+            const logoX = x + (qrPdfSize * 3 - logoSize) / 2;
+            const logoY = y + (qrPdfSize * 3 - logoSize) / 2;
+
+            if (logoBgColor !== "transparent") {
+              ctx.fillStyle = logoBgColor;
+              ctx.fillRect(logoX - 4, logoY - 4, logoSize + 8, logoSize + 8);
+            }
+
+            ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
+            resolve();
+          };
+          logoImg.onerror = () => resolve();
+          logoImg.src = logoUrl;
+        });
+      }
 
       ctx.fillStyle = "#000000";
       ctx.font = "bold 48px Arial";
@@ -241,12 +362,13 @@ export default function QRPage({
 
     const svgData = new XMLSerializer().serializeToString(svg);
     const img = new Image();
+    img.crossOrigin = "anonymous";
     const svgBlob = new Blob([svgData], {
       type: "image/svg+xml;charset=utf-8",
     });
     const url = URL.createObjectURL(svgBlob);
 
-    img.onload = () => {
+    img.onload = async () => {
       const width = 1200;
       const height = 1600;
       canvas.width = width;
@@ -280,6 +402,29 @@ export default function QRPage({
       ctx.shadowColor = "transparent";
 
       ctx.drawImage(img, qrX, qrY, qrDisplaySize, qrDisplaySize);
+
+      if (logoUrl) {
+        const logoImg = new Image();
+        logoImg.crossOrigin = "anonymous";
+
+        await new Promise<void>((resolve) => {
+          logoImg.onload = () => {
+            const logoSize = qrDisplaySize * 0.2;
+            const logoX = qrX + (qrDisplaySize - logoSize) / 2;
+            const logoY = qrY + (qrDisplaySize - logoSize) / 2;
+
+            if (logoBgColor !== "transparent") {
+              ctx.fillStyle = logoBgColor;
+              ctx.fillRect(logoX - 4, logoY - 4, logoSize + 8, logoSize + 8);
+            }
+
+            ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
+            resolve();
+          };
+          logoImg.onerror = () => resolve();
+          logoImg.src = logoUrl;
+        });
+      }
 
       ctx.fillStyle = "#71717a";
       ctx.font = "28px Arial";
@@ -456,7 +601,9 @@ export default function QRPage({
                     </div>
                     <div className="flex flex-col gap-1">
                       {usingCafeLogo && (
-                        <span className="text-xs text-zinc-500">Using cafe logo</span>
+                        <span className="text-xs text-zinc-500">
+                          Using cafe logo
+                        </span>
                       )}
                       <button
                         onClick={removeLogo}
@@ -486,11 +633,47 @@ export default function QRPage({
                 )}
               </div>
 
+              {logoUrl && (
+                <div className="mt-4">
+                  <label className="text-xs font-medium uppercase text-zinc-400">
+                    Logo Background
+                  </label>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    Background color behind the logo
+                  </p>
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      onClick={() => setLogoBgColor("transparent")}
+                      className={`flex-1 rounded-lg border px-3 py-2 text-xs font-medium transition ${
+                        logoBgColor === "transparent"
+                          ? "border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900"
+                          : "border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                      }`}
+                    >
+                      Transparent
+                    </button>
+                    <div className="flex-1">
+                      <input
+                        type="color"
+                        value={
+                          logoBgColor === "transparent"
+                            ? "#ffffff"
+                            : logoBgColor
+                        }
+                        onChange={(e) => setLogoBgColor(e.target.value)}
+                        className="h-full w-full cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-600"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <button
                 onClick={() => {
                   setQrSize(256);
                   setFgColor("#000000");
                   setBgColor("#ffffff");
+                  setLogoBgColor("#ffffff");
                   removeLogo();
                 }}
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
@@ -504,7 +687,7 @@ export default function QRPage({
                 Download Options
               </h3>
               <div className="mt-4 space-y-2">
-                <button
+                {/* <button
                   onClick={downloadSVG}
                   className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
                 >
@@ -515,7 +698,7 @@ export default function QRPage({
                       Vector, scalable to any size
                     </div>
                   </div>
-                </button>
+                </button> */}
                 <button
                   onClick={downloadPNG}
                   className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"

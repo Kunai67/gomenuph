@@ -311,7 +311,7 @@ export default function VenueSettingsPage({
               <img
                 src={settings.logo_url}
                 alt="Cafe logo"
-                className="h-32 w-32 rounded-lg object-cover border border-zinc-200 dark:border-zinc-700"
+                className="h-32 w-32 rounded-lg object-cover border border-zinc-200 dark:border-zinc-700 bg-transparent"
               />
               <div className="flex flex-col gap-2">
                 <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-600">
