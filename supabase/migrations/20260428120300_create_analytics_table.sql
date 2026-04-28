@@ -34,17 +34,3 @@ create index if not exists qr_scans_venue_id_idx on public.qr_scans(venue_id);
 create index if not exists qr_scans_created_at_idx on public.qr_scans(created_at desc);
 
 alter table public.qr_scans enable row level security;
-
-create policy "Venue owners can view their QR scans"
-  on public.qr_scans for select
-  to authenticated
-  using (
-    venue_id in (
-      select id from public.venues where user_id = auth.uid()
-    )
-  );
-
-create policy "Anyone can track QR scans"
-  on public.qr_scans for insert
-  to anon, authenticated
-  with check (true);
