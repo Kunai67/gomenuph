@@ -57,23 +57,23 @@ export default function PricingPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold text-[oklch(0.35_0.15_160)]">
+              <Link href="/" className="text-2xl font-bold text-(--brand-green)">
                 GoMenu.ph
               </Link>
             </div>
             <div className="hidden md:flex md:items-center md:gap-8">
-              <Link href="/#features" className="text-sm font-medium text-zinc-700 hover:text-[oklch(0.35_0.15_160)]">
+              <Link href="/#features" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
                 Features
               </Link>
-              <Link href="/pricing" className="text-sm font-medium text-[oklch(0.35_0.15_160)]">
+              <Link href="/pricing" className="text-sm font-medium text-(--brand-green)">
                 Pricing
               </Link>
-              <Link href="/blog" className="text-sm font-medium text-zinc-700 hover:text-[oklch(0.35_0.15_160)]">
+              <Link href="/blog" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
                 Blog
               </Link>
               <Link
                 href="/auth/login"
-                className="rounded-lg bg-[oklch(0.35_0.15_160)] px-4 py-2 text-sm font-medium text-white hover:bg-[oklch(0.25_0.18_160)] transition"
+                className="rounded-lg bg-(--brand-green) px-4 py-2 text-sm font-medium text-white hover:bg-[oklch(0.25_0.18_160)] transition"
               >
                 Sign In
               </Link>
@@ -103,23 +103,23 @@ export default function PricingPage() {
               </div>
               <ul className="mt-8 space-y-4">
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">1 venue/location</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">Unlimited menu items</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">QR code generation</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">7 template designs</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">Basic analytics</span>
                 </li>
                 <li className="flex items-start gap-3">
@@ -129,15 +129,15 @@ export default function PricingPage() {
               </ul>
               <button
                 onClick={() => setFormData({ ...formData, plan: "Starter" })}
-                className="mt-8 w-full rounded-lg border-2 border-[oklch(0.35_0.15_160)] px-6 py-3 text-base font-semibold text-[oklch(0.35_0.15_160)] hover:bg-zinc-50 transition"
+                className="mt-8 w-full rounded-lg border-2 border-(--brand-green) px-6 py-3 text-base font-semibold text-(--brand-green) hover:bg-zinc-50 transition"
               >
                 Get Started
               </button>
             </div>
 
-            <div className="relative rounded-2xl border-2 border-[oklch(0.35_0.15_160)] bg-white p-8 shadow-lg">
+            <div className="relative rounded-2xl border-2 border-(--brand-green) bg-white p-8 shadow-lg">
               <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                <span className="rounded-full bg-[oklch(0.35_0.15_160)] px-4 py-1 text-sm font-semibold text-white">
+                <span className="rounded-full bg-(--brand-green) px-4 py-1 text-sm font-semibold text-white">
                   Most Popular
                 </span>
               </div>
@@ -149,33 +149,33 @@ export default function PricingPage() {
               </div>
               <ul className="mt-8 space-y-4">
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">Up to 3 venues/locations</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">Unlimited menu items</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">QR code generation</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">7 template designs</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">Advanced analytics</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">Priority email support</span>
                 </li>
               </ul>
               <button
                 onClick={() => setFormData({ ...formData, plan: "Professional" })}
-                className="mt-8 w-full rounded-lg bg-[oklch(0.35_0.15_160)] px-6 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition"
+                className="mt-8 w-full rounded-lg bg-(--brand-green) px-6 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition"
               >
                 Get Started
               </button>
@@ -189,33 +189,33 @@ export default function PricingPage() {
               </div>
               <ul className="mt-8 space-y-4">
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">Unlimited venues</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">Unlimited menu items</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">Custom branding</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">Custom templates</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">Advanced analytics & reports</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Check className="h-5 w-5 shrink-0 text-[oklch(0.35_0.15_160)]" />
+                  <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">Dedicated account manager</span>
                 </li>
               </ul>
               <button
                 onClick={() => setFormData({ ...formData, plan: "Enterprise" })}
-                className="mt-8 w-full rounded-lg border-2 border-[oklch(0.35_0.15_160)] px-6 py-3 text-base font-semibold text-[oklch(0.35_0.15_160)] hover:bg-zinc-50 transition"
+                className="mt-8 w-full rounded-lg border-2 border-(--brand-green) px-6 py-3 text-base font-semibold text-(--brand-green) hover:bg-zinc-50 transition"
               >
                 Contact Sales
               </button>
@@ -236,8 +236,8 @@ export default function PricingPage() {
           </div>
 
           {submitted ? (
-            <div className="mt-12 rounded-2xl border border-[oklch(0.35_0.15_160)] bg-white p-8 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[oklch(0.35_0.15_160)]">
+            <div className="mt-12 rounded-2xl border border-(--brand-green) bg-white p-8 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-(--brand-green)">
                 <Check className="h-8 w-8 text-white" />
               </div>
               <h3 className="mt-6 text-xl font-semibold text-zinc-900">Thank you for your interest!</h3>
@@ -246,7 +246,7 @@ export default function PricingPage() {
               </p>
               <button
                 onClick={() => setSubmitted(false)}
-                className="mt-6 text-sm font-medium text-[oklch(0.35_0.15_160)] hover:underline"
+                className="mt-6 text-sm font-medium text-(--brand-green) hover:underline"
               >
                 Submit another inquiry
               </button>
@@ -269,7 +269,7 @@ export default function PricingPage() {
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-[oklch(0.35_0.15_160)] focus:outline-none focus:ring-1 focus:ring-[oklch(0.35_0.15_160)]"
+                    className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                   />
                 </div>
                 <div>
@@ -282,7 +282,7 @@ export default function PricingPage() {
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-[oklch(0.35_0.15_160)] focus:outline-none focus:ring-1 focus:ring-[oklch(0.35_0.15_160)]"
+                    className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                   />
                 </div>
               </div>
@@ -296,7 +296,7 @@ export default function PricingPage() {
                   required
                   value={formData.business}
                   onChange={(e) => setFormData({ ...formData, business: e.target.value })}
-                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-[oklch(0.35_0.15_160)] focus:outline-none focus:ring-1 focus:ring-[oklch(0.35_0.15_160)]"
+                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                 />
               </div>
               <div className="mt-6">
@@ -308,7 +308,7 @@ export default function PricingPage() {
                   required
                   value={formData.plan}
                   onChange={(e) => setFormData({ ...formData, plan: e.target.value })}
-                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-[oklch(0.35_0.15_160)] focus:outline-none focus:ring-1 focus:ring-[oklch(0.35_0.15_160)]"
+                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                 >
                   <option value="">Select a plan</option>
                   <option value="Starter">Starter - ₱499/month</option>
@@ -325,7 +325,7 @@ export default function PricingPage() {
                   rows={4}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-[oklch(0.35_0.15_160)] focus:outline-none focus:ring-1 focus:ring-[oklch(0.35_0.15_160)]"
+                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                   placeholder="Tell us about your business and requirements..."
                 />
               </div>
@@ -333,7 +333,7 @@ export default function PricingPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full rounded-lg bg-[oklch(0.35_0.15_160)] px-6 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full rounded-lg bg-(--brand-green) px-6 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? "Submitting..." : "Submit Inquiry"}
                 </button>
@@ -355,21 +355,21 @@ export default function PricingPage() {
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Product</h4>
               <ul className="mt-4 space-y-2">
-                <li><Link href="/#features" className="text-sm text-zinc-600 hover:text-[oklch(0.35_0.15_160)]">Features</Link></li>
-                <li><Link href="/pricing" className="text-sm text-zinc-600 hover:text-[oklch(0.35_0.15_160)]">Pricing</Link></li>
+                <li><Link href="/#features" className="text-sm text-zinc-600 hover:text-(--brand-green)">Features</Link></li>
+                <li><Link href="/pricing" className="text-sm text-zinc-600 hover:text-(--brand-green)">Pricing</Link></li>
               </ul>
             </div>
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Resources</h4>
               <ul className="mt-4 space-y-2">
-                <li><Link href="/blog" className="text-sm text-zinc-600 hover:text-[oklch(0.35_0.15_160)]">Blog</Link></li>
+                <li><Link href="/blog" className="text-sm text-zinc-600 hover:text-(--brand-green)">Blog</Link></li>
               </ul>
             </div>
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Legal</h4>
               <ul className="mt-4 space-y-2">
-                <li><Link href="#" className="text-sm text-zinc-600 hover:text-[oklch(0.35_0.15_160)]">Privacy</Link></li>
-                <li><Link href="#" className="text-sm text-zinc-600 hover:text-[oklch(0.35_0.15_160)]">Terms</Link></li>
+                <li><Link href="#" className="text-sm text-zinc-600 hover:text-(--brand-green)">Privacy</Link></li>
+                <li><Link href="#" className="text-sm text-zinc-600 hover:text-(--brand-green)">Terms</Link></li>
               </ul>
             </div>
           </div>

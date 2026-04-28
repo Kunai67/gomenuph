@@ -7,7 +7,7 @@ export default function NotFound() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold text-[oklch(0.35_0.15_160)]">
+              <Link href="/" className="text-2xl font-bold text-(--brand-green)">
                 GoMenu.ph
               </Link>
             </div>
@@ -21,7 +21,7 @@ export default function NotFound() {
           <p className="mt-4 text-xl text-zinc-600">Blog post not found</p>
           <Link
             href="/blog"
-            className="mt-8 inline-block rounded-lg bg-[oklch(0.35_0.15_160)] px-6 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition"
+            className="mt-8 inline-block rounded-lg bg-(--brand-green) px-6 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition"
           >
             Back to Blog
           </Link>

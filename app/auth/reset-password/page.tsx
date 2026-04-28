@@ -107,7 +107,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-[--brand-green] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[--brand-green-dark] disabled:opacity-50"
+              className="w-full rounded-lg bg-(--brand-green) px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[--brand-green-dark] disabled:opacity-50"
             >
               {loading ? 'Sending...' : 'Send reset link'}
             </button>
@@ -115,7 +115,7 @@ export default function ResetPasswordPage() {
 
           <div className="mt-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
             Remember your password?{' '}
-            <Link href="/auth/login" className="font-medium text-[--brand-green] hover:underline">
+            <Link href="/auth/login" className="font-medium text-(--brand-green) hover:underline">
               Sign in
             </Link>
           </div>

@@ -142,7 +142,7 @@ export default function AdminPage() {
           </div>
           <button
             onClick={() => router.push("/admin/venue/create")}
-            className="flex items-center gap-2 rounded-lg bg-[--brand-green] px-4 py-2 text-sm font-medium text-white hover:bg-[--brand-green-dark]"
+            className="flex items-center gap-2 rounded-lg bg-(--brand-green) px-4 py-2 text-sm font-medium text-white hover:bg-[--brand-green-dark]"
           >
             <Plus size={16} />
             New Venue

@@ -161,7 +161,7 @@ export default function CreateVenuePage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[--brand-green] px-4 py-2 text-sm font-medium text-white hover:bg-[--brand-green-dark] disabled:opacity-50"
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-(--brand-green) px-4 py-2 text-sm font-medium text-white hover:bg-[--brand-green-dark] disabled:opacity-50"
             >
               <Save size={16} />
               {loading ? "Creating..." : "Create Venue"}

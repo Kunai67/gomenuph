@@ -19,7 +19,7 @@ export default function BrandLogo({
   };
 
   const logo = (
-    <h1 className={`font-bold text-[--brand-green] ${sizeClasses[size]} ${className}`}>
+    <h1 className={`font-bold text-(--brand-green) ${sizeClasses[size]} ${className}`}>
       GoMenu.ph
     </h1>
   );

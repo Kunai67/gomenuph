@@ -80,7 +80,7 @@ export default function BlogAdminPage() {
           </div>
           <Link
             href="/admin/blog/new"
-            className="flex items-center gap-2 rounded-lg bg-[oklch(0.35_0.15_160)] px-4 py-2 text-sm font-medium text-white hover:bg-[oklch(0.25_0.18_160)] transition"
+            className="flex items-center gap-2 rounded-lg bg-(--brand-green) px-4 py-2 text-sm font-medium text-white hover:bg-[oklch(0.25_0.18_160)] transition"
           >
             <Plus className="h-4 w-4" />
             New Post
@@ -99,7 +99,7 @@ export default function BlogAdminPage() {
             <p className="mt-2 text-zinc-600">Create your first blog post to get started</p>
             <Link
               href="/admin/blog/new"
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[oklch(0.35_0.15_160)] px-4 py-2 text-sm font-medium text-white hover:bg-[oklch(0.25_0.18_160)] transition"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-(--brand-green) px-4 py-2 text-sm font-medium text-white hover:bg-[oklch(0.25_0.18_160)] transition"
             >
               <Plus className="h-4 w-4" />
               Create Post

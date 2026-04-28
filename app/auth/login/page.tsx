@@ -107,7 +107,7 @@ export default function LoginPage() {
             <div className="flex items-center justify-between text-sm">
               <Link
                 href="/auth/reset-password"
-                className="text-[--brand-green] hover:text-[--brand-green-dark]"
+                className="text-(--brand-green) hover:text-[--brand-green-dark]"
               >
                 Forgot password?
               </Link>
@@ -116,7 +116,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-[--brand-green] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[--brand-green-dark] disabled:opacity-50"
+              className="w-full rounded-lg bg-(--brand-green) px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[--brand-green-dark] disabled:opacity-50"
             >
               {loading ? 'Signing in...' : 'Sign in'}
             </button>

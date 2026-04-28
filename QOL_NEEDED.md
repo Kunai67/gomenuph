@@ -12,6 +12,13 @@
 - [✅] Add branding to pages
 - [✅] Add favicon
 
+- [] Create logo
+- [] Update landing page content
+- [] Add blog posts
+- [] Test blog functionality
+- [] Update pricing page
+- [] Add logo to pages
+
 ## Templates & Customization
 - [] Custom template formats instead of just color changes
     - Find menu inspiration online for format

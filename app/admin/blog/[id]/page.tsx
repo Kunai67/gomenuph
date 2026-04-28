@@ -173,7 +173,7 @@ export default function EditBlogPostPage() {
                   required
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-[oklch(0.35_0.15_160)] focus:outline-none focus:ring-1 focus:ring-[oklch(0.35_0.15_160)]"
+                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                 />
               </div>
 
@@ -187,7 +187,7 @@ export default function EditBlogPostPage() {
                   required
                   value={formData.slug}
                   onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-[oklch(0.35_0.15_160)] focus:outline-none focus:ring-1 focus:ring-[oklch(0.35_0.15_160)]"
+                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                 />
                 <p className="mt-1 text-sm text-zinc-500">
                   URL: /blog/{formData.slug}
@@ -203,7 +203,7 @@ export default function EditBlogPostPage() {
                   rows={3}
                   value={formData.excerpt || ""}
                   onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
-                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-[oklch(0.35_0.15_160)] focus:outline-none focus:ring-1 focus:ring-[oklch(0.35_0.15_160)]"
+                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                 />
               </div>
 
@@ -217,7 +217,7 @@ export default function EditBlogPostPage() {
                   rows={15}
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-[oklch(0.35_0.15_160)] focus:outline-none focus:ring-1 focus:ring-[oklch(0.35_0.15_160)] font-mono text-sm"
+                  className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green) font-mono text-sm"
                 />
               </div>
 
@@ -268,7 +268,7 @@ export default function EditBlogPostPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, featured_image: e.target.value })
                       }
-                      className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-[oklch(0.35_0.15_160)] focus:outline-none focus:ring-1 focus:ring-[oklch(0.35_0.15_160)]"
+                      className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                       placeholder="https://example.com/image.jpg"
                     />
                   )}
@@ -281,7 +281,7 @@ export default function EditBlogPostPage() {
                   id="published"
                   checked={formData.published}
                   onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
-                  className="h-4 w-4 rounded border-zinc-300 text-[oklch(0.35_0.15_160)] focus:ring-[oklch(0.35_0.15_160)]"
+                  className="h-4 w-4 rounded border-zinc-300 text-(--brand-green) focus:ring-(--brand-green)"
                 />
                 <label htmlFor="published" className="text-sm font-medium text-zinc-900">
                   Published
@@ -300,7 +300,7 @@ export default function EditBlogPostPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-2 rounded-lg bg-[oklch(0.35_0.15_160)] px-6 py-2 text-sm font-medium text-white hover:bg-[oklch(0.25_0.18_160)] transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 rounded-lg bg-(--brand-green) px-6 py-2 text-sm font-medium text-white hover:bg-[oklch(0.25_0.18_160)] transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save className="h-4 w-4" />
               {isSubmitting ? "Saving..." : "Save Changes"}

@@ -44,23 +44,23 @@ export default async function BlogPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold text-[oklch(0.35_0.15_160)]">
+              <Link href="/" className="text-2xl font-bold text-(--brand-green)">
                 GoMenu.ph
               </Link>
             </div>
             <div className="hidden md:flex md:items-center md:gap-8">
-              <Link href="/#features" className="text-sm font-medium text-zinc-700 hover:text-[oklch(0.35_0.15_160)]">
+              <Link href="/#features" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
                 Features
               </Link>
-              <Link href="/pricing" className="text-sm font-medium text-zinc-700 hover:text-[oklch(0.35_0.15_160)]">
+              <Link href="/pricing" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
                 Pricing
               </Link>
-              <Link href="/blog" className="text-sm font-medium text-[oklch(0.35_0.15_160)]">
+              <Link href="/blog" className="text-sm font-medium text-(--brand-green)">
                 Blog
               </Link>
               <Link
                 href="/auth/login"
-                className="rounded-lg bg-[oklch(0.35_0.15_160)] px-4 py-2 text-sm font-medium text-white hover:bg-[oklch(0.25_0.18_160)] transition"
+                className="rounded-lg bg-(--brand-green) px-4 py-2 text-sm font-medium text-white hover:bg-[oklch(0.25_0.18_160)] transition"
               >
                 Sign In
               </Link>
@@ -96,7 +96,7 @@ export default async function BlogPage() {
                       />
                     </div>
                   ) : (
-                    <div className="aspect-video w-full rounded-lg bg-gradient-to-br from-[oklch(0.35_0.15_160)] to-[oklch(0.25_0.18_160)]" />
+                    <div className="aspect-video w-full rounded-lg bg-gradient-to-br from-(--brand-green) to-[oklch(0.25_0.18_160)]" />
                   )}
                   <div className="mt-6">
                     <time className="text-sm text-zinc-500">
@@ -106,13 +106,13 @@ export default async function BlogPage() {
                         day: "numeric",
                       })}
                     </time>
-                    <h2 className="mt-2 text-xl font-semibold text-zinc-900 group-hover:text-[oklch(0.35_0.15_160)] transition">
+                    <h2 className="mt-2 text-xl font-semibold text-zinc-900 group-hover:text-(--brand-green) transition">
                       <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                     </h2>
                     <p className="mt-2 text-zinc-600">{post.excerpt}</p>
                     <Link
                       href={`/blog/${post.slug}`}
-                      className="mt-4 inline-flex items-center text-sm font-medium text-[oklch(0.35_0.15_160)] hover:underline"
+                      className="mt-4 inline-flex items-center text-sm font-medium text-(--brand-green) hover:underline"
                     >
                       Read more →
                     </Link>
@@ -143,21 +143,21 @@ export default async function BlogPage() {
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Product</h4>
               <ul className="mt-4 space-y-2">
-                <li><Link href="/#features" className="text-sm text-zinc-600 hover:text-[oklch(0.35_0.15_160)]">Features</Link></li>
-                <li><Link href="/pricing" className="text-sm text-zinc-600 hover:text-[oklch(0.35_0.15_160)]">Pricing</Link></li>
+                <li><Link href="/#features" className="text-sm text-zinc-600 hover:text-(--brand-green)">Features</Link></li>
+                <li><Link href="/pricing" className="text-sm text-zinc-600 hover:text-(--brand-green)">Pricing</Link></li>
               </ul>
             </div>
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Resources</h4>
               <ul className="mt-4 space-y-2">
-                <li><Link href="/blog" className="text-sm text-zinc-600 hover:text-[oklch(0.35_0.15_160)]">Blog</Link></li>
+                <li><Link href="/blog" className="text-sm text-zinc-600 hover:text-(--brand-green)">Blog</Link></li>
               </ul>
             </div>
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Legal</h4>
               <ul className="mt-4 space-y-2">
-                <li><Link href="#" className="text-sm text-zinc-600 hover:text-[oklch(0.35_0.15_160)]">Privacy</Link></li>
-                <li><Link href="#" className="text-sm text-zinc-600 hover:text-[oklch(0.35_0.15_160)]">Terms</Link></li>
+                <li><Link href="#" className="text-sm text-zinc-600 hover:text-(--brand-green)">Privacy</Link></li>
+                <li><Link href="#" className="text-sm text-zinc-600 hover:text-(--brand-green)">Terms</Link></li>
               </ul>
             </div>
           </div>
