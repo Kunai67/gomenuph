@@ -1,16 +1,16 @@
 # ------------------ Needs improvement ------------------
 
 ## Marketing & SEO
-- [] Website name would be gomenu.ph
-- [] Main colors would be dark green and white
-- [] Add landing page and other relevant pages
-- [] Add blog
-    - [] Add blog table on supabase
+- [✅] Website name would be gomenu.ph
+- [✅] Main colors would be dark green and white
+- [✅] Add landing page and other relevant pages
+- [✅] Add blog
+    - [✅] Add blog table on supabase
     - [] Add blog creation page
          - [] Not included in build
-- [] Add pricing page with subscription plans (no payment integration yet, just contact form)
-- [] Add branding to pages
-- [] Add favicon
+- [✅] Add pricing page with subscription plans (no payment integration yet, just contact form)
+- [✅] Add branding to pages
+- [✅] Add favicon
 
 ## Templates & Customization
 - [] Custom template formats instead of just color changes

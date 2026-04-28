@@ -48,8 +48,29 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: "Roast Menu",
-  description: "Digital menu for cafes",
+  title: {
+    default: "GoMenu.ph - Digital Menu Solutions for Philippine Restaurants & Cafes",
+    template: "%s | GoMenu.ph",
+  },
+  description: "Transform your restaurant or cafe with QR code digital menus. Easy setup, beautiful templates, real-time analytics. Perfect for Philippine businesses.",
+  keywords: ["digital menu", "QR code menu", "restaurant menu", "cafe menu", "Philippines", "contactless menu", "menu templates"],
+  authors: [{ name: "GoMenu.ph" }],
+  creator: "GoMenu.ph",
+  publisher: "GoMenu.ph",
+  metadataBase: new URL("https://gomenu.ph"),
+  openGraph: {
+    type: "website",
+    locale: "en_PH",
+    url: "https://gomenu.ph",
+    title: "GoMenu.ph - Digital Menu Solutions for Philippine Restaurants & Cafes",
+    description: "Transform your restaurant or cafe with QR code digital menus. Easy setup, beautiful templates, real-time analytics.",
+    siteName: "GoMenu.ph",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GoMenu.ph - Digital Menu Solutions",
+    description: "Transform your restaurant with QR code digital menus",
+  },
 };
 
 export default function RootLayout({
