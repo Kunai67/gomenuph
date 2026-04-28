@@ -197,3 +197,57 @@ export function validateImageFile(file: File): { valid: boolean; error?: string 
 
   return { valid: true };
 }
+
+export async function uploadLogo(
+  venueId: string,
+  file: File,
+  compress: boolean = true
+): Promise<ImageUploadResult> {
+  if (file.size > MAX_FILE_SIZE) {
+    throw new Error('File size exceeds 5MB limit');
+  }
+
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error('Invalid file type. Only JPEG, PNG, WebP, and GIF are allowed');
+  }
+
+  const supabase = createClient();
+
+  let uploadBlob: Blob = file;
+  if (compress && (file.type === 'image/jpeg' || file.type === 'image/png')) {
+    uploadBlob = await compressImage(file);
+  }
+
+  const fileExt = file.name.split('.').pop();
+  const fileName = `logo.${fileExt}`;
+  const filePath = `${venueId}/${fileName}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from('cafe-logos')
+    .upload(filePath, uploadBlob, {
+      cacheControl: '3600',
+      upsert: true,
+    });
+
+  if (uploadError) {
+    throw new Error(`Upload failed: ${uploadError.message}`);
+  }
+
+  const { data } = supabase.storage.from('cafe-logos').getPublicUrl(filePath);
+
+  return {
+    url: data.publicUrl,
+    path: filePath,
+  };
+}
+
+export async function deleteLogo(path: string): Promise<void> {
+  const supabase = createClient();
+
+  const { error } = await supabase.storage.from('cafe-logos').remove([path]);
+
+  if (error) {
+    throw new Error(`Delete failed: ${error.message}`);
+  }
+}

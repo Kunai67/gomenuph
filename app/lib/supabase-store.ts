@@ -90,7 +90,7 @@ export const supabaseStore = {
     const supabase = createClient();
     const { data: venue } = await supabase
       .from('venues')
-      .select('name, tagline')
+      .select('name, tagline, logo_url')
       .eq('id', venueId)
       .single();
 
@@ -112,6 +112,7 @@ export const supabaseStore = {
       accentColor: settings.accent_color || undefined,
       fontFamily: settings.font_family as any || undefined,
       layoutStyle: settings.layout_style as any || undefined,
+      logoUrl: venue.logo_url || null,
     };
   },
 

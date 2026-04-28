@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation";
 import { createClient } from "../../../lib/supabase/client";
 import { supabaseStore } from "../../../lib/supabase-store";
 import { CafeSettings } from "../../../lib/types";
-import { Save, Trash2 } from "lucide-react";
+import { Save, Trash2, Upload, X } from "lucide-react";
 import ConfirmDialog from "../../../components/ConfirmDialog";
+import { uploadLogo, deleteLogo } from "../../../lib/image-utils";
 
 interface VenueSettings {
   name: string;
   slug: string;
   tagline: string;
+  logo_url: string | null;
 }
 
 export default function VenueSettingsPage({
@@ -26,6 +28,7 @@ export default function VenueSettingsPage({
     name: "",
     slug: "",
     tagline: "",
+    logo_url: null,
   });
   const [menuSettings, setMenuSettings] = useState<CafeSettings | null>(null);
   const [originalSlug, setOriginalSlug] = useState("");
@@ -35,6 +38,8 @@ export default function VenueSettingsPage({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [deleteDialog, setDeleteDialog] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [deletingLogo, setDeletingLogo] = useState(false);
 
   useEffect(() => {
     const fetchVenue = async () => {
@@ -42,7 +47,7 @@ export default function VenueSettingsPage({
         const supabase = createClient();
         const { data, error: fetchError } = await supabase
           .from("venues")
-          .select("name, slug, tagline")
+          .select("name, slug, tagline, logo_url")
           .eq("id", venueId)
           .single();
 
@@ -52,6 +57,7 @@ export default function VenueSettingsPage({
           name: data.name,
           slug: data.slug,
           tagline: data.tagline || "",
+          logo_url: data.logo_url || null,
         });
         setOriginalSlug(data.slug);
 
@@ -123,6 +129,7 @@ export default function VenueSettingsPage({
           name: settings.name.trim(),
           slug: settings.slug.trim(),
           tagline: settings.tagline.trim() || null,
+          logo_url: settings.logo_url,
         })
         .eq("id", venueId);
 
@@ -157,6 +164,58 @@ export default function VenueSettingsPage({
     } catch (err: any) {
       setError(err.message || "Failed to delete venue");
       setDeleting(false);
+    }
+  };
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingLogo(true);
+    setError(null);
+
+    try {
+      const result = await uploadLogo(venueId, file);
+      setSettings((prev) => ({ ...prev, logo_url: result.url }));
+
+      const supabase = createClient();
+      await supabase
+        .from("venues")
+        .update({ logo_url: result.url })
+        .eq("id", venueId);
+
+      setSuccess(true);
+      setTimeout(() => setSuccess(false), 3000);
+    } catch (err: any) {
+      setError(err.message || "Failed to upload logo");
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
+
+  const handleLogoDelete = async () => {
+    if (!settings.logo_url) return;
+
+    setDeletingLogo(true);
+    setError(null);
+
+    try {
+      const supabase = createClient();
+      const path = settings.logo_url.split('/').slice(-2).join('/');
+      await deleteLogo(path);
+
+      setSettings((prev) => ({ ...prev, logo_url: null }));
+      await supabase
+        .from("venues")
+        .update({ logo_url: null })
+        .eq("id", venueId);
+
+      setSuccess(true);
+      setTimeout(() => setSuccess(false), 3000);
+    } catch (err: any) {
+      setError(err.message || "Failed to delete logo");
+    } finally {
+      setDeletingLogo(false);
     }
   };
 
@@ -239,6 +298,63 @@ export default function VenueSettingsPage({
           </button>
         </div>
       </div> */}
+
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
+        <h2 className="mb-4 font-semibold">Cafe Logo</h2>
+        <p className="mb-4 text-sm text-zinc-500">
+          Upload your cafe logo. This will be used as a fallback image for menu items without photos.
+        </p>
+
+        <div className="flex flex-col gap-4">
+          {settings.logo_url ? (
+            <div className="flex items-start gap-4">
+              <img
+                src={settings.logo_url}
+                alt="Cafe logo"
+                className="h-32 w-32 rounded-lg object-cover border border-zinc-200 dark:border-zinc-700"
+              />
+              <div className="flex flex-col gap-2">
+                <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-600">
+                  <Upload size={16} />
+                  Replace Logo
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoUpload}
+                    disabled={uploadingLogo}
+                    className="hidden"
+                  />
+                </label>
+                <button
+                  onClick={handleLogoDelete}
+                  disabled={deletingLogo}
+                  className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-100 disabled:opacity-50 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/30"
+                >
+                  <X size={16} />
+                  {deletingLogo ? "Deleting..." : "Remove Logo"}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-zinc-200 p-8 hover:border-zinc-300 dark:border-zinc-700 dark:hover:border-zinc-600">
+              <Upload size={32} className="mb-2 text-zinc-400" />
+              <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                {uploadingLogo ? "Uploading..." : "Click to upload logo"}
+              </span>
+              <span className="mt-1 text-xs text-zinc-500">
+                PNG, JPG, WebP or GIF (max 5MB)
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleLogoUpload}
+                disabled={uploadingLogo}
+                className="hidden"
+              />
+            </label>
+          )}
+        </div>
+      </div>
 
       {menuSettings && (
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">

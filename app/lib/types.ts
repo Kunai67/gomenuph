@@ -33,6 +33,7 @@ export interface CafeSettings {
   accentColor?: string;
   fontFamily?: FontFamily;
   layoutStyle?: LayoutStyle;
+  logoUrl?: string | null;
 }
 
 export interface Analytics {
@@ -70,6 +71,7 @@ export interface Venue {
   tagline: string | null;
   type: string | null;
   location: string | null;
+  logo_url: string | null;
   created_at: string;
   updated_at: string;
 }

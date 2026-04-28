@@ -248,6 +248,12 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
                         alt={`${item.name} photo`}
                         className="h-20 w-20 shrink-0 rounded-lg object-cover"
                       />
+                    ) : settings.logoUrl ? (
+                      <img
+                        src={settings.logoUrl}
+                        alt={`${settings.name} logo`}
+                        className="h-20 w-20 shrink-0 rounded-lg object-cover"
+                      />
                     ) : (
                       <div className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-lg ${t === 'modern' ? 'bg-zinc-800' : 'bg-zinc-100'}`} aria-hidden="true">
                         <span className="text-xs opacity-40">No image</span>

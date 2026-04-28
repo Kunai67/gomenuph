@@ -1,9 +1,9 @@
 # ------------------ Needs improvement ------------------
 
 ## Images & Media
-- [] For products without images, use cafe logo instead of "No Image" placeholder
-    - [] Add storage bucket for cafe logos
-    - [] Add way to upload cafe logo on settings
+- [✅] Add storage bucket for cafe logos
+- [✅] Add way to upload cafe logo on settings
+- [✅] For products without images, use cafe logo instead of "No Image" placeholder
 
 ## Marketing & SEO
 - [] Add landing page, blog, about and other pages
@@ -22,6 +22,10 @@
     - [] Test 7d, 30d and all time
 - [] Test data gathering
     - [] Check if IP is remembered and saved
+
+## Others
+- [] Compile studies correlating data gathering and higher profit margins
+- [] Create a Canva/Google Docs template for pitching to cafes
 
 # ------------- AFTER MVP ------------------
 ## Admin Dashboard
