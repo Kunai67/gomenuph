@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import ThemeToggle from "../../components/ThemeToggle";
 import LogoutButton from "../../components/LogoutButton";
+import BrandLogo from "../../components/BrandLogo";
 
 export default function VenueLayout({
   children,
@@ -56,9 +57,9 @@ export default function VenueLayout({
           >
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
-          <h1 className="text-lg font-semibold absolute left-1/2 -translate-x-1/2">
-            Admin
-          </h1>
+          <div className="absolute left-1/2 -translate-x-1/2">
+            <BrandLogo size="md" />
+          </div>
           {/* <div className="flex items-center gap-2">
             <ThemeToggle compact />
           </div> */}
@@ -79,16 +80,19 @@ export default function VenueLayout({
           isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4">
+          <div className="mb-4 flex items-center justify-between">
+            <BrandLogo size="lg" />
+            <button
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="rounded-lg p-1 hover:bg-zinc-100 dark:hover:bg-zinc-700"
+            >
+              <X size={20} />
+            </button>
+          </div>
           <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
             Admin
           </h2>
-          <button
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="rounded-lg p-1 hover:bg-zinc-100 dark:hover:bg-zinc-700"
-          >
-            <X size={20} />
-          </button>
         </div>
         <button
           onClick={() => {
@@ -111,7 +115,7 @@ export default function VenueLayout({
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${
                   active
-                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                    ? "bg-[--brand-green] text-white"
                     : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-700"
                 }`}
               >
@@ -135,11 +139,14 @@ export default function VenueLayout({
         {/* Desktop Sidebar */}
         <aside className="hidden shrink-0 md:block md:w-56">
           <div className="sticky top-6 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
-            <div className="mb-4 flex items-center justify-between px-2">
+            <div className="mb-4 px-2">
+              <div className="mb-4 flex items-center justify-between">
+                <BrandLogo size="lg" />
+                <ThemeToggle compact />
+              </div>
               <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
                 Admin
               </h2>
-              <ThemeToggle compact />
             </div>
             <button
               onClick={() => router.push("/admin")}
@@ -158,7 +165,7 @@ export default function VenueLayout({
                     href={n.href}
                     className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${
                       active
-                        ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                        ? "bg-[--brand-green] text-white"
                         : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-700"
                     }`}
                   >

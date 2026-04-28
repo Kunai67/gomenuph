@@ -7,7 +7,7 @@
 - [✅] Add blog
     - [✅] Add blog table on supabase
     - [] Add blog creation page
-         - [] Not included in build
+         - [] Do not include on npm run build
 - [✅] Add pricing page with subscription plans (no payment integration yet, just contact form)
 - [✅] Add branding to pages
 - [✅] Add favicon

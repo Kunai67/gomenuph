@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { createClient } from '@/app/lib/supabase/client';
 import Link from 'next/link';
 import ThemeToggle from '@/app/components/ThemeToggle';
+import BrandLogo from '@/app/components/BrandLogo';
 
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState('');
@@ -75,7 +76,8 @@ export default function ResetPasswordPage() {
       
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Reset password</h1>
+          <BrandLogo size="xl" />
+          <h2 className="mt-4 text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Reset password</h2>
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Enter your email to receive a reset link</p>
         </div>
 
@@ -105,7 +107,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+              className="w-full rounded-lg bg-[--brand-green] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[--brand-green-dark] disabled:opacity-50"
             >
               {loading ? 'Sending...' : 'Send reset link'}
             </button>
@@ -113,7 +115,7 @@ export default function ResetPasswordPage() {
 
           <div className="mt-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
             Remember your password?{' '}
-            <Link href="/auth/login" className="font-medium text-zinc-900 hover:underline dark:text-zinc-100">
+            <Link href="/auth/login" className="font-medium text-[--brand-green] hover:underline">
               Sign in
             </Link>
           </div>

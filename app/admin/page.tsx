@@ -6,6 +6,8 @@ import { createClient } from "../lib/supabase/client";
 import { Trash2, Plus, ExternalLink, Building2 } from "lucide-react";
 import ConfirmDialog from "../components/ConfirmDialog";
 import AlertDialog from "../components/AlertDialog";
+import Link from "next/link";
+import BrandLogo from "../components/BrandLogo";
 
 interface Venue {
   id: string;
@@ -126,18 +128,21 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-zinc-50 px-4 py-12 dark:bg-zinc-900">
       <div className="mx-auto max-w-3xl">
+        <div className="mb-8">
+          <BrandLogo size="xl" />
+        </div>
         <div className="mb-8 flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
+            <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
               My Venues
-            </h1>
+            </h2>
             <p className="mt-2 text-sm text-zinc-500">
               Select a venue to manage
             </p>
           </div>
           <button
             onClick={() => router.push("/admin/venue/create")}
-            className="flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+            className="flex items-center gap-2 rounded-lg bg-[--brand-green] px-4 py-2 text-sm font-medium text-white hover:bg-[--brand-green-dark]"
           >
             <Plus size={16} />
             New Venue

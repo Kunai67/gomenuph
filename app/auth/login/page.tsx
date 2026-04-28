@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ThemeToggle from '@/app/components/ThemeToggle';
 import { Eye, EyeOff } from 'lucide-react';
+import BrandLogo from '@/app/components/BrandLogo';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -43,7 +44,8 @@ export default function LoginPage() {
       
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Welcome back</h1>
+          <BrandLogo size="xl" />
+          <h2 className="mt-4 text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Welcome back</h2>
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Sign in to your account</p>
         </div>
 
@@ -105,7 +107,7 @@ export default function LoginPage() {
             <div className="flex items-center justify-between text-sm">
               <Link
                 href="/auth/reset-password"
-                className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                className="text-[--brand-green] hover:text-[--brand-green-dark]"
               >
                 Forgot password?
               </Link>
@@ -114,7 +116,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+              className="w-full rounded-lg bg-[--brand-green] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[--brand-green-dark] disabled:opacity-50"
             >
               {loading ? 'Signing in...' : 'Sign in'}
             </button>

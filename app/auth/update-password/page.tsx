@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import ThemeToggle from '@/app/components/ThemeToggle';
 import { Eye, EyeOff, Check, X } from 'lucide-react';
 import { validatePassword } from '@/app/lib/password-validation';
+import Link from 'next/link';
+import BrandLogo from '@/app/components/BrandLogo';
 
 export default function UpdatePasswordPage() {
   const [password, setPassword] = useState('');
@@ -55,7 +57,8 @@ export default function UpdatePasswordPage() {
       
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Update password</h1>
+          <BrandLogo size="xl" />
+          <h2 className="mt-4 text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Update password</h2>
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Enter your new password</p>
         </div>
 
@@ -156,7 +159,7 @@ export default function UpdatePasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+              className="w-full rounded-lg bg-[--brand-green] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[--brand-green-dark] disabled:opacity-50"
             >
               {loading ? 'Updating...' : 'Update password'}
             </button>

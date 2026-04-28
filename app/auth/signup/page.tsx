@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ThemeToggle from '@/app/components/ThemeToggle';
 import { Eye, EyeOff, Check, X } from 'lucide-react';
+import BrandLogo from '@/app/components/BrandLogo';
 import { validatePassword } from '@/app/lib/password-validation';
 
 export default function SignupPage() {
@@ -91,7 +92,8 @@ export default function SignupPage() {
       
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Create an account</h1>
+          <BrandLogo size="xl" />
+          <h2 className="mt-4 text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Create an account</h2>
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Start managing your digital menu</p>
         </div>
 
@@ -213,7 +215,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+              className="w-full rounded-lg bg-[--brand-green] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[--brand-green-dark] disabled:opacity-50"
             >
               {loading ? 'Creating account...' : 'Create account'}
             </button>
@@ -221,7 +223,7 @@ export default function SignupPage() {
 
           <div className="mt-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
             Already have an account?{' '}
-            <Link href="/auth/login" className="font-medium text-zinc-900 hover:underline dark:text-zinc-100">
+            <Link href="/auth/login" className="font-medium text-[--brand-green] hover:underline">
               Sign in
             </Link>
           </div>

@@ -11,6 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import Link from "next/link";
+import BrandLogo from "../../../components/BrandLogo";
 
 export default function CreateVenuePage() {
   const router = useRouter();
@@ -71,9 +73,12 @@ export default function CreateVenuePage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 dark:bg-zinc-900">
       <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
-        <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+        <div className="mb-6 text-center">
+          <BrandLogo size="xl" />
+        </div>
+        <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
           Create Your Venue
-        </h1>
+        </h2>
         <p className="mt-2 text-sm text-zinc-500">
           Set up your menu and start sharing it with customers.
         </p>
@@ -156,7 +161,7 @@ export default function CreateVenuePage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[--brand-green] px-4 py-2 text-sm font-medium text-white hover:bg-[--brand-green-dark] disabled:opacity-50"
             >
               <Save size={16} />
               {loading ? "Creating..." : "Create Venue"}
