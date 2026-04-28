@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check, X } from "lucide-react";
+import Navigation from "../components/Navigation";
 
 export default function PricingPage() {
   const [formData, setFormData] = useState({
@@ -53,34 +54,7 @@ export default function PricingPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <nav className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold text-(--brand-green)">
-                GoMenu.ph
-              </Link>
-            </div>
-            <div className="hidden md:flex md:items-center md:gap-8">
-              <Link href="/#features" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
-                Features
-              </Link>
-              <Link href="/pricing" className="text-sm font-medium text-(--brand-green)">
-                Pricing
-              </Link>
-              <Link href="/blog" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
-                Blog
-              </Link>
-              <Link
-                href="/auth/login"
-                className="rounded-lg bg-(--brand-green) px-4 py-2 text-sm font-medium text-white hover:bg-[oklch(0.25_0.18_160)] transition"
-              >
-                Sign In
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navigation />
 
       <section className="py-20 sm:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -93,30 +67,46 @@ export default function PricingPage() {
             </p>
           </div>
 
-          <div className="mt-16 grid gap-8 lg:grid-cols-3">
-            <div className="rounded-2xl border-2 border-zinc-200 bg-white p-8">
+          <div className="mt-16 grid gap-8 lg:grid-cols-2">
+            <div className="relative rounded-2xl border-2 border-(--brand-green) bg-white p-8 shadow-lg">
+              <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+                <span className="rounded-full bg-(--brand-green) px-4 py-1 text-sm font-semibold text-white">
+                  Most Popular
+                </span>
+              </div>
               <h3 className="text-xl font-semibold text-zinc-900">Starter</h3>
-              <p className="mt-2 text-sm text-zinc-600">Perfect for small cafes getting started</p>
+              <p className="mt-2 text-sm text-zinc-600">
+                Perfect for small cafes getting started
+              </p>
               <div className="mt-6">
-                <span className="text-4xl font-bold text-zinc-900">₱499</span>
-                <span className="text-zinc-600">/month</span>
+                <span className="text-4xl font-bold text-(--brand-green) block">
+                  FREE
+                </span>
               </div>
               <ul className="mt-8 space-y-4">
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">1 venue/location</span>
+                  <span className="text-sm text-zinc-600">
+                    1 venue/location
+                  </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">Unlimited menu items</span>
+                  <span className="text-sm text-zinc-600">
+                    Unlimited menu items
+                  </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">QR code generation</span>
+                  <span className="text-sm text-zinc-600">
+                    QR code generation
+                  </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">7 template designs</span>
+                  <span className="text-sm text-zinc-600">
+                    7 template designs
+                  </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
@@ -124,25 +114,31 @@ export default function PricingPage() {
                 </li>
                 <li className="flex items-start gap-3">
                   <X className="h-5 w-5 shrink-0 text-zinc-300" />
-                  <span className="text-sm text-zinc-400">Priority support</span>
+                  <span className="text-sm text-zinc-400">
+                    Priority support
+                  </span>
                 </li>
               </ul>
               <button
                 onClick={() => setFormData({ ...formData, plan: "Starter" })}
-                className="mt-8 w-full rounded-lg border-2 border-(--brand-green) px-6 py-3 text-base font-semibold text-(--brand-green) hover:bg-zinc-50 transition"
+                className="mt-8 w-full rounded-lg bg-(--brand-green) px-6 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition"
               >
                 Get Started
               </button>
             </div>
 
-            <div className="relative rounded-2xl border-2 border-(--brand-green) bg-white p-8 shadow-lg">
+            {/* <div className="relative rounded-2xl border-2 border-(--brand-green) bg-white p-8 shadow-lg">
               <div className="absolute -top-4 left-1/2 -translate-x-1/2">
                 <span className="rounded-full bg-(--brand-green) px-4 py-1 text-sm font-semibold text-white">
                   Most Popular
                 </span>
               </div>
-              <h3 className="text-xl font-semibold text-zinc-900">Professional</h3>
-              <p className="mt-2 text-sm text-zinc-600">For growing restaurants and cafes</p>
+              <h3 className="text-xl font-semibold text-zinc-900">
+                Professional
+              </h3>
+              <p className="mt-2 text-sm text-zinc-600">
+                For growing restaurants and cafes
+              </p>
               <div className="mt-6">
                 <span className="text-4xl font-bold text-zinc-900">₱999</span>
                 <span className="text-zinc-600">/month</span>
@@ -150,51 +146,73 @@ export default function PricingPage() {
               <ul className="mt-8 space-y-4">
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">Up to 3 venues/locations</span>
+                  <span className="text-sm text-zinc-600">
+                    Up to 3 venues/locations
+                  </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">Unlimited menu items</span>
+                  <span className="text-sm text-zinc-600">
+                    Unlimited menu items
+                  </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">QR code generation</span>
+                  <span className="text-sm text-zinc-600">
+                    QR code generation
+                  </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">7 template designs</span>
+                  <span className="text-sm text-zinc-600">
+                    7 template designs
+                  </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">Advanced analytics</span>
+                  <span className="text-sm text-zinc-600">
+                    Advanced analytics
+                  </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">Priority email support</span>
+                  <span className="text-sm text-zinc-600">
+                    Priority email support
+                  </span>
                 </li>
               </ul>
               <button
-                onClick={() => setFormData({ ...formData, plan: "Professional" })}
+                onClick={() =>
+                  setFormData({ ...formData, plan: "Professional" })
+                }
                 className="mt-8 w-full rounded-lg bg-(--brand-green) px-6 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition"
               >
                 Get Started
               </button>
-            </div>
+            </div> */}
 
             <div className="rounded-2xl border-2 border-zinc-200 bg-white p-8">
-              <h3 className="text-xl font-semibold text-zinc-900">Enterprise</h3>
-              <p className="mt-2 text-sm text-zinc-600">For restaurant chains and franchises</p>
+              <h3 className="text-xl font-semibold text-zinc-900">
+                Enterprise
+              </h3>
+              <p className="mt-2 text-sm text-zinc-600">
+                For restaurant chains and franchises
+              </p>
               <div className="mt-6">
                 <span className="text-4xl font-bold text-zinc-900">Custom</span>
               </div>
               <ul className="mt-8 space-y-4">
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">Unlimited venues</span>
+                  <span className="text-sm text-zinc-600">
+                    Unlimited venues
+                  </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">Unlimited menu items</span>
+                  <span className="text-sm text-zinc-600">
+                    Unlimited menu items
+                  </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
@@ -202,15 +220,21 @@ export default function PricingPage() {
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">Custom templates</span>
+                  <span className="text-sm text-zinc-600">
+                    Custom templates
+                  </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">Advanced analytics & reports</span>
+                  <span className="text-sm text-zinc-600">
+                    Advanced analytics & reports
+                  </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
-                  <span className="text-sm text-zinc-600">Dedicated account manager</span>
+                  <span className="text-sm text-zinc-600">
+                    Dedicated account manager
+                  </span>
                 </li>
               </ul>
               <button
@@ -228,10 +252,11 @@ export default function PricingPage() {
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h2 className="text-3xl font-bold tracking-tight text-zinc-900">
-              Interested in GoMenu.ph?
+              Interested in GoMenu?
             </h2>
             <p className="mt-4 text-lg text-zinc-600">
-              Fill out the form below and we&apos;ll get back to you within 24 hours
+              Fill out the form below and we&apos;ll get back to you within 24
+              hours
             </p>
           </div>
 
@@ -240,7 +265,9 @@ export default function PricingPage() {
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-(--brand-green)">
                 <Check className="h-8 w-8 text-white" />
               </div>
-              <h3 className="mt-6 text-xl font-semibold text-zinc-900">Thank you for your interest!</h3>
+              <h3 className="mt-6 text-xl font-semibold text-zinc-900">
+                Thank you for your interest!
+              </h3>
               <p className="mt-2 text-zinc-600">
                 We&apos;ve received your inquiry and will contact you soon.
               </p>
@@ -252,7 +279,10 @@ export default function PricingPage() {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="mt-12 rounded-2xl border border-zinc-200 bg-white p-8">
+            <form
+              onSubmit={handleSubmit}
+              className="mt-12 rounded-2xl border border-zinc-200 bg-white p-8"
+            >
               {error && (
                 <div className="mb-6 rounded-lg bg-red-50 border border-red-200 p-4">
                   <p className="text-sm text-red-600">{error}</p>
@@ -260,7 +290,10 @@ export default function PricingPage() {
               )}
               <div className="grid gap-6 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-zinc-900">
+                  <label
+                    htmlFor="name"
+                    className="block text-sm font-medium text-zinc-900"
+                  >
                     Full Name *
                   </label>
                   <input
@@ -268,12 +301,17 @@ export default function PricingPage() {
                     id="name"
                     required
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
                     className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                   />
                 </div>
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-zinc-900">
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-medium text-zinc-900"
+                  >
                     Email Address *
                   </label>
                   <input
@@ -281,13 +319,18 @@ export default function PricingPage() {
                     id="email"
                     required
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, email: e.target.value })
+                    }
                     className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                   />
                 </div>
               </div>
               <div className="mt-6">
-                <label htmlFor="business" className="block text-sm font-medium text-zinc-900">
+                <label
+                  htmlFor="business"
+                  className="block text-sm font-medium text-zinc-900"
+                >
                   Business Name *
                 </label>
                 <input
@@ -295,36 +338,52 @@ export default function PricingPage() {
                   id="business"
                   required
                   value={formData.business}
-                  onChange={(e) => setFormData({ ...formData, business: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, business: e.target.value })
+                  }
                   className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                 />
               </div>
               <div className="mt-6">
-                <label htmlFor="plan" className="block text-sm font-medium text-zinc-900">
+                <label
+                  htmlFor="plan"
+                  className="block text-sm font-medium text-zinc-900"
+                >
                   Interested Plan *
                 </label>
                 <select
                   id="plan"
                   required
                   value={formData.plan}
-                  onChange={(e) => setFormData({ ...formData, plan: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, plan: e.target.value })
+                  }
                   className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                 >
                   <option value="">Select a plan</option>
                   <option value="Starter">Starter - ₱499/month</option>
-                  <option value="Professional">Professional - ₱999/month</option>
-                  <option value="Enterprise">Enterprise - Custom pricing</option>
+                  <option value="Professional">
+                    Professional - ₱999/month
+                  </option>
+                  <option value="Enterprise">
+                    Enterprise - Custom pricing
+                  </option>
                 </select>
               </div>
               <div className="mt-6">
-                <label htmlFor="message" className="block text-sm font-medium text-zinc-900">
+                <label
+                  htmlFor="message"
+                  className="block text-sm font-medium text-zinc-900"
+                >
                   Message (Optional)
                 </label>
                 <textarea
                   id="message"
                   rows={4}
                   value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, message: e.target.value })
+                  }
                   className="mt-2 block w-full rounded-lg border border-zinc-300 px-4 py-2 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-1 focus:ring-(--brand-green)"
                   placeholder="Tell us about your business and requirements..."
                 />
@@ -347,34 +406,71 @@ export default function PricingPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <h3 className="text-lg font-semibold text-zinc-900">GoMenu.ph</h3>
+              <h3 className="text-lg font-semibold text-zinc-900">GoMenu</h3>
               <p className="mt-2 text-sm text-zinc-600">
-                Digital menu solutions for Philippine restaurants and cafes.
+                Digital menu solutions for Filipino restaurants and cafes.
               </p>
             </div>
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Product</h4>
               <ul className="mt-4 space-y-2">
-                <li><Link href="/#features" className="text-sm text-zinc-600 hover:text-(--brand-green)">Features</Link></li>
-                <li><Link href="/pricing" className="text-sm text-zinc-600 hover:text-(--brand-green)">Pricing</Link></li>
+                <li>
+                  <Link
+                    href="/#features"
+                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
+                  >
+                    Features
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/pricing"
+                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
+                  >
+                    Pricing
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Resources</h4>
               <ul className="mt-4 space-y-2">
-                <li><Link href="/blog" className="text-sm text-zinc-600 hover:text-(--brand-green)">Blog</Link></li>
+                <li>
+                  <Link
+                    href="/blog"
+                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
+                  >
+                    Blog
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Legal</h4>
               <ul className="mt-4 space-y-2">
-                <li><Link href="#" className="text-sm text-zinc-600 hover:text-(--brand-green)">Privacy</Link></li>
-                <li><Link href="#" className="text-sm text-zinc-600 hover:text-(--brand-green)">Terms</Link></li>
+                <li>
+                  <Link
+                    href="#"
+                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
+                  >
+                    Privacy
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="#"
+                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
+                  >
+                    Terms
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
           <div className="mt-8 border-t border-zinc-200 pt-8 text-center">
-            <p className="text-sm text-zinc-600">© 2026 GoMenu.ph. All rights reserved.</p>
+            <p className="text-sm text-zinc-600">
+              © 2026 GoMenu. All rights reserved.
+            </p>
           </div>
         </div>
       </footer>

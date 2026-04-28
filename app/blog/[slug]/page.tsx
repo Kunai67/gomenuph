@@ -47,7 +47,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center">
               <Link href="/" className="text-2xl font-bold text-(--brand-green)">
-                GoMenu.ph
+                GoMenu
               </Link>
             </div>
             <div className="hidden md:flex md:items-center md:gap-8">
@@ -135,9 +135,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <h3 className="text-lg font-semibold text-zinc-900">GoMenu.ph</h3>
+              <h3 className="text-lg font-semibold text-zinc-900">GoMenu</h3>
               <p className="mt-2 text-sm text-zinc-600">
-                Digital menu solutions for Philippine restaurants and cafes.
+                Digital menu solutions for Filipino restaurants and cafes.
               </p>
             </div>
             <div>
@@ -162,7 +162,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             </div>
           </div>
           <div className="mt-8 border-t border-zinc-200 pt-8 text-center">
-            <p className="text-sm text-zinc-600">© 2026 GoMenu.ph. All rights reserved.</p>
+            <p className="text-sm text-zinc-600">© 2026 GoMenu. All rights reserved.</p>
           </div>
         </div>
       </footer>

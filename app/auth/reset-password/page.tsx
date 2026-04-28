@@ -76,7 +76,7 @@ export default function ResetPasswordPage() {
       
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <BrandLogo size="xl" />
+          <BrandLogo size="lg" />
           <h2 className="mt-4 text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Reset password</h2>
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Enter your email to receive a reset link</p>
         </div>

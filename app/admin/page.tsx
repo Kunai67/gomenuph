@@ -128,8 +128,8 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-zinc-50 px-4 py-12 dark:bg-zinc-900">
       <div className="mx-auto max-w-3xl">
-        <div className="mb-8">
-          <BrandLogo size="xl" />
+        <div className="flex items-center justify-center mb-8">
+          <BrandLogo size="md" />
         </div>
         <div className="mb-8 flex items-center justify-between">
           <div>

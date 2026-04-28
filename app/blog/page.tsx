@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Metadata } from "next";
 import { createClient } from "../lib/supabase/server";
+import Navigation from "../components/Navigation";
 
 export const metadata: Metadata = {
   title: "Blog & Resources",
-  description: "Tips, guides, and insights for restaurant owners. Learn how to grow your business with digital menus.",
+  description:
+    "Tips, guides, and insights for restaurant owners. Learn how to grow your business with digital menus.",
 };
 
 export const revalidate = 60;
@@ -20,7 +22,7 @@ interface BlogPost {
 
 async function getPosts(): Promise<BlogPost[]> {
   const supabase = await createClient();
-  
+
   const { data, error } = await supabase
     .from("blog_posts")
     .select("id, title, slug, excerpt, created_at, featured_image")
@@ -40,34 +42,7 @@ export default async function BlogPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <nav className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold text-(--brand-green)">
-                GoMenu.ph
-              </Link>
-            </div>
-            <div className="hidden md:flex md:items-center md:gap-8">
-              <Link href="/#features" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
-                Features
-              </Link>
-              <Link href="/pricing" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
-                Pricing
-              </Link>
-              <Link href="/blog" className="text-sm font-medium text-(--brand-green)">
-                Blog
-              </Link>
-              <Link
-                href="/auth/login"
-                className="rounded-lg bg-(--brand-green) px-4 py-2 text-sm font-medium text-white hover:bg-[oklch(0.25_0.18_160)] transition"
-              >
-                Sign In
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navigation />
 
       <section className="py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -80,7 +55,7 @@ export default async function BlogPage() {
             </p>
           </div>
 
-{posts.length > 0 ? (
+          {posts.length > 0 ? (
             <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
               {posts.map((post) => (
                 <article
@@ -122,9 +97,12 @@ export default async function BlogPage() {
             </div>
           ) : (
             <div className="mt-16 rounded-2xl border border-zinc-200 bg-zinc-50 p-12 text-center">
-              <h3 className="text-xl font-semibold text-zinc-900">Coming Soon</h3>
+              <h3 className="text-xl font-semibold text-zinc-900">
+                Coming Soon
+              </h3>
               <p className="mt-2 text-zinc-600">
-                We&apos;re working on helpful content for restaurant owners. Check back soon!
+                We&apos;re working on helpful content for restaurant owners.
+                Check back soon!
               </p>
             </div>
           )}
@@ -135,34 +113,71 @@ export default async function BlogPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <h3 className="text-lg font-semibold text-zinc-900">GoMenu.ph</h3>
+              <h3 className="text-lg font-semibold text-zinc-900">GoMenu</h3>
               <p className="mt-2 text-sm text-zinc-600">
-                Digital menu solutions for Philippine restaurants and cafes.
+                Digital menu solutions for Filipino restaurants and cafes.
               </p>
             </div>
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Product</h4>
               <ul className="mt-4 space-y-2">
-                <li><Link href="/#features" className="text-sm text-zinc-600 hover:text-(--brand-green)">Features</Link></li>
-                <li><Link href="/pricing" className="text-sm text-zinc-600 hover:text-(--brand-green)">Pricing</Link></li>
+                <li>
+                  <Link
+                    href="/#features"
+                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
+                  >
+                    Features
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/pricing"
+                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
+                  >
+                    Pricing
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Resources</h4>
               <ul className="mt-4 space-y-2">
-                <li><Link href="/blog" className="text-sm text-zinc-600 hover:text-(--brand-green)">Blog</Link></li>
+                <li>
+                  <Link
+                    href="/blog"
+                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
+                  >
+                    Blog
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
               <h4 className="text-sm font-semibold text-zinc-900">Legal</h4>
               <ul className="mt-4 space-y-2">
-                <li><Link href="#" className="text-sm text-zinc-600 hover:text-(--brand-green)">Privacy</Link></li>
-                <li><Link href="#" className="text-sm text-zinc-600 hover:text-(--brand-green)">Terms</Link></li>
+                <li>
+                  <Link
+                    href="#"
+                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
+                  >
+                    Privacy
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="#"
+                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
+                  >
+                    Terms
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
           <div className="mt-8 border-t border-zinc-200 pt-8 text-center">
-            <p className="text-sm text-zinc-600">© 2026 GoMenu.ph. All rights reserved.</p>
+            <p className="text-sm text-zinc-600">
+              © 2026 GoMenu. All rights reserved.
+            </p>
           </div>
         </div>
       </footer>

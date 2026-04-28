@@ -8,7 +8,7 @@ export default function NotFound() {
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center">
               <Link href="/" className="text-2xl font-bold text-(--brand-green)">
-                GoMenu.ph
+                GoMenu
               </Link>
             </div>
           </div>

@@ -139,11 +139,10 @@ export default function VenueLayout({
         {/* Desktop Sidebar */}
         <aside className="hidden shrink-0 md:block md:w-56">
           <div className="sticky top-6 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
-            <div className="mb-4 px-2">
-              <div className="mb-4 flex items-center justify-between">
-                <BrandLogo size="lg" />
-                <ThemeToggle compact />
-              </div>
+            <div className="flex justify-center mb-4">
+              <BrandLogo size="xs" />
+            </div>
+            <div className="flex items-center justify-between mb-4 px-2">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
                 Admin
               </h2>
@@ -175,8 +174,11 @@ export default function VenueLayout({
                 );
               })}
             </nav>
-            <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-700">
+            <div className="mt-4 mb-8 border-t border-zinc-200 pt-4 dark:border-zinc-700">
               <LogoutButton />
+            </div>
+            <div className="flex items-center justify-center">
+              <ThemeToggle compact />
             </div>
           </div>
         </aside>

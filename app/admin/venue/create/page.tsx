@@ -74,7 +74,7 @@ export default function CreateVenuePage() {
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 dark:bg-zinc-900">
       <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
         <div className="mb-6 text-center">
-          <BrandLogo size="xl" />
+          <BrandLogo size="lg" />
         </div>
         <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
           Create Your Venue

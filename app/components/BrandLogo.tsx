@@ -1,27 +1,41 @@
-import Link from 'next/link';
+import Link from "next/link";
+import Image from "next/image";
 
 interface BrandLogoProps {
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: "xxxs" | "xxs" | "xs" | "sm" | "md" | "lg" | "xl";
   className?: string;
   linkToHome?: boolean;
 }
 
-export default function BrandLogo({ 
-  size = 'md', 
-  className = '',
-  linkToHome = true 
+export default function BrandLogo({
+  size = "md",
+  className = "",
+  linkToHome = true,
 }: BrandLogoProps) {
   const sizeClasses = {
-    sm: 'text-base',
-    md: 'text-lg',
-    lg: 'text-xl',
-    xl: 'text-3xl',
+    xxxs: 16,
+    xxs: 20,
+    xs: 24,
+    sm: 32,
+    md: 40,
+    lg: 48,
+    xl: 64,
   };
 
   const logo = (
-    <h1 className={`font-bold text-(--brand-green) ${sizeClasses[size]} ${className}`}>
-      GoMenu.ph
-    </h1>
+    <div
+      className={`flex items-center justify-center rounded-full bg-white`}
+      style={{ padding: `${sizeClasses[size] / 3}px` }}
+    >
+      <Image
+        src="/brand-icon.png"
+        alt="GoMenu"
+        width={sizeClasses[size]}
+        height={sizeClasses[size]}
+        className={className}
+        priority
+      />
+    </div>
   );
 
   if (linkToHome) {

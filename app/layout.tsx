@@ -7,6 +7,7 @@ import {
   Roboto,
   Lora,
   Montserrat,
+  Lato,
 } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "./components/ThemeProvider";
@@ -47,28 +48,33 @@ const montserrat = Montserrat({
   subsets: ["latin"],
 });
 
+const lato = Lato({
+  variable: "--font-lato",
+  weight: ["400", "700"],
+});
+
 export const metadata: Metadata = {
   title: {
-    default: "GoMenu.ph - Digital Menu Solutions for Philippine Restaurants & Cafes",
-    template: "%s | GoMenu.ph",
+    default: "GoMenu - Digital Menu Solutions for Filipino Restaurants & Cafes",
+    template: "%s | GoMenu",
   },
-  description: "Transform your restaurant or cafe with QR code digital menus. Easy setup, beautiful templates, real-time analytics. Perfect for Philippine businesses.",
-  keywords: ["digital menu", "QR code menu", "restaurant menu", "cafe menu", "Philippines", "contactless menu", "menu templates"],
-  authors: [{ name: "GoMenu.ph" }],
-  creator: "GoMenu.ph",
-  publisher: "GoMenu.ph",
+  description: "Transform your restaurant or cafe with QR code digital menus. Easy setup, beautiful templates, real-time analytics. Perfect for Filipino businesses.",
+  keywords: ["digital menu", "QR code menu", "restaurant menu", "cafe menu", "Filipinos", "contactless menu", "menu templates"],
+  authors: [{ name: "GoMenu" }],
+  creator: "GoMenu",
+  publisher: "GoMenu",
   metadataBase: new URL("https://gomenu.ph"),
   openGraph: {
     type: "website",
     locale: "en_PH",
     url: "https://gomenu.ph",
-    title: "GoMenu.ph - Digital Menu Solutions for Philippine Restaurants & Cafes",
+    title: "GoMenu - Digital Menu Solutions for Filipino Restaurants & Cafes",
     description: "Transform your restaurant or cafe with QR code digital menus. Easy setup, beautiful templates, real-time analytics.",
-    siteName: "GoMenu.ph",
+    siteName: "GoMenu",
   },
   twitter: {
     card: "summary_large_image",
-    title: "GoMenu.ph - Digital Menu Solutions",
+    title: "GoMenu - Digital Menu Solutions",
     description: "Transform your restaurant with QR code digital menus",
   },
 };
@@ -81,7 +87,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${playfair.variable} ${roboto.variable} ${lora.variable} ${montserrat.variable} ${inter.className} min-h-full flex flex-col antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${playfair.variable} ${roboto.variable} ${lora.variable} ${montserrat.variable} ${lato.variable} ${lato.className} min-h-full flex flex-col antialiased`}
       >
         <ThemeProvider>{children}</ThemeProvider>
       </body>
