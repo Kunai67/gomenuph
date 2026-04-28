@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const allowedPaths = ["/auth", "/menu", "/", "/pricing", "/blog"];
+const allowedPaths = ["/auth", "/menu", "/", "/pricing", "/blog", "/api/contact-inquiry"];
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({

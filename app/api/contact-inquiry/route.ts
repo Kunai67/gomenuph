@@ -1,9 +1,13 @@
 import { createClient } from "../../lib/supabase/server";
+import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
-    const supabase = await createClient();
+    const supabase = createServiceClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_PUBLISHABLE_KEY!,
+    );
     const body = await request.json();
 
     const { name, email, business, plan, message } = body;
@@ -11,7 +15,7 @@ export async function POST(request: Request) {
     if (!name || !email || !business || !plan) {
       return NextResponse.json(
         { error: "Missing required fields" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -29,9 +33,10 @@ export async function POST(request: Request) {
 
     if (error) {
       console.error("Error creating contact inquiry:", error);
+      console.error("Error details:", JSON.stringify(error, null, 2));
       return NextResponse.json(
-        { error: "Failed to submit inquiry" },
-        { status: 500 }
+        { error: "Failed to submit inquiry", details: error.message },
+        { status: 500 },
       );
     }
 
@@ -40,7 +45,7 @@ export async function POST(request: Request) {
     console.error("Error in contact inquiry API:", error);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
