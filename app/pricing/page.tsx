@@ -13,10 +13,42 @@ export default function PricingPage() {
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setIsSubmitting(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/contact-inquiry", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to submit inquiry");
+      }
+
+      setSubmitted(true);
+      setFormData({
+        name: "",
+        email: "",
+        business: "",
+        plan: "",
+        message: "",
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -221,6 +253,11 @@ export default function PricingPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="mt-12 rounded-2xl border border-zinc-200 bg-white p-8">
+              {error && (
+                <div className="mb-6 rounded-lg bg-red-50 border border-red-200 p-4">
+                  <p className="text-sm text-red-600">{error}</p>
+                </div>
+              )}
               <div className="grid gap-6 sm:grid-cols-2">
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium text-zinc-900">
@@ -295,9 +332,10 @@ export default function PricingPage() {
               <div className="mt-8">
                 <button
                   type="submit"
-                  className="w-full rounded-lg bg-[oklch(0.35_0.15_160)] px-6 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition"
+                  disabled={isSubmitting}
+                  className="w-full rounded-lg bg-[oklch(0.35_0.15_160)] px-6 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Submit Inquiry
+                  {isSubmitting ? "Submitting..." : "Submit Inquiry"}
                 </button>
               </div>
             </form>

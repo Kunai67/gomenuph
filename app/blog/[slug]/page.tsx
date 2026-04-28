@@ -1,88 +1,40 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { createClient } from "../../lib/supabase/server";
 
-export default function BlogPostPage({ params }: { params: { slug: string } }) {
-  const placeholderPosts: Record<string, {
-    title: string;
-    content: string;
-    created_at: string;
-    author: string;
-  }> = {
-    "digital-menus-boost-sales": {
-      title: "5 Ways Digital Menus Can Boost Your Restaurant Sales",
-      content: `
-        <p>Digital menus are transforming the restaurant industry in the Philippines. Here are five proven ways they can increase your revenue:</p>
-        
-        <h2>1. Real-Time Menu Updates</h2>
-        <p>Update prices, add specials, or remove sold-out items instantly. No more reprinting costs or outdated menus.</p>
-        
-        <h2>2. Enhanced Customer Experience</h2>
-        <p>Customers can browse your menu at their own pace, view high-quality images, and make informed decisions.</p>
-        
-        <h2>3. Valuable Analytics</h2>
-        <p>Track which items are viewed most, peak browsing times, and customer behavior patterns to optimize your menu.</p>
-        
-        <h2>4. Reduced Operating Costs</h2>
-        <p>Eliminate printing costs and reduce staff time spent explaining menu items.</p>
-        
-        <h2>5. Improved Hygiene</h2>
-        <p>Contactless menus reduce touchpoints and show customers you care about their safety.</p>
-        
-        <p>Ready to modernize your restaurant? Get started with GoMenu.ph today.</p>
-      `,
-      created_at: "2026-04-15",
-      author: "GoMenu Team",
-    },
-    "qr-code-menus-philippines-guide": {
-      title: "The Complete Guide to QR Code Menus in the Philippines",
-      content: `
-        <p>QR code menus have become essential for Philippine restaurants. This comprehensive guide covers everything you need to know.</p>
-        
-        <h2>What Are QR Code Menus?</h2>
-        <p>QR code menus allow customers to scan a code with their smartphone to view your digital menu instantly.</p>
-        
-        <h2>Benefits for Philippine Restaurants</h2>
-        <p>Perfect for the Filipino market where smartphone penetration is high and customers appreciate modern technology.</p>
-        
-        <h2>How to Implement</h2>
-        <p>Setting up QR code menus is simple with GoMenu.ph. Create your menu, generate QR codes, and print them for your tables.</p>
-        
-        <h2>Best Practices</h2>
-        <p>Place QR codes prominently, ensure good lighting for scanning, and keep your menu updated regularly.</p>
-        
-        <p>Start your digital menu journey with GoMenu.ph today.</p>
-      `,
-      created_at: "2026-04-10",
-      author: "GoMenu Team",
-    },
-    "choose-perfect-menu-template": {
-      title: "How to Choose the Perfect Menu Template for Your Cafe",
-      content: `
-        <p>Your menu design reflects your brand. Here's how to choose the perfect template for your cafe.</p>
-        
-        <h2>Consider Your Brand Identity</h2>
-        <p>Choose colors and fonts that match your cafe's aesthetic. GoMenu.ph offers 7 distinct templates to match any style.</p>
-        
-        <h2>Prioritize Readability</h2>
-        <p>Ensure text is clear and easy to read on mobile devices. Good contrast and appropriate font sizes are essential.</p>
-        
-        <h2>Showcase Your Items</h2>
-        <p>Use high-quality images to make your dishes look appetizing. Visual appeal drives sales.</p>
-        
-        <h2>Keep It Simple</h2>
-        <p>Don't overwhelm customers with too many options. Organize items into clear categories.</p>
-        
-        <h2>Test on Mobile</h2>
-        <p>Most customers will view your menu on smartphones. Make sure it looks great on all devices.</p>
-        
-        <p>Explore our template gallery at GoMenu.ph to find your perfect match.</p>
-      `,
-      created_at: "2026-04-05",
-      author: "GoMenu Team",
-    },
-  };
+export const revalidate = 60;
 
-  const post = placeholderPosts[params.slug];
+interface BlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  content: string;
+  created_at: string;
+  featured_image: string | null;
+}
+
+async function getPost(slug: string): Promise<BlogPost | null> {
+  const supabase = await createClient();
+  
+  const { data, error } = await supabase
+    .from("blog_posts")
+    .select("*")
+    .eq("slug", slug)
+    .eq("published", true)
+    .single();
+
+  if (error) {
+    console.error("Error fetching blog post:", error);
+    return null;
+  }
+
+  return data;
+}
+
+export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await getPost(slug);
 
   if (!post) {
     notFound();
@@ -139,10 +91,22 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
             <h1 className="mt-2 text-4xl font-bold tracking-tight text-zinc-900 sm:text-5xl">
               {post.title}
             </h1>
-            <p className="mt-4 text-lg text-zinc-600">By {post.author}</p>
+            {post.excerpt && (
+              <p className="mt-4 text-lg text-zinc-600">{post.excerpt}</p>
+            )}
           </header>
 
-          <div className="mt-8 aspect-video w-full rounded-2xl bg-gradient-to-br from-[oklch(0.35_0.15_160)] to-[oklch(0.25_0.18_160)]" />
+          {post.featured_image ? (
+            <div className="mt-8 aspect-video w-full overflow-hidden rounded-2xl">
+              <img
+                src={post.featured_image}
+                alt={post.title}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ) : (
+            <div className="mt-8 aspect-video w-full rounded-2xl bg-gradient-to-br from-[oklch(0.35_0.15_160)] to-[oklch(0.25_0.18_160)]" />
+          )}
 
           <div
             className="prose prose-lg prose-zinc mt-12 max-w-none"
