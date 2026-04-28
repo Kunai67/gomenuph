@@ -90,7 +90,7 @@ export default function AnalyticsPage({
           rangeData,
           hourlyAnalytics,
         ] = await Promise.all([
-          supabaseStore.getAnalytics(venueId),
+          supabaseStore.getAnalytics(venueId, startDate, today),
           supabaseStore.getItems(venueId),
           supabaseStore.getCategories(venueId),
           supabaseStore.getAnalyticsDateRange(venueId, startDate, today),

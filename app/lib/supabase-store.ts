@@ -254,9 +254,67 @@ export const supabaseStore = {
     }
   },
 
-  async getAnalytics(venueId: string): Promise<Analytics> {
+  async getAnalytics(venueId: string, startDate?: string, endDate?: string): Promise<Analytics> {
     const supabase = createClient();
     const today = new Date().toISOString().split('T')[0];
+    
+    if (startDate && endDate) {
+      const { data } = await supabase
+        .from('analytics')
+        .select('*')
+        .eq('venue_id', venueId)
+        .gte('date', startDate)
+        .lte('date', endDate);
+
+      if (!data || data.length === 0) {
+        return { 
+          menuViews: 0, 
+          itemClicks: {},
+          uniqueVisitors: 0,
+          categoryViews: {},
+          deviceBreakdown: { mobile: 0, desktop: 0, tablet: 0 },
+          sessionIds: []
+        };
+      }
+
+      const aggregated: Analytics = {
+        menuViews: 0,
+        itemClicks: {},
+        uniqueVisitors: 0,
+        categoryViews: {},
+        deviceBreakdown: { mobile: 0, desktop: 0, tablet: 0 },
+        sessionIds: []
+      };
+
+      const allSessionIds = new Set<string>();
+
+      for (const row of data) {
+        aggregated.menuViews += row.menu_views || 0;
+        
+        const itemClicks = row.item_clicks as Record<string, number> || {};
+        for (const [itemId, count] of Object.entries(itemClicks)) {
+          aggregated.itemClicks[itemId] = (aggregated.itemClicks[itemId] || 0) + count;
+        }
+        
+        const categoryViews = row.category_views as Record<string, number> || {};
+        for (const [catId, count] of Object.entries(categoryViews)) {
+          aggregated.categoryViews![catId] = (aggregated.categoryViews![catId] || 0) + count;
+        }
+        
+        const deviceBreakdown = row.device_breakdown as { mobile: number; desktop: number; tablet: number } || { mobile: 0, desktop: 0, tablet: 0 };
+        aggregated.deviceBreakdown!.mobile += deviceBreakdown.mobile || 0;
+        aggregated.deviceBreakdown!.desktop += deviceBreakdown.desktop || 0;
+        aggregated.deviceBreakdown!.tablet += deviceBreakdown.tablet || 0;
+        
+        const sessionIds = row.session_ids as string[] || [];
+        sessionIds.forEach(id => allSessionIds.add(id));
+      }
+
+      aggregated.uniqueVisitors = allSessionIds.size;
+      aggregated.sessionIds = Array.from(allSessionIds);
+
+      return aggregated;
+    }
     
     const { data } = await supabase
       .from('analytics')
