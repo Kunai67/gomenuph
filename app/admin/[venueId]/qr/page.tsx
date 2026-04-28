@@ -24,11 +24,13 @@ export default function QRPage({
 
   const [venueName, setVenueName] = useState("");
   const [venueSlug, setVenueSlug] = useState("");
+  const [cafeLogo, setCafeLogo] = useState<string | null>(null);
   const [qrSize, setQrSize] = useState(256);
   const [fgColor, setFgColor] = useState("#000000");
   const [bgColor, setBgColor] = useState("#ffffff");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [usingCafeLogo, setUsingCafeLogo] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +46,7 @@ export default function QRPage({
         const supabase = createClient();
         const { data, error: fetchError } = await supabase
           .from("venues")
-          .select("slug, name")
+          .select("slug, name, logo_url")
           .eq("id", venueId)
           .single();
 
@@ -57,6 +59,7 @@ export default function QRPage({
 
         setVenueName(data.name);
         setVenueSlug(data.slug);
+        setCafeLogo(data.logo_url);
         setLoading(false);
       } catch (err) {
         setError("Failed to load venue");
@@ -92,8 +95,17 @@ export default function QRPage({
   const removeLogo = () => {
     setLogoUrl(null);
     setLogoFile(null);
+    setUsingCafeLogo(false);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
+    }
+  };
+
+  const useCafeLogo = () => {
+    if (cafeLogo) {
+      setLogoUrl(cafeLogo);
+      setUsingCafeLogo(true);
+      setLogoFile(null);
     }
   };
 
@@ -442,20 +454,35 @@ export default function QRPage({
                         className="h-full w-full object-cover"
                       />
                     </div>
-                    <button
-                      onClick={removeLogo}
-                      className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
-                    >
-                      <X size={14} />
-                    </button>
+                    <div className="flex flex-col gap-1">
+                      {usingCafeLogo && (
+                        <span className="text-xs text-zinc-500">Using cafe logo</span>
+                      )}
+                      <button
+                        onClick={removeLogo}
+                        className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
                   </div>
                 ) : (
-                  <button
-                    onClick={() => fileInputRef.current?.click()}
-                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
-                  >
-                    <Upload size={16} /> Upload Logo
-                  </button>
+                  <div className="mt-2 flex flex-col gap-2">
+                    {cafeLogo && (
+                      <button
+                        onClick={useCafeLogo}
+                        className="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-zinc-900 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-600"
+                      >
+                        <FileImage size={16} /> Use Cafe Logo
+                      </button>
+                    )}
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                    >
+                      <Upload size={16} /> Upload Different Logo
+                    </button>
+                  </div>
                 )}
               </div>
 

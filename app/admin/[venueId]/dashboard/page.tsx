@@ -1176,6 +1176,12 @@ export default function AdminDashboard({
                                             alt={item.name}
                                             className="h-10 w-10 rounded object-cover shrink-0"
                                           />
+                                        ) : settings?.logoUrl ? (
+                                          <img
+                                            src={settings.logoUrl}
+                                            alt="Cafe logo"
+                                            className="h-10 w-10 rounded object-cover shrink-0"
+                                          />
                                         ) : <div className="h-10 w-10 rounded bg-zinc-200 dark:bg-zinc-700 shrink-0" />}
                                         <div className="flex flex-1 flex-col min-w-0">
                                           <div className="flex items-center justify-between">
