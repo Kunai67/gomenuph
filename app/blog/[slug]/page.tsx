@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
 
 export const revalidate = 60;
 
@@ -110,11 +113,17 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
           <div
             className="prose prose-lg prose-zinc mt-12 max-w-none"
-            dangerouslySetInnerHTML={{ __html: post.content }}
             style={{
               color: "rgb(63 63 70)",
             }}
-          />
+          >
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeRaw]}
+            >
+              {post.content}
+            </ReactMarkdown>
+          </div>
 
           <div className="mt-16 rounded-2xl border-2 border-(--brand-green) bg-zinc-50 p-8 text-center">
             <h3 className="text-2xl font-bold text-zinc-900">Ready to get started?</h3>
