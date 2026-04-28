@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { supabaseStore } from '../../lib/supabase-store';
 import { MenuItem, Category, CafeSettings } from '../../lib/types';
 import { getOrCreateSessionId, getDeviceType } from '../../lib/analytics-utils';
+import { getMenuTemplate } from '../../../components/menu-templates';
 
 const ItemDetailModal = lazy(() => import('../../components/ItemDetailModal'));
 
@@ -186,6 +187,12 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
       supabaseStore.trackMenuView(venueId, sessionId, deviceType, categoryId);
     }
   };
+
+  const CustomTemplate = settings.templateFormat ? getMenuTemplate(settings.templateFormat) : null;
+
+  if (CustomTemplate) {
+    return <CustomTemplate items={items} categories={categories} settings={settings} />;
+  }
 
   return (
     <div className={`min-h-screen ${templateStyles[t]} ${fontClass}`} style={{

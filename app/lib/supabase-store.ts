@@ -96,7 +96,7 @@ export const supabaseStore = {
 
     const { data: settings } = await supabase
       .from('venue_settings')
-      .select('template, currency, theme, primary_color, accent_color, font_family, layout_style')
+      .select('template, template_format, currency, theme, primary_color, accent_color, font_family, layout_style')
       .eq('venue_id', venueId)
       .single();
 
@@ -106,6 +106,7 @@ export const supabaseStore = {
       name: venue.name,
       tagline: venue.tagline || '',
       template: settings.template as any,
+      templateFormat: settings.template_format as any || undefined,
       currency: settings.currency,
       theme: settings.theme as 'light' | 'dark' | 'system',
       primaryColor: settings.primary_color || undefined,
@@ -128,6 +129,7 @@ export const supabaseStore = {
       .from('venue_settings')
       .update({ 
         template: s.template, 
+        template_format: s.templateFormat || null,
         currency: s.currency, 
         theme: s.theme,
         primary_color: s.primaryColor || null,

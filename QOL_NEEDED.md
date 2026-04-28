@@ -6,23 +6,34 @@
 - [✅] Add landing page and other relevant pages
 - [✅] Add blog
     - [✅] Add blog table on supabase
-    - [] Add blog creation page
+    - [✅] Add blog creation page
          - [] Do not include on npm run build
 - [✅] Add pricing page with subscription plans (no payment integration yet, just contact form)
 - [✅] Add branding to pages
 - [✅] Add favicon
 
-- [] Create logo
+- [✅] Create logo
+- [✅] Add logo to pages
+- [✅] Update pricing page
+    - [✅] Remove prices
+    - [✅] Add contact form
+- [✅] Add blog posts
+- [✅] Test blog functionality
+
 - [] Update landing page content
-- [] Add blog posts
-- [] Test blog functionality
-- [] Update pricing page
-- [] Add logo to pages
+    - [] Add mobile views
+- [] Create sample demo
+
+
 
 ## Templates & Customization
 - [] Custom template formats instead of just color changes
     - Find menu inspiration online for format
     - Note: 7 distinct templates now available with different layouts/styles
+- [] Update template preview
+- [] Update template column that is written to
+- [] Add assets gallery
+    - Images that are separate from the image gallery and can be put on the menu
 
 ## UI/UX Improvements
 - [] Test app and improve UX

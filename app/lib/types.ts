@@ -20,6 +20,7 @@ export interface Category {
 }
 
 export type TemplateType = 'basic' | 'modern' | 'warm' | 'elegant' | 'vibrant' | 'minimalist' | 'rustic';
+export type TemplateFormat = 'default' | 'template1' | 'template2' | 'template3' | 'template4' | 'template5';
 export type FontFamily = 'Inter' | 'Playfair Display' | 'Roboto' | 'Lora' | 'Montserrat';
 export type LayoutStyle = 'list' | 'grid';
 
@@ -27,6 +28,7 @@ export interface CafeSettings {
   name: string;
   tagline: string;
   template: TemplateType;
+  templateFormat?: TemplateFormat;
   currency: string;
   theme?: 'light' | 'dark' | 'system';
   primaryColor?: string;
