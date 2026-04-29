@@ -307,7 +307,7 @@ export default function AnalyticsPage({
                         open: true,
                         title: "Unique Visitors",
                         content:
-                          "Number of distinct visitors to your menu. This metric helps you understand your actual reach beyond repeat views. Unlike total views, this counts each person only once, regardless of how many times they visit. This is important for understanding your true customer base size and measuring the effectiveness of customer acquisition efforts.",
+                          "Number of distinct devices that have accessed your menu. Each device is counted only once, regardless of how many times they visit. This metric is tracked using a persistent device ID stored in the browser, providing accurate counts even when multiple customers use the same WiFi network (like in a café). This helps you understand your true customer base size and measure the effectiveness of customer acquisition efforts.",
                       })
                     }
                     className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"

@@ -1,20 +1,24 @@
-'use client';
+"use client";
 
-import { use, useEffect, useMemo, useState, lazy, Suspense } from 'react';
-import { notFound } from 'next/navigation';
-import { supabaseStore } from '../../lib/supabase-store';
-import { MenuItem, Category, CafeSettings } from '../../lib/types';
-import { getOrCreateSessionId, getDeviceType } from '../../lib/analytics-utils';
-import { getMenuTemplate } from '../../../components/menu-templates';
+import { use, useEffect, useMemo, useState, lazy, Suspense } from "react";
+import { notFound } from "next/navigation";
+import { supabaseStore } from "../../lib/supabase-store";
+import { MenuItem, Category, CafeSettings } from "../../lib/types";
+import { getDeviceType, getOrCreateDeviceId } from "../../lib/analytics-utils";
+import { getMenuTemplate } from "../../../components/menu-templates";
 
-const ItemDetailModal = lazy(() => import('../../components/ItemDetailModal'));
+const ItemDetailModal = lazy(() => import("../../components/ItemDetailModal"));
 
-export default function MenuPage({ params }: { params: Promise<{ slug: string }> }) {
+export default function MenuPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = use(params);
   const [items, setItems] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [settings, setSettings] = useState<CafeSettings | null>(null);
-  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [activeCategory, setActiveCategory] = useState<string>("all");
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -39,26 +43,40 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
         setSettings(settingsData);
         setLoading(false);
 
-        const sessionId = getOrCreateSessionId();
+        const deviceId = getOrCreateDeviceId();
         const deviceType = getDeviceType();
-        supabaseStore.trackMenuView(fetchedVenueId, sessionId, deviceType).catch(err => 
-          console.error('Failed to track menu view:', err)
-        );
 
-        if (typeof window !== 'undefined') {
+        // Track menu view via API route (bypasses RLS for non-authenticated users)
+        fetch("/api/track-menu-view", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            venueId: fetchedVenueId,
+            deviceId,
+            deviceType,
+          }),
+        }).catch((err) => {
+          console.error("Failed to track menu view:", err);
+        });
+
+        if (typeof window !== "undefined") {
           const urlParams = new URLSearchParams(window.location.search);
-          const fromQR = urlParams.get('qr') === '1' || document.referrer === '';
-          
+          const fromQR =
+            urlParams.get("qr") === "1" || document.referrer === "";
+
           if (fromQR) {
-            fetch('/api/track-qr-scan', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ venueId: fetchedVenueId }),
-            }).catch(err => console.error('Failed to track QR scan:', err));
+            fetch("/api/track-qr-scan", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ venueId: fetchedVenueId, deviceId }),
+            }).catch((err) => {
+              alert("Error tracking QR scan: " + err);
+              console.error("Failed to track QR scan:", err);
+            });
           }
         }
       } catch (err) {
-        setError('Failed to load menu');
+        setError("Failed to load menu");
         console.error(err);
         setLoading(false);
       }
@@ -67,7 +85,7 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
   }, [slug]);
 
   const filteredItems = useMemo(() => {
-    if (activeCategory === 'all') return items;
+    if (activeCategory === "all") return items;
     return items.filter((i) => i.categoryId === activeCategory);
   }, [items, activeCategory]);
 
@@ -93,87 +111,92 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
       <div className="flex min-h-screen items-center justify-center bg-white dark:bg-zinc-950">
         <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-900">
           <h2 className="font-semibold">Error</h2>
-          <p className="mt-1 text-sm">{error || 'Menu not found'}</p>
+          <p className="mt-1 text-sm">{error || "Menu not found"}</p>
         </div>
       </div>
     );
   }
 
   const templateStyles: Record<string, string> = {
-    basic: 'bg-white text-zinc-900',
-    modern: 'bg-zinc-950 text-zinc-100',
-    warm: 'bg-amber-50 text-amber-950',
-    elegant: 'bg-slate-50 text-slate-900',
-    vibrant: 'bg-gradient-to-br from-purple-50 to-pink-50 text-purple-900',
-    minimalist: 'bg-neutral-50 text-neutral-900',
-    rustic: 'bg-stone-100 text-stone-900',
+    basic: "bg-white text-zinc-900",
+    modern: "bg-zinc-950 text-zinc-100",
+    warm: "bg-amber-50 text-amber-950",
+    elegant: "bg-slate-50 text-slate-900",
+    vibrant: "bg-gradient-to-br from-purple-50 to-pink-50 text-purple-900",
+    minimalist: "bg-neutral-50 text-neutral-900",
+    rustic: "bg-stone-100 text-stone-900",
   };
 
   const cardStyles: Record<string, string> = {
-    basic: 'border border-zinc-200 rounded-xl bg-white',
-    modern: 'border border-zinc-800 rounded-xl bg-zinc-900',
-    warm: 'border border-amber-200 rounded-xl bg-white',
-    elegant: 'border border-slate-200 rounded-2xl bg-white shadow-sm',
-    vibrant: 'border-2 border-purple-200 rounded-2xl bg-white shadow-lg',
-    minimalist: 'border-b border-neutral-200 rounded-none bg-transparent',
-    rustic: 'border-2 border-stone-300 rounded-lg bg-amber-50/50',
+    basic: "border border-zinc-200 rounded-xl bg-white",
+    modern: "border border-zinc-800 rounded-xl bg-zinc-900",
+    warm: "border border-amber-200 rounded-xl bg-white",
+    elegant: "border border-slate-200 rounded-2xl bg-white shadow-sm",
+    vibrant: "border-2 border-purple-200 rounded-2xl bg-white shadow-lg",
+    minimalist: "border-b border-neutral-200 rounded-none bg-transparent",
+    rustic: "border-2 border-stone-300 rounded-lg bg-amber-50/50",
   };
 
   const chipStyles: Record<string, string> = {
-    basic: 'bg-zinc-100 text-zinc-700 border-zinc-200',
-    modern: 'bg-zinc-800 text-zinc-300 border-zinc-700',
-    warm: 'bg-amber-100 text-amber-800 border-amber-200',
-    elegant: 'bg-slate-100 text-slate-700 border-slate-200',
-    vibrant: 'bg-purple-100 text-purple-700 border-purple-200',
-    minimalist: 'bg-neutral-100 text-neutral-700 border-neutral-300',
-    rustic: 'bg-stone-200 text-stone-800 border-stone-300',
+    basic: "bg-zinc-100 text-zinc-700 border-zinc-200",
+    modern: "bg-zinc-800 text-zinc-300 border-zinc-700",
+    warm: "bg-amber-100 text-amber-800 border-amber-200",
+    elegant: "bg-slate-100 text-slate-700 border-slate-200",
+    vibrant: "bg-purple-100 text-purple-700 border-purple-200",
+    minimalist: "bg-neutral-100 text-neutral-700 border-neutral-300",
+    rustic: "bg-stone-200 text-stone-800 border-stone-300",
   };
 
   const activeChipStyles: Record<string, string> = {
-    basic: 'bg-zinc-900 text-white border-zinc-900',
-    modern: 'bg-white text-zinc-900 border-white',
-    warm: 'bg-amber-800 text-white border-amber-800',
-    elegant: 'bg-slate-800 text-white border-slate-800',
-    vibrant: 'bg-gradient-to-r from-purple-600 to-pink-600 text-white border-transparent',
-    minimalist: 'bg-neutral-900 text-white border-neutral-900',
-    rustic: 'bg-amber-800 text-white border-amber-800',
+    basic: "bg-zinc-900 text-white border-zinc-900",
+    modern: "bg-white text-zinc-900 border-white",
+    warm: "bg-amber-800 text-white border-amber-800",
+    elegant: "bg-slate-800 text-white border-slate-800",
+    vibrant:
+      "bg-gradient-to-r from-purple-600 to-pink-600 text-white border-transparent",
+    minimalist: "bg-neutral-900 text-white border-neutral-900",
+    rustic: "bg-amber-800 text-white border-amber-800",
   };
 
   const soldOutBadge: Record<string, string> = {
-    basic: 'bg-zinc-200 text-zinc-500',
-    modern: 'bg-zinc-800 text-zinc-400',
-    warm: 'bg-amber-200 text-amber-700',
-    elegant: 'bg-slate-200 text-slate-500',
-    vibrant: 'bg-purple-200 text-purple-600',
-    minimalist: 'bg-neutral-200 text-neutral-500',
-    rustic: 'bg-stone-300 text-stone-600',
+    basic: "bg-zinc-200 text-zinc-500",
+    modern: "bg-zinc-800 text-zinc-400",
+    warm: "bg-amber-200 text-amber-700",
+    elegant: "bg-slate-200 text-slate-500",
+    vibrant: "bg-purple-200 text-purple-600",
+    minimalist: "bg-neutral-200 text-neutral-500",
+    rustic: "bg-stone-300 text-stone-600",
   };
 
   const popularBadge: Record<string, string> = {
-    basic: 'bg-rose-100 text-rose-700',
-    modern: 'bg-rose-900 text-rose-200',
-    warm: 'bg-orange-100 text-orange-700',
-    elegant: 'bg-indigo-100 text-indigo-700',
-    vibrant: 'bg-gradient-to-r from-pink-100 to-purple-100 text-pink-700',
-    minimalist: 'bg-neutral-900 text-white',
-    rustic: 'bg-orange-200 text-orange-800',
+    basic: "bg-rose-100 text-rose-700",
+    modern: "bg-rose-900 text-rose-200",
+    warm: "bg-orange-100 text-orange-700",
+    elegant: "bg-indigo-100 text-indigo-700",
+    vibrant: "bg-gradient-to-r from-pink-100 to-purple-100 text-pink-700",
+    minimalist: "bg-neutral-900 text-white",
+    rustic: "bg-orange-200 text-orange-800",
   };
 
   const t = settings.template;
-  const fontClass = settings.fontFamily ? `font-${settings.fontFamily.toLowerCase().replace(' ', '-')}` : '';
-  const layoutIsGrid = settings.layoutStyle === 'grid';
+  const fontClass = settings.fontFamily
+    ? `font-${settings.fontFamily.toLowerCase().replace(" ", "-")}`
+    : "";
+  const layoutIsGrid = settings.layoutStyle === "grid";
 
   const handleItemClick = (item: MenuItem) => {
     setSelectedItem(item);
     if (venueId) {
-      supabaseStore.incrementItemClick(venueId, item.id).catch(err => 
-        console.error('Failed to track item click:', err)
-      );
+      fetch("/api/track-item-click", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ venueId, itemId: item.id }),
+      }).catch((err) => console.error("Failed to track item click:", err));
     }
   };
 
   const handleItemKeyDown = (e: React.KeyboardEvent, item: MenuItem) => {
-    if (e.key === 'Enter' || e.key === ' ') {
+    if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       handleItemClick(item);
     }
@@ -181,26 +204,40 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
 
   const handleCategoryClick = (categoryId: string) => {
     setActiveCategory(categoryId);
-    if (venueId && categoryId !== 'all') {
-      const sessionId = getOrCreateSessionId();
-      const deviceType = getDeviceType();
-      supabaseStore.trackMenuView(venueId, sessionId, deviceType, categoryId).catch(err => 
-        console.error('Failed to track category view:', err)
-      );
+    if (venueId && categoryId !== "all") {
+      fetch("/api/track-category-view", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ venueId, categoryId }),
+      }).catch((err) => console.error("Failed to track category view:", err));
     }
   };
 
-  const CustomTemplate = settings.templateFormat ? getMenuTemplate(settings.templateFormat) : null;
+  const CustomTemplate = settings.templateFormat
+    ? getMenuTemplate(settings.templateFormat)
+    : null;
 
   if (CustomTemplate) {
-    return <CustomTemplate items={items} categories={categories} settings={settings} />;
+    return (
+      <CustomTemplate
+        items={items}
+        categories={categories}
+        settings={settings}
+      />
+    );
   }
 
   return (
-    <div className={`min-h-screen ${templateStyles[t]} ${fontClass}`} style={{
-      fontFamily: settings.fontFamily || 'Inter',
-    }}>
-      <header className="sticky top-0 z-30 border-b px-4 py-6 text-center backdrop-blur-md" role="banner">
+    <div
+      className={`min-h-screen ${templateStyles[t]} ${fontClass}`}
+      style={{
+        fontFamily: settings.fontFamily || "Inter",
+      }}
+    >
+      <header
+        className="sticky top-0 z-30 border-b px-4 py-6 text-center backdrop-blur-md"
+        role="banner"
+      >
         <h1 className="text-2xl font-bold tracking-tight">{settings.name}</h1>
         {settings.tagline && (
           <p className="mt-1 text-sm opacity-70">{settings.tagline}</p>
@@ -210,10 +247,10 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
       <nav className="mx-auto max-w-xl px-4 py-4" aria-label="Menu categories">
         <div className="flex gap-2 overflow-x-auto pb-2" role="tablist">
           <button
-            onClick={() => handleCategoryClick('all')}
-            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-2 ${activeCategory === 'all' ? activeChipStyles[t] : chipStyles[t]}`}
+            onClick={() => handleCategoryClick("all")}
+            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-2 ${activeCategory === "all" ? activeChipStyles[t] : chipStyles[t]}`}
             role="tab"
-            aria-selected={activeCategory === 'all'}
+            aria-selected={activeCategory === "all"}
             aria-controls="menu-items"
           >
             All
@@ -238,18 +275,34 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
           const catItems = grouped[cat.id];
           if (!catItems || catItems.length === 0) return null;
           return (
-            <section key={cat.id} className="mb-8" aria-labelledby={`category-${cat.id}`}>
-              <h2 id={`category-${cat.id}`} className="mb-3 text-lg font-semibold">{cat.name}</h2>
-              <div className={layoutIsGrid ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'} role="list">
+            <section
+              key={cat.id}
+              className="mb-8"
+              aria-labelledby={`category-${cat.id}`}
+            >
+              <h2
+                id={`category-${cat.id}`}
+                className="mb-3 text-lg font-semibold"
+              >
+                {cat.name}
+              </h2>
+              <div
+                className={
+                  layoutIsGrid
+                    ? "grid grid-cols-2 gap-3"
+                    : "flex flex-col gap-3"
+                }
+                role="list"
+              >
                 {catItems.map((item) => (
                   <div
                     key={item.id}
-                    className={`flex items-start gap-3 p-3 ${cardStyles[t]} ${item.soldOut ? 'opacity-60' : ''} cursor-pointer transition hover:shadow-md focus-within:ring-2 focus-within:ring-offset-2`}
+                    className={`flex items-start gap-3 p-3 ${cardStyles[t]} ${item.soldOut ? "opacity-60" : ""} cursor-pointer transition hover:shadow-md focus-within:ring-2 focus-within:ring-offset-2`}
                     onClick={() => handleItemClick(item)}
                     onKeyDown={(e) => handleItemKeyDown(e, item)}
                     role="button"
                     tabIndex={0}
-                    aria-label={`View details for ${item.name}, ${settings.currency}${item.price.toFixed(2)}${item.soldOut ? ', sold out' : ''}${item.popular ? ', popular item' : ''}`}
+                    aria-label={`View details for ${item.name}, ${settings.currency}${item.price.toFixed(2)}${item.soldOut ? ", sold out" : ""}${item.popular ? ", popular item" : ""}`}
                   >
                     {item.image ? (
                       <img
@@ -270,7 +323,10 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
                         height="80"
                       />
                     ) : (
-                      <div className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-lg ${t === 'modern' ? 'bg-zinc-800' : 'bg-zinc-100'}`} aria-hidden="true">
+                      <div
+                        className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-lg ${t === "modern" ? "bg-zinc-800" : "bg-zinc-100"}`}
+                        aria-hidden="true"
+                      >
                         <span className="text-xs opacity-40">No image</span>
                       </div>
                     )}
@@ -278,18 +334,29 @@ export default function MenuPage({ params }: { params: Promise<{ slug: string }>
                       <div className="flex items-start justify-between">
                         <span className="font-semibold">{item.name}</span>
                         <span className="font-medium">
-                          {settings.currency}{item.price.toFixed(2)}
+                          {settings.currency}
+                          {item.price.toFixed(2)}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-sm opacity-70">{item.description}</p>
+                      <p className="mt-0.5 text-sm opacity-70">
+                        {item.description}
+                      </p>
                       <div className="mt-2 flex gap-2">
                         {item.soldOut && (
-                          <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${soldOutBadge[t]}`} role="status" aria-label="Sold out">
+                          <span
+                            className={`rounded-md px-2 py-0.5 text-xs font-medium ${soldOutBadge[t]}`}
+                            role="status"
+                            aria-label="Sold out"
+                          >
                             Sold Out
                           </span>
                         )}
                         {item.popular && !item.soldOut && (
-                          <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${popularBadge[t]}`} role="status" aria-label="Popular item">
+                          <span
+                            className={`rounded-md px-2 py-0.5 text-xs font-medium ${popularBadge[t]}`}
+                            role="status"
+                            aria-label="Popular item"
+                          >
                             Popular
                           </span>
                         )}

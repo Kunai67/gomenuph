@@ -1,22 +1,16 @@
-export function getOrCreateSessionId(): string {
-  const SESSION_KEY = 'gomenu_session_id';
-  const SESSION_DURATION = 30 * 60 * 1000;
+import { v4 as uuidv4 } from 'uuid';
+
+export function getOrCreateDeviceId(): string {
+  const DEVICE_KEY = 'gomenu_device_id';
   
-  const stored = localStorage.getItem(SESSION_KEY);
-  const storedTime = localStorage.getItem(`${SESSION_KEY}_time`);
-  
-  if (stored && storedTime) {
-    const elapsed = Date.now() - parseInt(storedTime, 10);
-    if (elapsed < SESSION_DURATION) {
-      localStorage.setItem(`${SESSION_KEY}_time`, Date.now().toString());
-      return stored;
-    }
+  const stored = localStorage.getItem(DEVICE_KEY);
+  if (stored) {
+    return stored;
   }
   
-  const newSessionId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-  localStorage.setItem(SESSION_KEY, newSessionId);
-  localStorage.setItem(`${SESSION_KEY}_time`, Date.now().toString());
-  return newSessionId;
+  const newDeviceId = uuidv4();
+  localStorage.setItem(DEVICE_KEY, newDeviceId);
+  return newDeviceId;
 }
 
 export function getDeviceType(): 'mobile' | 'desktop' | 'tablet' {
@@ -77,13 +71,15 @@ export function exportToCSV(data: any[], filename: string) {
   document.body.removeChild(link);
 }
 
-export async function hashIP(ip: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(ip + 'gomenu-salt');
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-  return hashHex.substring(0, 16);
+export function hashIP(ip: string): string {
+  const str = ip + 'gomenu-salt';
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash;
+  }
+  return Math.abs(hash).toString(16).padStart(16, '0').substring(0, 16);
 }
 
 export function getClientIP(): string {

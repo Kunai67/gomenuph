@@ -275,7 +275,7 @@ export const supabaseStore = {
           uniqueVisitors: 0,
           categoryViews: {},
           deviceBreakdown: { mobile: 0, desktop: 0, tablet: 0 },
-          sessionIds: []
+          deviceIds: []
         };
       }
 
@@ -285,10 +285,10 @@ export const supabaseStore = {
         uniqueVisitors: 0,
         categoryViews: {},
         deviceBreakdown: { mobile: 0, desktop: 0, tablet: 0 },
-        sessionIds: []
+        deviceIds: []
       };
 
-      const allSessionIds = new Set<string>();
+      const allDeviceIds = new Set<string>();
 
       for (const row of data) {
         aggregated.menuViews += row.menu_views || 0;
@@ -308,12 +308,12 @@ export const supabaseStore = {
         aggregated.deviceBreakdown!.desktop += deviceBreakdown.desktop || 0;
         aggregated.deviceBreakdown!.tablet += deviceBreakdown.tablet || 0;
         
-        const sessionIds = row.session_ids as string[] || [];
-        sessionIds.forEach(id => allSessionIds.add(id));
+        const deviceIds = row.device_ids as string[] || [];
+        deviceIds.forEach(id => allDeviceIds.add(id));
       }
 
-      aggregated.uniqueVisitors = allSessionIds.size;
-      aggregated.sessionIds = Array.from(allSessionIds);
+      aggregated.uniqueVisitors = allDeviceIds.size;
+      aggregated.deviceIds = Array.from(allDeviceIds);
 
       return aggregated;
     }
@@ -332,7 +332,7 @@ export const supabaseStore = {
         uniqueVisitors: 0,
         categoryViews: {},
         deviceBreakdown: { mobile: 0, desktop: 0, tablet: 0 },
-        sessionIds: []
+        deviceIds: []
       };
     }
 
@@ -342,7 +342,7 @@ export const supabaseStore = {
       uniqueVisitors: data.unique_visitors || 0,
       categoryViews: (data.category_views as Record<string, number>) || {},
       deviceBreakdown: (data.device_breakdown as { mobile: number; desktop: number; tablet: number }) || { mobile: 0, desktop: 0, tablet: 0 },
-      sessionIds: data.session_ids || []
+      deviceIds: data.device_ids || []
     };
   },
 
@@ -363,7 +363,7 @@ export const supabaseStore = {
       unique_visitors: analytics.uniqueVisitors || 0,
       category_views: analytics.categoryViews || {},
       device_breakdown: analytics.deviceBreakdown || { mobile: 0, desktop: 0, tablet: 0 },
-      session_ids: analytics.sessionIds || []
+      device_ids: analytics.deviceIds || []
     };
 
     if (existing) {
@@ -392,13 +392,13 @@ export const supabaseStore = {
     await this.saveAnalytics(venueId, analytics);
   },
 
-  async trackMenuView(venueId: string, sessionId: string, deviceType: 'mobile' | 'desktop' | 'tablet', categoryId?: string) {
+  async trackMenuView(venueId: string, deviceId: string, deviceType: 'mobile' | 'desktop' | 'tablet', categoryId?: string) {
     const analytics = await this.getAnalytics(venueId);
     analytics.menuViews += 1;
     
-    if (!analytics.sessionIds!.includes(sessionId)) {
-      analytics.sessionIds!.push(sessionId);
-      analytics.uniqueVisitors = analytics.sessionIds!.length;
+    if (!analytics.deviceIds!.includes(deviceId)) {
+      analytics.deviceIds!.push(deviceId);
+      analytics.uniqueVisitors = analytics.deviceIds!.length;
     }
     
     if (analytics.deviceBreakdown) {
@@ -411,6 +411,16 @@ export const supabaseStore = {
     
     await this.saveAnalytics(venueId, analytics);
     await this.trackHourlyView(venueId);
+  },
+
+  async trackCategoryView(venueId: string, categoryId: string) {
+    const analytics = await this.getAnalytics(venueId);
+    
+    if (analytics.categoryViews) {
+      analytics.categoryViews[categoryId] = (analytics.categoryViews[categoryId] || 0) + 1;
+    }
+    
+    await this.saveAnalytics(venueId, analytics);
   },
 
   async trackHourlyView(venueId: string) {
@@ -695,7 +705,7 @@ export const supabaseStore = {
     return newId;
   },
 
-  async trackQRScan(venueId: string, visitorIp: string, deviceType: 'mobile' | 'desktop' | 'tablet', userAgent: string, referrer: string | null = null) {
+  async trackQRScan(venueId: string, deviceId: string, visitorIp: string, deviceType: 'mobile' | 'desktop' | 'tablet', userAgent: string, referrer: string | null = null) {
     const supabase = createClient();
     const now = new Date();
     const today = now.toISOString().split('T')[0];
@@ -709,10 +719,10 @@ export const supabaseStore = {
       .from('qr_scan_analytics')
       .select('id')
       .eq('venue_id', venueId)
-      .eq('visitor_ip', visitorIp)
+      .eq('device_id', deviceId)
       .gte('scan_date', yesterdayStr)
       .limit(1)
-      .single();
+      .maybeSingle();
 
     const isUniqueVisitor = !recentScan;
 
@@ -721,6 +731,7 @@ export const supabaseStore = {
       scan_date: today,
       scan_hour: hour,
       visitor_ip: visitorIp,
+      device_id: deviceId,
       is_unique_visitor: isUniqueVisitor,
       user_agent: userAgent,
       device_type: deviceType,

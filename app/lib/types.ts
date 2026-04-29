@@ -48,7 +48,7 @@ export interface Analytics {
     desktop: number;
     tablet: number;
   };
-  sessionIds?: string[];
+  deviceIds?: string[];
 }
 
 export interface AnalyticsHourly {

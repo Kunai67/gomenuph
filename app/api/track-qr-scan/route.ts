@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/app/lib/supabase/client';
 
-async function hashIP(ip: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(ip + 'gomenu-salt-server');
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-  return hashHex.substring(0, 16);
+function hashIP(ip: string): string {
+  const str = ip + 'gomenu-salt-server';
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash;
+  }
+  return Math.abs(hash).toString(16).padStart(16, '0').substring(0, 16);
 }
 
 function getClientIP(request: NextRequest): string {
@@ -41,10 +43,16 @@ function getDeviceType(userAgent: string): 'mobile' | 'desktop' | 'tablet' {
 
 export async function POST(request: NextRequest) {
   try {
-    const { venueId } = await request.json();
+    const { venueId, deviceId } = await request.json();
+
+    console.log('Device ID:', deviceId);
     
     if (!venueId) {
       return NextResponse.json({ error: 'Venue ID is required' }, { status: 400 });
+    }
+
+    if (!deviceId) {
+      return NextResponse.json({ error: 'Device ID is required' }, { status: 400 });
     }
 
     const clientIP = getClientIP(request);
@@ -61,24 +69,25 @@ export async function POST(request: NextRequest) {
     yesterday.setDate(yesterday.getDate() - 1);
     const yesterdayStr = yesterday.toISOString().split('T')[0];
 
-    const [hashedIP, recentScanResult] = await Promise.all([
-      hashIP(clientIP),
-      supabase
-        .from('qr_scan_analytics')
-        .select('id')
-        .eq('venue_id', venueId)
-        .gte('scan_date', yesterdayStr)
-        .limit(1)
-        .maybeSingle()
-    ]);
+    const hashedIP = hashIP(clientIP);
+    
+    const { data: recentScanResult } = await supabase
+      .from('qr_scan_analytics')
+      .select('id')
+      .eq('venue_id', venueId)
+      .eq('device_id', deviceId)
+      .gte('scan_date', yesterdayStr)
+      .limit(1)
+      .maybeSingle();
 
-    const isUniqueVisitor = !recentScanResult.data;
+    const isUniqueVisitor = !recentScanResult;
 
     const analyticsInsert = supabase.from('qr_scan_analytics').insert({
       venue_id: venueId,
       scan_date: today,
       scan_hour: hour,
       visitor_ip: hashedIP,
+      device_id: deviceId,
       is_unique_visitor: isUniqueVisitor,
       user_agent: userAgent,
       device_type: deviceType,
