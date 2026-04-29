@@ -1,40 +1,5 @@
 # ------------------ Needs improvement ------------------
 
-## Marketing & SEO
-- [✅] Website name would be gomenu.ph
-- [✅] Main colors would be dark green and white
-- [✅] Add landing page and other relevant pages
-- [✅] Add blog
-    - [✅] Add blog table on supabase
-    - [✅] Add blog creation page
-         - [] Do not include on npm run build
-- [✅] Add pricing page with subscription plans (no payment integration yet, just contact form)
-- [✅] Add branding to pages
-- [✅] Add favicon
-
-- [✅] Create logo
-- [✅] Add logo to pages
-- [✅] Update pricing page
-    - [✅] Remove prices
-    - [✅] Add contact form
-- [✅] Add blog posts
-- [✅] Test blog functionality
-
-- [] Update landing page content
-    - [] Add mobile views
-- [] Create sample demo
-
-
-
-## Templates & Customization
-- [] Custom template formats instead of just color changes
-    - Find menu inspiration online for format
-    - Note: 7 distinct templates now available with different layouts/styles
-- [] Update template preview
-- [] Update template column that is written to
-- [] Add assets gallery
-    - Images that are separate from the image gallery and can be put on the menu
-
 ## UI/UX Improvements
 - [] Test app and improve UX
 - [] Add sample data for analytics
@@ -45,11 +10,28 @@
 ## Others
 - [] Compile studies correlating data gathering and higher profit margins
 - [] Create a Canva/Google Docs template for pitching to cafes
-
-# ------------- ISSUES ------------------
-
+- [] Cafe hopping! 
+    - Buy coffee from cafe and take a pic of the menu
+    - Create custom template for the cafe
+    - Create cafe venue with the template
+    - Share the menu with the cafe owner/manager
+    - Get feedback and pitch
 
 # ------------- AFTER MVP ------------------
+## Templates & Customization
+- [] Custom template formats instead of just color changes
+    - Find menu inspiration online for format
+    - Note: 7 distinct templates now available with different layouts/styles
+- [] Update template preview
+- [] Update template column that is written to
+- [] Add assets gallery
+    - Images that are separate from the image gallery and can be put on the menu
+
+## Marketing & SEO
+- [] Update landing page content
+    - [] Add mobile views
+- [] Create sample demo
+
 ## Admin Dashboard
 - [] Implement realtime updates
 
@@ -159,3 +141,36 @@
 - [✅] For products without images, use cafe logo instead of "No Image" placeholder
 - [✅] QR png and svg download not including cafe logo
     - Maybe remove svg download? Use one download button instead
+
+## Marketing & SEO (04-28-26)
+- [✅] Website name would be gomenu.ph
+- [✅] Main colors would be dark green and white
+- [✅] Add landing page and other relevant pages
+- [✅] Add blog
+    - [✅] Add blog table on supabase
+    - [✅] Add blog creation page
+- [✅] Add pricing page with subscription plans (no payment integration yet, just contact form)
+- [✅] Add branding to pages
+- [✅] Add favicon
+- [✅] Create logo
+- [✅] Add logo to pages
+- [✅] Update pricing page
+    - [✅] Remove prices
+    - [✅] Add contact form
+- [✅] Add blog posts
+- [✅] Test blog functionality
+
+## Deployment (04-29-26)
+- [✅] Create GitHub repo
+- [✅] Connect to Vercel
+- [✅] Remove blog admin pages
+    - /admin/blog
+    - /api/blog/[id] (put, delete)
+    - /api/blog (get, post)
+- [✅] Add .env.local to Vercel    
+- [✅] Add A name to domain 
+- [✅] Deploy to Vercel
+- [✅] Test deployment
+- [✅] Get mobile screenshots
+- [✅] Add mobile screenshots to landing page
+- [✅] Setup Resend for email notifications

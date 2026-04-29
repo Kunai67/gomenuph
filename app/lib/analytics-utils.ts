@@ -1,5 +1,5 @@
 export function getOrCreateSessionId(): string {
-  const SESSION_KEY = 'roastm3_session_id';
+  const SESSION_KEY = 'gomenu_session_id';
   const SESSION_DURATION = 30 * 60 * 1000;
   
   const stored = localStorage.getItem(SESSION_KEY);
@@ -79,7 +79,7 @@ export function exportToCSV(data: any[], filename: string) {
 
 export async function hashIP(ip: string): Promise<string> {
   const encoder = new TextEncoder();
-  const data = encoder.encode(ip + 'roastm3-salt');
+  const data = encoder.encode(ip + 'gomenu-salt');
   const hashBuffer = await crypto.subtle.digest('SHA-256', data);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');

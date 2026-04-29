@@ -12,6 +12,9 @@ import {
 } from "lucide-react";
 import { ContainerTextFlip } from "@/components/ui/container-text-flip";
 import Navigation from "./components/Navigation";
+import QRCodeSnippet from "@/components/landing/QRCodeSnippet";
+import TemplateSnippet from "@/components/landing/TemplateSnippet";
+import AnalyticsSnippet from "@/components/landing/AnalyticsSnippet";
 
 export default function Home() {
   return (
@@ -44,9 +47,8 @@ export default function Home() {
               </span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-white/90">
-              Serve your customers better with QR code digital menus, gather
-              data to grow your business through powerful analytics, without
-              breaking the bank.
+              Serve your customers better and make data-driven decisions through
+              QR code digital menus, without breaking the bank.
             </p>
             <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center">
               <Link
@@ -66,20 +68,187 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="features" className="py-20 sm:py-32">
+      <section id="features" className="py-20 bg-zinc-50">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
+            <div>
+              <div className="inline-flex items-center justify-center rounded-lg bg-(--brand-green) p-3 mb-6">
+                <QrCode className="h-8 w-8 text-white" />
+              </div>
+              <h2 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
+                Customizable QR Codes
+              </h2>
+              <p className="mt-4 text-lg text-zinc-600">
+                Create stunning QR codes that match your brand. Change
+                background colors and add your logo to make them uniquely yours.
+                Try it out yourself!
+              </p>
+              <ul className="mt-6 space-y-3">
+                <li className="flex items-start gap-3">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-(--brand-green) text-white text-xs font-bold mt-0.5">
+                    ✓
+                  </div>
+                  <span className="text-zinc-700">
+                    Instant QR code generation for your menu
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-(--brand-green) text-white text-xs font-bold mt-0.5">
+                    ✓
+                  </div>
+                  <span className="text-zinc-700">
+                    Custom background colors to match your branding
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-(--brand-green) text-white text-xs font-bold mt-0.5">
+                    ✓
+                  </div>
+                  <span className="text-zinc-700">
+                    Add your logo in the center for brand recognition
+                  </span>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <QRCodeSnippet />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20 bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
+            <div className="order-2 lg:order-1">
+              <TemplateSnippet />
+            </div>
+            <div className="order-1 lg:order-2">
+              <div className="inline-flex items-center justify-center rounded-lg bg-(--brand-green) p-3 mb-6">
+                <Palette className="h-8 w-8 text-white" />
+              </div>
+              <h2 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
+                Beautiful Templates
+              </h2>
+              <p className="mt-4 text-lg text-zinc-600">
+                Choose from pre-designed templates to showcase your menu in the
+                best light. Switch between them in an instant.
+              </p>
+              <ul className="mt-6 space-y-3">
+                <li className="flex items-start gap-3">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-(--brand-green) text-white text-xs font-bold mt-0.5">
+                    ✓
+                  </div>
+                  <span className="text-zinc-700">
+                    7 unique templates from Basic to Rustic
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-(--brand-green) text-white text-xs font-bold mt-0.5">
+                    ✓
+                  </div>
+                  <span className="text-zinc-700">
+                    Instant preview and switching between templates
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-(--brand-green) text-white text-xs font-bold mt-0.5">
+                    ✓
+                  </div>
+                  <span className="text-zinc-700">
+                    Customizable fonts to pair with the template colors
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20 bg-zinc-50">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
+            <div>
+              <div className="inline-flex items-center justify-center rounded-lg bg-(--brand-green) p-3 mb-6">
+                <BarChart3 className="h-8 w-8 text-white" />
+              </div>
+              <h2 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
+                Powerful Analytics
+              </h2>
+              <p className="mt-4 text-lg text-zinc-600">
+                Understand your customers better with comprehensive analytics.
+                Track views, visitors, and popular items to make data-driven
+                decisions that grow your business.
+              </p>
+              <ul className="mt-6 space-y-3">
+                <li className="flex items-start gap-3">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-(--brand-green) text-white text-xs font-bold mt-0.5">
+                    ✓
+                  </div>
+                  <span className="text-zinc-700">
+                    Real-time tracking of menu views and visitors
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-(--brand-green) text-white text-xs font-bold mt-0.5">
+                    ✓
+                  </div>
+                  <span className="text-zinc-700">
+                    Identify your most popular menu items
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-(--brand-green) text-white text-xs font-bold mt-0.5">
+                    ✓
+                  </div>
+                  <span className="text-zinc-700">
+                    Weekly trends and insights to optimize your menu
+                  </span>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <AnalyticsSnippet />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-(--brand-green) py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Ready to modernize your menu?
+            </h2>
+            <p className="mt-4 text-lg text-white/90">
+              Join Filipino restaurants and cafes already using GoMenu
+            </p>
+            <div className="mt-10">
+              <Link
+                href="/auth/login"
+                className="rounded-lg bg-white px-8 py-3 text-base font-semibold text-(--brand-green) hover:bg-zinc-100 transition"
+              >
+                Start Your Free Trial
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20 sm:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h2 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
-              Everything you need to digitize your menu
+              Fast to Update, Fast to Deliver
             </h2>
             <p className="mt-4 text-lg text-zinc-600">
-              Powerful features designed specifically to upgrade your customers'
-              experience and elevate your business to the next level.
+              Digitize your menu and deliver it to your customers the moment you
+              save your updates.
             </p>
           </div>
 
           <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm hover:shadow-md transition">
+            {/* <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm hover:shadow-md transition">
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-(--brand-green)">
                 <QrCode className="h-6 w-6 text-white" />
               </div>
@@ -107,19 +276,6 @@ export default function Home() {
 
             <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm hover:shadow-md transition">
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-(--brand-green)">
-                <Zap className="h-6 w-6 text-white" />
-              </div>
-              <h3 className="mt-6 text-xl font-semibold text-zinc-900">
-                Real-Time Updates
-              </h3>
-              <p className="mt-2 text-zinc-600">
-                Update your menu instantly. Changes appear immediately on all
-                customer devices. No reprinting needed.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm hover:shadow-md transition">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-(--brand-green)">
                 <BarChart3 className="h-6 w-6 text-white" />
               </div>
               <h3 className="mt-6 text-xl font-semibold text-zinc-900">
@@ -128,6 +284,19 @@ export default function Home() {
               <p className="mt-2 text-zinc-600">
                 Track menu views, popular items, and customer behavior. Make
                 data-driven decisions to boost sales.
+              </p>
+            </div> */}
+
+            <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm hover:shadow-md transition">
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-(--brand-green)">
+                <Zap className="h-6 w-6 text-white" />
+              </div>
+              <h3 className="mt-6 text-xl font-semibold text-zinc-900">
+                Real-Time Updates
+              </h3>
+              <p className="mt-2 text-zinc-600">
+                Update your menu instantly. Changes appear immediately on all
+                customer devices. No reprinting needed.
               </p>
             </div>
 
@@ -155,27 +324,6 @@ export default function Home() {
                 Support for multiple venues. Each venue has its own menu and
                 settings. No confusion or item mix-up.
               </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-(--brand-green) py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Ready to modernize your menu?
-            </h2>
-            <p className="mt-4 text-lg text-white/90">
-              Join Filipino restaurants and cafes already using GoMenu
-            </p>
-            <div className="mt-10">
-              <Link
-                href="/auth/login"
-                className="rounded-lg bg-white px-8 py-3 text-base font-semibold text-(--brand-green) hover:bg-zinc-100 transition"
-              >
-                Start Your Free Trial
-              </Link>
             </div>
           </div>
         </div>
