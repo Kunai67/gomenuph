@@ -100,7 +100,7 @@ export default function Navigation() {
               <X size={20} />
             </button>
           </div>
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-600">
             Menu
           </h2>
         </div>

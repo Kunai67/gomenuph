@@ -4,8 +4,6 @@ import { Eye, Users, MousePointer, TrendingUp } from "lucide-react";
 import {
   LineChart,
   Line,
-  BarChart,
-  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -39,7 +37,7 @@ export default function AnalyticsSnippet() {
               <Eye size={14} className="text-blue-700" />
             </div>
             <div>
-              <p className="text-[10px] font-medium uppercase text-zinc-400">
+              <p className="text-[10px] font-medium uppercase text-zinc-600">
                 Views
               </p>
               <p className="text-lg font-bold text-zinc-900">456</p>
@@ -53,7 +51,7 @@ export default function AnalyticsSnippet() {
               <Users size={14} className="text-purple-700" />
             </div>
             <div>
-              <p className="text-[10px] font-medium uppercase text-zinc-400">
+              <p className="text-[10px] font-medium uppercase text-zinc-600">
                 Visitors
               </p>
               <p className="text-lg font-bold text-zinc-900">337</p>
