@@ -59,22 +59,6 @@ export default function MenuPage({
           console.error("Failed to track menu view:", err);
         });
 
-        if (typeof window !== "undefined") {
-          const urlParams = new URLSearchParams(window.location.search);
-          const fromQR =
-            urlParams.get("qr") === "1" || document.referrer === "";
-
-          if (fromQR) {
-            fetch("/api/track-qr-scan", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ venueId: fetchedVenueId, deviceId }),
-            }).catch((err) => {
-              alert("Error tracking QR scan: " + err);
-              console.error("Failed to track QR scan:", err);
-            });
-          }
-        }
       } catch (err) {
         setError("Failed to load menu");
         console.error(err);
