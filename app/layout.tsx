@@ -11,6 +11,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "./components/ThemeProvider";
+import { GoogleAnalytics } from "@next/third-parties/google";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -104,6 +105,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${playfair.variable} ${roboto.variable} ${lora.variable} ${montserrat.variable} ${lato.variable} ${lato.className} min-h-full flex flex-col antialiased`}
       >
         <ThemeProvider>{children}</ThemeProvider>
+        <GoogleAnalytics gaId="G-36T5DKBCC5" />
       </body>
     </html>
   );
