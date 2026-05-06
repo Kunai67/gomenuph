@@ -48,7 +48,7 @@ export interface Analytics {
     desktop: number;
     tablet: number;
   };
-  sessionIds?: string[];
+  deviceIds?: string[];
 }
 
 export interface AnalyticsHourly {
@@ -87,29 +87,3 @@ export interface Profile {
   updated_at: string;
 }
 
-export interface QRScanAnalytics {
-  id: string;
-  venue_id: string;
-  scan_date: string;
-  scan_hour: number;
-  visitor_ip: string;
-  is_unique_visitor: boolean;
-  user_agent: string;
-  device_type: 'mobile' | 'desktop' | 'tablet';
-  referrer: string | null;
-  created_at: string;
-}
-
-export interface QRScanSummary {
-  id: string;
-  venue_id: string;
-  date: string;
-  total_scans: number;
-  unique_visitors: number;
-  mobile_scans: number;
-  desktop_scans: number;
-  tablet_scans: number;
-  hourly_breakdown: Record<string, number>;
-  created_at: string;
-  updated_at: string;
-}

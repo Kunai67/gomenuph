@@ -1,5 +1,5 @@
-import { Metadata } from 'next';
-import { supabaseStore } from '../../lib/supabase-store';
+import { Metadata } from "next";
+import { supabaseStore } from "../../lib/supabase-store";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -8,27 +8,33 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  
+
   try {
     const venueId = await supabaseStore.getVenueBySlug(slug);
     if (!venueId) {
       return {
-        title: 'Menu Not Found',
+        title: "Menu Not Found",
       };
     }
 
+    // const [settings, venue] = await Promise.all([
+    //   supabaseStore.getSettings(venueId),
+    //   supabaseStore.getVenueById(venueId),
+    // ]);
+
     const settings = await supabaseStore.getSettings(venueId);
-    const venue = await supabaseStore.getVenueById(venueId);
-    
-    if (!settings || !venue) {
+
+    // if (!settings || !venue) {
+    if (!settings) {
       return {
-        title: 'Menu Not Found',
+        title: "Menu Not Found",
       };
     }
 
     const title = `${settings.name} - Digital Menu`;
-    const description = settings.tagline || `View the digital menu for ${settings.name}`;
-    const url = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://roastm3.com'}/menu/${slug}`;
+    const description =
+      settings.tagline || `View the digital menu for ${settings.name}`;
+    const url = `${process.env.NEXT_PUBLIC_SITE_URL || "https://gomenu.ph"}/menu/${slug}`;
 
     return {
       title,
@@ -37,12 +43,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title,
         description,
         url,
-        siteName: 'RoastM3',
-        type: 'website',
-        locale: 'en_US',
+        siteName: "GoMenu",
+        type: "website",
+        locale: "en_US",
       },
       twitter: {
-        card: 'summary_large_image',
+        card: "summary_large_image",
         title,
         description,
       },
@@ -55,10 +61,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
     };
   } catch (error) {
-    console.error('Error generating metadata:', error);
+    console.error("Error generating metadata:", error);
     return {
-      title: 'Digital Menu',
-      description: 'View our digital menu',
+      title: "Digital Menu",
+      description: "View our digital menu",
     };
   }
 }
