@@ -139,7 +139,7 @@ export default function TemplateSnippet() {
             style={{
               backgroundColor: template.colors.accent,
               color: template.colors.bg,
-              ringColor: template.colors.accent,
+              borderColor: template.colors.accent,
             }}
           >
             {template.name}

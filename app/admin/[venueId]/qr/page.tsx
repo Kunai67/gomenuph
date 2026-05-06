@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { supabaseStore } from "../../../lib/supabase-store";
 import { createClient } from "../../../lib/supabase/client";
-import QRAnalytics from "../../../components/QRAnalytics";
+// import QRAnalytics from "../../../components/QRAnalytics";
 
 export default function QRPage({
   params,
@@ -777,7 +777,7 @@ export default function QRPage({
         </div>
       )}
 
-      {activeTab === "analytics" && <QRAnalytics venueId={venueId} />}
+      {/* {activeTab === "analytics" && <QRAnalytics venueId={venueId} />} */}
     </div>
   );
 }
