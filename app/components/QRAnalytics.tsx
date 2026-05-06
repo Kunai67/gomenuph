@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabaseStore } from "../lib/supabase-store";
-import { QRScanSummary } from "../lib/types";
+// import { QRScanSummary } from "../lib/types";
 import { formatDateForRange } from "../lib/analytics-utils";
 import {
   BarChart,
@@ -25,7 +25,7 @@ interface QRAnalyticsProps {
 }
 
 export default function QRAnalytics({ venueId }: QRAnalyticsProps) {
-  const [summary, setSummary] = useState<QRScanSummary[]>([]);
+  const [summary, setSummary] = useState<any[]>([]);
   const [dateRange, setDateRange] = useState<"7" | "30" | "all">("7");
   const [loading, setLoading] = useState(true);
 
@@ -39,12 +39,12 @@ export default function QRAnalytics({ venueId }: QRAnalyticsProps) {
             ? "2020-01-01"
             : formatDateForRange(parseInt(dateRange));
 
-        const data = await supabaseStore.getQRScanSummary(
-          venueId,
-          startDate,
-          endDate,
-        );
-        setSummary(data);
+        // const data = await supabaseStore.getQRScanSummary(
+        //   venueId,
+        //   startDate,
+        //   endDate,
+        // );
+        // setSummary(data);
       } catch (err) {
         console.error("Failed to load QR analytics:", err);
       } finally {
