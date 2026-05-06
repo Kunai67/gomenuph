@@ -59,11 +59,14 @@ export const metadata: Metadata = {
     template: "%s | GoMenu",
   },
   description: "Transform your restaurant or cafe with QR code digital menus. Easy setup, beautiful templates, real-time analytics. Perfect for Filipino businesses.",
-  keywords: ["digital menu", "QR code menu", "restaurant menu", "cafe menu", "Filipinos", "contactless menu", "menu templates"],
+  keywords: ["digital menu", "QR code menu", "restaurant menu", "cafe menu", "Filipinos", "contactless menu", "menu templates", "digital menu Philippines", "QR menu system", "restaurant technology"],
   authors: [{ name: "GoMenu" }],
   creator: "GoMenu",
   publisher: "GoMenu",
   metadataBase: new URL("https://gomenu.ph"),
+  alternates: {
+    canonical: "https://gomenu.ph",
+  },
   openGraph: {
     type: "website",
     locale: "en_PH",
@@ -76,6 +79,17 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "GoMenu - Digital Menu Solutions",
     description: "Transform your restaurant with QR code digital menus",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
   },
 };
 
