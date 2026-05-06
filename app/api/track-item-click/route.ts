@@ -15,7 +15,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Use service role client to bypass RLS
     const supabase = createClient(supabaseUrl, supabaseServiceKey, {
       auth: {
         autoRefreshToken: false,
@@ -25,44 +24,15 @@ export async function POST(request: NextRequest) {
 
     const today = new Date().toISOString().split('T')[0];
 
-    // Get existing analytics for today
-    const { data: existing } = await supabase
-      .from('analytics')
-      .select('*')
-      .eq('venue_id', venueId)
-      .eq('date', today)
-      .single();
+    // Use atomic RPC function to increment item click count
+    const { error } = await supabase.rpc('increment_item_clicks', {
+      p_venue_id: venueId,
+      p_item_id: itemId,
+      p_date: today,
+      p_amount: 1
+    });
 
-    let itemClicks: Record<string, number> = {};
-
-    if (existing) {
-      itemClicks = (existing.item_clicks as Record<string, number>) || {};
-    }
-
-    // Increment item click count
-    itemClicks[itemId] = (itemClicks[itemId] || 0) + 1;
-
-    const updateData = {
-      venue_id: venueId,
-      date: today,
-      item_clicks: itemClicks,
-      menu_views: existing?.menu_views || 0,
-      unique_visitors: existing?.unique_visitors || 0,
-      device_ids: existing?.device_ids || [],
-      device_breakdown: existing?.device_breakdown || { mobile: 0, desktop: 0, tablet: 0 },
-      category_views: existing?.category_views || {},
-    };
-
-    if (existing) {
-      await supabase
-        .from('analytics')
-        .update(updateData)
-        .eq('id', existing.id);
-    } else {
-      await supabase
-        .from('analytics')
-        .insert(updateData);
-    }
+    if (error) throw error;
 
     return NextResponse.json({ success: true });
   } catch (error) {

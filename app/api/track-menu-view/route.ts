@@ -15,7 +15,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Use service role client to bypass RLS
     const supabase = createClient(supabaseUrl, supabaseServiceKey, {
       auth: {
         autoRefreshToken: false,
@@ -24,80 +23,116 @@ export async function POST(request: NextRequest) {
     });
 
     const today = new Date().toISOString().split('T')[0];
-
-    // Get existing analytics for today
-    const { data: existing } = await supabase
-      .from('analytics')
-      .select('*')
-      .eq('venue_id', venueId)
-      .eq('date', today)
-      .single();
-
-    let deviceIds: string[] = [];
-    let menuViews = 1;
-    let deviceBreakdown = { mobile: 0, desktop: 0, tablet: 0 };
-
-    if (existing) {
-      deviceIds = (existing.device_ids as string[]) || [];
-      menuViews = (existing.menu_views || 0) + 1;
-      deviceBreakdown = (existing.device_breakdown as any) || { mobile: 0, desktop: 0, tablet: 0 };
-    }
-
-    // Add device ID if it's unique
-    if (!deviceIds.includes(deviceId)) {
-      deviceIds.push(deviceId);
-    }
-
-    // Increment device type counter
-    deviceBreakdown[deviceType] = (deviceBreakdown[deviceType] || 0) + 1;
-
-    const updateData = {
-      venue_id: venueId,
-      date: today,
-      menu_views: menuViews,
-      unique_visitors: deviceIds.length,
-      device_ids: deviceIds,
-      device_breakdown: deviceBreakdown,
-      item_clicks: existing?.item_clicks || {},
-      category_views: existing?.category_views || {},
-    };
-
-    if (existing) {
-      await supabase
-        .from('analytics')
-        .update(updateData)
-        .eq('id', existing.id);
-    } else {
-      await supabase
-        .from('analytics')
-        .insert(updateData);
-    }
-
-    // Track hourly view
     const hour = new Date().getHours();
-    const { data: hourlyData } = await supabase
-      .from('analytics_hourly')
-      .select('*')
-      .eq('venue_id', venueId)
-      .eq('date', today)
-      .eq('hour', hour)
-      .single();
 
-    if (hourlyData) {
-      await supabase
-        .from('analytics_hourly')
-        .update({ views: (hourlyData.views || 0) + 1 })
-        .eq('id', hourlyData.id);
-    } else {
-      await supabase
-        .from('analytics_hourly')
-        .insert({
+    // Use atomic operations with upsert for all tables
+    const operations = [];
+
+    // 1. Track device ID (upsert)
+    operations.push(
+      supabase
+        .from('analytics_device_ids')
+        .upsert({
           venue_id: venueId,
-          date: today,
-          hour,
-          views: 1,
-        });
-    }
+          device_id: deviceId,
+          first_seen: today,
+          last_seen: today,
+        }, {
+          onConflict: 'venue_id,device_id',
+          ignoreDuplicates: false
+        })
+        .then(result => {
+          if (result.error) throw result.error;
+          return result;
+        })
+    );
+
+    // 2. Increment menu views atomically using RPC or direct increment
+    operations.push(
+      supabase.rpc('increment_analytics_counter', {
+        p_venue_id: venueId,
+        p_date: today,
+        p_column: 'menu_views',
+        p_amount: 1
+      }).then(result => {
+        // If RPC doesn't exist, fall back to upsert
+        if (result.error?.code === '42883') {
+          return supabase
+            .from('analytics')
+            .select('menu_views')
+            .eq('venue_id', venueId)
+            .eq('date', today)
+            .single()
+            .then(({ data, error }) => {
+              const currentViews = data?.menu_views || 0;
+              return supabase
+                .from('analytics')
+                .upsert({
+                  venue_id: venueId,
+                  date: today,
+                  menu_views: currentViews + 1,
+                  unique_visitors: 0,
+                  mobile_views: 0,
+                  desktop_views: 0,
+                  tablet_views: 0,
+                }, {
+                  onConflict: 'venue_id,date'
+                });
+            });
+        }
+        return result;
+      })
+    );
+
+    // 3. Increment device type counter atomically
+    const deviceColumn = `${deviceType}_views`;
+    operations.push(
+      supabase.rpc('increment_analytics_counter', {
+        p_venue_id: venueId,
+        p_date: today,
+        p_column: deviceColumn,
+        p_amount: 1
+      }).then(result => {
+        if (result.error?.code === '42883') {
+          return supabase
+            .from('analytics')
+            .select(deviceColumn)
+            .eq('venue_id', venueId)
+            .eq('date', today)
+            .single()
+            .then(({ data }) => {
+              const currentCount = (data as any)?.[deviceColumn] || 0;
+              return supabase
+                .from('analytics')
+                .upsert({
+                  venue_id: venueId,
+                  date: today,
+                  [deviceColumn]: currentCount + 1,
+                  menu_views: 0,
+                  unique_visitors: 0,
+                  mobile_views: deviceType === 'mobile' ? 1 : 0,
+                  desktop_views: deviceType === 'desktop' ? 1 : 0,
+                  tablet_views: deviceType === 'tablet' ? 1 : 0,
+                }, {
+                  onConflict: 'venue_id,date'
+                });
+            });
+        }
+        return result;
+      })
+    );
+
+    // 4. Track hourly view atomically
+    operations.push(
+      supabase.rpc('increment_hourly_views', {
+        p_venue_id: venueId,
+        p_date: today,
+        p_hour: hour,
+        p_amount: 1
+      })
+    );
+
+    await Promise.all(operations);
 
     return NextResponse.json({ success: true });
   } catch (error) {

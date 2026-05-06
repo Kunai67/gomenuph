@@ -51,7 +51,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-type DateRange = "7" | "30" | "all";
+type DateRange = "today" | "7" | "30" | "all";
 
 export default function AnalyticsPage({
   params,
@@ -78,10 +78,15 @@ export default function AnalyticsPage({
     const fetchData = async () => {
       try {
         const today = new Date().toISOString().split("T")[0];
-        const startDate =
-          selectedRange === "all"
-            ? "2020-01-01"
-            : formatDateForRange(parseInt(selectedRange));
+        let startDate: string;
+
+        if (selectedRange === "today") {
+          startDate = today;
+        } else if (selectedRange === "all") {
+          startDate = "2020-01-01";
+        } else {
+          startDate = formatDateForRange(parseInt(selectedRange));
+        }
 
         const [
           analyticsData,
@@ -222,6 +227,16 @@ export default function AnalyticsPage({
               </button>
               <div className="flex gap-1 rounded-lg border border-zinc-200 p-1 dark:border-zinc-700">
                 <button
+                  onClick={() => setSelectedRange("today")}
+                  className={`rounded px-3 py-1 text-sm font-medium transition ${
+                    selectedRange === "today"
+                      ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                      : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                  }`}
+                >
+                  Today
+                </button>
+                <button
                   onClick={() => setSelectedRange("7")}
                   className={`rounded px-3 py-1 text-sm font-medium transition ${
                     selectedRange === "7"
@@ -272,8 +287,9 @@ export default function AnalyticsPage({
                       setHelpDialog({
                         open: true,
                         title: "Menu Views",
-                        content:
-                          "Total number of times your menu has been viewed. This metric helps you understand overall traffic to your digital menu. Each time a customer opens your menu, it counts as a view. This is useful for tracking how many people are discovering your offerings and can help you identify peak times or successful marketing campaigns.",
+                        content: `Total number of times your menu has been viewed.
+                        • Each menu visit = 1 view
+                        • Includes repeated views from the same device`,
                       })
                     }
                     className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
@@ -306,8 +322,9 @@ export default function AnalyticsPage({
                       setHelpDialog({
                         open: true,
                         title: "Unique Visitors",
-                        content:
-                          "Number of distinct devices that have accessed your menu. Each device is counted only once, regardless of how many times they visit. This metric is tracked using a persistent device ID stored in the browser, providing accurate counts even when multiple customers use the same WiFi network (like in a café). This helps you understand your true customer base size and measure the effectiveness of customer acquisition efforts.",
+                        content: `Number of unique devices that viewed your menu.
+                          • Each device counted only once
+                          • Tracked via browser device ID`,
                       })
                     }
                     className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
@@ -341,7 +358,7 @@ export default function AnalyticsPage({
                         open: true,
                         title: "Item Clicks",
                         content:
-                          "Total clicks on menu items. High engagement indicates customers are exploring your offerings in detail. When customers click on an item, they're showing interest in learning more about it. This metric helps you understand which items are attracting attention and can guide decisions about menu layout, item descriptions, and pricing strategies.",
+                          "Total clicks on menu items across all categories.",
                       })
                     }
                     className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
@@ -374,8 +391,9 @@ export default function AnalyticsPage({
                       setHelpDialog({
                         open: true,
                         title: "Mobile Users",
-                        content:
-                          "Number of visitors using mobile devices. Most restaurant customers view menus on their phones, especially when dining in. This metric is crucial because it tells you how to prioritize your menu design. If most of your traffic is mobile, ensure your menu is optimized for smaller screens with easy-to-read text and touch-friendly buttons.",
+                        content: `Number of visitors using mobile devices to view your menu.
+                          • Includes repeated views from the same device
+                          `,
                       })
                     }
                     className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
@@ -402,7 +420,7 @@ export default function AnalyticsPage({
                     open: true,
                     title: "Menu Views Over Time",
                     content:
-                      "This line chart shows how your menu views and unique visitors have changed over the selected time period. The blue line represents total views, while the purple line shows unique visitors. Use this to identify trends, spot growth patterns, and see how marketing efforts or seasonal changes affect your traffic. Comparing views to unique visitors helps you understand if you're getting repeat customers or new visitors.",
+                      "Track menu performance over your selected time period.\n\n📊 Chart Elements:\n• Blue line = Total menu views\n• Purple line = Unique visitors",
                   })
                 }
                 className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
@@ -428,6 +446,7 @@ export default function AnalyticsPage({
                         backgroundColor: "#fff",
                         border: "1px solid #e5e7eb",
                         borderRadius: "8px",
+                        color: "#000",
                       }}
                     />
                     <Legend />
@@ -473,7 +492,7 @@ export default function AnalyticsPage({
                     open: true,
                     title: "Popular Items",
                     content:
-                      "This horizontal bar chart displays your top 5 most-clicked menu items. The length of each bar and the number shown represent how many times customers clicked on that item to view details. Popular items indicate customer interest and can help you decide which items to feature, promote, or keep well-stocked. Consider highlighting these items in your menu layout or using them in marketing materials.",
+                      "Your top 5 most-clicked menu items.\n\n📊 Chart Elements:\n• Bar length = number of clicks\n• Numbers show click count",
                   })
                 }
                 className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
@@ -538,7 +557,7 @@ export default function AnalyticsPage({
                     open: true,
                     title: "Device Breakdown",
                     content:
-                      "This pie chart shows the distribution of devices your customers use to view your menu. The percentages displayed on each slice indicate the proportion of mobile, desktop, and tablet users. This information is crucial for optimizing your menu design - if most users are on mobile, ensure your menu is mobile-friendly with large touch targets and readable text. The legend on the right shows exact numbers for each device type.",
+                      "Distribution of devices used to view your menu.\n\n📊 Chart Elements:\n• Pie slices = device type percentage\n• Right panel = counts and percentages",
                   })
                 }
                 className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
@@ -627,7 +646,7 @@ export default function AnalyticsPage({
                     open: true,
                     title: "Category Performance",
                     content:
-                      "This pie chart breaks down which menu categories are getting the most attention from customers. Each slice represents a category (e.g., Appetizers, Main Courses, Desserts) with percentages showing their share of total views. Use this data to understand customer preferences and organize your menu accordingly. Categories with higher engagement might deserve more prominent placement or expanded offerings.",
+                      "Which menu categories get the most customer attention.\n\n📊 Chart Elements:\n• Pie slices = category view percentage\n• Right panel = view counts",
                   })
                 }
                 className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
@@ -720,7 +739,7 @@ export default function AnalyticsPage({
                   open: true,
                   title: "Peak Viewing Hours",
                   content:
-                    "This bar chart shows which hours of the day your menu gets the most views, based on today's data. Each bar represents an hour (in 24-hour format), with the height and number indicating view count. Identifying peak hours helps you understand when customers are most active - perhaps during lunch (11-14) or dinner (18-21) times. Use this information to time promotions, ensure adequate staffing, or schedule menu updates during off-peak hours.",
+                    "Hourly menu view distribution for today.\n\n📊 Chart Elements:\n• Each bar = one hour (24-hour format)\n• Bar height + number = view count",
                 })
               }
               className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
@@ -808,7 +827,7 @@ export default function AnalyticsPage({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{helpDialog.title}</DialogTitle>
-            <DialogDescription className="text-sm leading-relaxed pt-2">
+            <DialogDescription className="text-sm leading-relaxed pt-2 whitespace-pre-line">
               {helpDialog.content}
             </DialogDescription>
           </DialogHeader>

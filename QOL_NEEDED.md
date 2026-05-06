@@ -2,10 +2,41 @@
 
 ## UI/UX Improvements
 - [] Test app and improve UX
-- [] Add sample data for analytics
-    - [] Test 7d, 30d and all time
-- [] Test data gathering
-    - [] Check if IP is remembered and saved
+    - [] Manual test
+    - [] Automated tests
+- [✅] Add sample data for analytics
+    - [✅] Test 7d, 30d and all time
+- [✅] Test data gathering
+    - [✅] Check if IP is remembered and saved
+- [] Fix "?" content for analytics page
+    - Make it more friendly and not AI-coded
+
+## Analytics Scalability Fixes
+- [✅] Move analytics.device_ids to a separate table
+- [✅] Move analytics.item_clicks to a separate table
+- [✅] Move analytics.category_views to a separate table
+- [✅] Separate analytics.device_breakdown into separate columns
+- [✅] Implement atomic db operations
+    - [✅] analytics.menu_views
+    - [✅] analytics.unique_visitors
+    - [✅] analytics.mobile_views
+    - [✅] analytics.desktop_views
+    - [✅] analytics.tablet_views
+- [✅] Add "Today" button on analytics page
+- [✅] Batch events server-side to avoid excess db calls
+
+- [✅] Aggregate analytics daily into a new table
+    - Add cron job on Supabase Dashboard to aggregate analytics (12:01am daily)
+    - Test functionality
+- [] Update colors on analytics page charts
+- [] Check QR for analytics
+    - If there are still analytics, delete it/clean up
+- [] Add possible "tutorial" for new menu viewers
+    - To click on items to see details
+- [] Sort documentation
+
+## Others
+- [] Check for other scalability issues
 
 ## Others
 - [] Compile studies correlating data gathering and higher profit margins
