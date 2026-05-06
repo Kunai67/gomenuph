@@ -15,13 +15,17 @@ import Navigation from "./components/Navigation";
 import QRCodeSnippet from "@/components/landing/QRCodeSnippet";
 import TemplateSnippet from "@/components/landing/TemplateSnippet";
 import AnalyticsSnippet from "@/components/landing/AnalyticsSnippet";
+import StructuredData from "@/components/StructuredData";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-white">
-      <Navigation />
+    <>
+      <StructuredData />
+      <div className="min-h-screen bg-white">
+        <Navigation />
 
-      <section
+        <main>
+          <section
         id="hero-section"
         className="relative overflow-hidden py-20 sm:py-38 bg-cover bg-center bg-no-repeat"
         style={{
@@ -328,6 +332,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+        </main>
 
       <footer className="border-t border-zinc-200 bg-white py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -401,6 +406,7 @@ export default function Home() {
           </div>
         </div>
       </footer>
-    </div>
+      </div>
+    </>
   );
 }
