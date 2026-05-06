@@ -12,7 +12,8 @@ const allowedPaths = [
   "/api/track-menu-view",
   "/api/track-item-click",
   "/api/track-category-view",
-  "/sitemap.xml"
+  "/sitemap.xml",
+  "/robots.txt",
 ];
 
 export async function updateSession(request: NextRequest) {

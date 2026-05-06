@@ -35,7 +35,7 @@ export default function QRCodeSnippet() {
         style={{ backgroundColor: bgColor }}
       >
         <QRCodeSVG
-          value={typeof window !== "undefined" ? window.location.origin + "/" : "/"}
+          value="https://gomenu.ph"
           size={180}
           fgColor={fgColor}
           bgColor={bgColor}
@@ -57,10 +57,11 @@ export default function QRCodeSnippet() {
       <div className="flex flex-col gap-3 w-full max-w-xs">
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-zinc-700">
+            <label htmlFor="foreground" className="text-xs font-medium text-zinc-700">
               Foreground
             </label>
             <input
+              id="foreground"
               type="color"
               value={fgColor}
               onChange={(e) => setFgColor(e.target.value)}
@@ -68,10 +69,11 @@ export default function QRCodeSnippet() {
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-zinc-700">
+            <label htmlFor="background" className="text-xs font-medium text-zinc-700">
               Background
             </label>
             <input
+              id="background"
               type="color"
               value={bgColor}
               onChange={(e) => setBgColor(e.target.value)}
