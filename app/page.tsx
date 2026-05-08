@@ -14,6 +14,7 @@ import { ContainerTextFlip } from "@/components/ui/container-text-flip";
 import Navigation from "./components/Navigation";
 import StructuredData from "@/components/StructuredData";
 import Image from "next/image";
+import { motion } from "framer-motion";
 
 const QRCodeSnippet = dynamic(
   () => import("@/components/landing/QRCodeSnippet"),
@@ -89,8 +90,8 @@ export default function Home() {
                   </span>
                 </h1>
                 <p className="mx-auto mt-6 max-w-2xl text-lg text-white/90">
-                  Serve your customers better and make data-driven decisions
-                  through QR code digital menus, without breaking the bank.
+                  Improve your business and make data-driven decisions through
+                  QR code digital menus with analytics.
                 </p>
                 <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center">
                   <Link
@@ -113,7 +114,12 @@ export default function Home() {
           <section id="features" className="py-20 bg-zinc-50">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
-                <div>
+                <motion.div
+                  initial={{ opacity: 0, x: -50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
+                >
                   <div className="inline-flex items-center justify-center rounded-lg bg-(--brand-green) p-3 mb-6">
                     <QrCode className="h-8 w-8 text-white" />
                   </div>
@@ -151,10 +157,15 @@ export default function Home() {
                       </span>
                     </li>
                   </ul>
-                </div>
-                <div>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, x: 50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
+                >
                   <QRCodeSnippet />
-                </div>
+                </motion.div>
               </div>
             </div>
           </section>
@@ -162,19 +173,32 @@ export default function Home() {
           <section className="py-20 bg-white">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
-                <div className="order-2 lg:order-1">
+                <motion.div
+                  className="order-2 lg:order-1"
+                  initial={{ opacity: 0, x: -50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
+                >
                   <TemplateSnippet />
-                </div>
-                <div className="order-1 lg:order-2">
+                </motion.div>
+                <motion.div
+                  className="order-1 lg:order-2"
+                  initial={{ opacity: 0, x: 50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
+                >
                   <div className="inline-flex items-center justify-center rounded-lg bg-(--brand-green) p-3 mb-6">
                     <Palette className="h-8 w-8 text-white" />
                   </div>
                   <h2 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
-                    Beautiful Templates
+                    Pre-Designed Templates
                   </h2>
                   <p className="mt-4 text-lg text-zinc-600">
                     Choose from pre-designed templates to showcase your menu in
-                    the best light. Switch between them in an instant.
+                    the color scheme that you prefer. Switch between them in an
+                    instant. Or request for custom menu integration.
                   </p>
                   <ul className="mt-6 space-y-3">
                     <li className="flex items-start gap-3">
@@ -202,7 +226,7 @@ export default function Home() {
                       </span>
                     </li>
                   </ul>
-                </div>
+                </motion.div>
               </div>
             </div>
           </section>
@@ -210,7 +234,12 @@ export default function Home() {
           <section className="py-20 bg-zinc-50">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
-                <div>
+                <motion.div
+                  initial={{ opacity: 0, x: -50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
+                >
                   <div className="inline-flex items-center justify-center rounded-lg bg-(--brand-green) p-3 mb-6">
                     <BarChart3 className="h-8 w-8 text-white" />
                   </div>
@@ -248,10 +277,15 @@ export default function Home() {
                       </span>
                     </li>
                   </ul>
-                </div>
-                <div>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, x: 50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
+                >
                   <AnalyticsSnippet />
-                </div>
+                </motion.div>
               </div>
             </div>
           </section>
@@ -265,14 +299,24 @@ export default function Home() {
                 <p className="mt-4 text-lg text-white/90">
                   Join Filipino restaurants and cafes already using GoMenu
                 </p>
-                <div className="mt-10">
+                <motion.div
+                  className="mt-10"
+                  animate={{
+                    scale: [1, 1.1, 1],
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                >
                   <Link
                     href="/auth/login"
-                    className="rounded-lg bg-white px-8 py-3 text-base font-semibold text-(--brand-green) hover:bg-zinc-100 transition"
+                    className="rounded-lg bg-white px-8 py-3 text-base font-semibold text-(--brand-green) hover:bg-zinc-100 transition inline-block"
                   >
-                    Start Your Free Trial
+                    Get Started Free
                   </Link>
-                </div>
+                </motion.div>
               </div>
             </div>
           </section>
@@ -422,7 +466,7 @@ export default function Home() {
                 <ul className="mt-4 space-y-2">
                   <li>
                     <Link
-                      href="#"
+                      href="/privacy"
                       className="text-sm text-zinc-600 hover:text-(--brand-green)"
                     >
                       Privacy
@@ -430,7 +474,7 @@ export default function Home() {
                   </li>
                   <li>
                     <Link
-                      href="#"
+                      href="/terms"
                       className="text-sm text-zinc-600 hover:text-(--brand-green)"
                     >
                       Terms

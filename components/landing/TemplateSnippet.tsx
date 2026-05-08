@@ -60,7 +60,9 @@ const sampleMenu = {
 };
 
 export default function TemplateSnippet() {
-  const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
+  const [selectedTemplate, setSelectedTemplate] = useState(
+    templates[templates.length - 1],
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -133,7 +135,7 @@ export default function TemplateSnippet() {
             onClick={() => setSelectedTemplate(template)}
             className={`px-3 py-1.5 text-xs font-medium rounded-full transition-all ${
               selectedTemplate.id === template.id
-                ? "ring-2 ring-offset-2 scale-105"
+                ? "ring-(--brand-green) ring-2 ring-offset-2 scale-105"
                 : "hover:scale-105"
             }`}
             style={{
