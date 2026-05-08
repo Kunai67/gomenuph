@@ -4,10 +4,12 @@
 
 - [✅] Update landing page content
   - [✅] Add images on "Fast to Update, Fast to Deliver"
-  - [] Add great looking demo menu and analytics
+  - [✅] Add great looking demo menu
+  - [] Add sample analytics page
 - [] Create onboarding page
   - Customizable per cafe
   - Single-use onboarding code
+  - Welcome to GoMenu, we're happy to have you!
 
 ## Testing & Quality
 

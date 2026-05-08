@@ -203,11 +203,17 @@ export default function MenuPage({
 
   if (CustomTemplate) {
     return (
-      <CustomTemplate
-        items={items}
-        categories={categories}
-        settings={settings}
-      />
+      <Suspense fallback={null}>
+        <CustomTemplate
+          items={items}
+          categories={categories}
+          settings={settings}
+          onItemClick={handleItemClick}
+          selectedItem={selectedItem}
+          onCloseModal={() => setSelectedItem(null)}
+          ItemDetailModal={ItemDetailModal}
+        />
+      </Suspense>
     );
   }
 

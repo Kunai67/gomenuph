@@ -1,78 +1,117 @@
-import React from 'react';
-import { MenuItem, Category, CafeSettings } from '../../app/lib/types';
+import React from "react";
+import { MenuItem, Category, CafeSettings } from "../../app/lib/types";
+import Image from "next/image";
+import { MenuTemplateProps } from "./index";
 
 interface MenuSectionProps {
   title: string;
-  items: Array<{ name: string; price: string; description?: string }>;
+  items: Array<{ name: string; price: string; description?: string; originalItem: MenuItem }>;
+  onItemClick: (item: MenuItem) => void;
 }
 
-const MenuSection = ({ title, items }: MenuSectionProps) => (
+const MenuSection = ({ title, items, onItemClick }: MenuSectionProps) => (
   <div className="mb-8">
-    <h3 className="text-2xl font-bold mb-4 pb-2 border-b-4 border-[#1c32c7] text-[#1c32c7] uppercase tracking-wide">
+    <h3 className="text-[19px] md:text-[22px] lg:text-[24px] font-bold mb-4 pb-2 border-b-4 border-[#1c32c7] text-[#1c32c7] uppercase tracking-wide">
       {title}
     </h3>
     <ul className="space-y-3">
       {items.map((item, index) => (
-        <li key={index} className="flex justify-between items-start">
+        <li 
+          key={index} 
+          className="flex justify-between items-start cursor-pointer hover:bg-[#1c32c7]/5 p-2 -mx-2 rounded transition"
+          onClick={() => onItemClick(item.originalItem)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onItemClick(item.originalItem);
+            }
+          }}
+          role="button"
+          tabIndex={0}
+          aria-label={`View details for ${item.name}`}
+        >
           <div className="flex-1">
-            <span className="text-[#1c32c7] font-bold uppercase text-base block">
+            <span className="text-[14px] md:text-[16px] lg:text-[18px] text-[#1c32c7] font-bold uppercase block">
               {item.name}
             </span>
             {item.description && (
-              <span className="text-[#1c32c7] text-xs block mt-0.5 opacity-80 uppercase leading-tight">
+              <span className="text-[8px] md:text-[9px] lg:text-[10px] text-[#1c32c7] block mt-0.5 opacity-80 uppercase leading-tight">
                 {item.description}
               </span>
             )}
           </div>
-          <span className="font-bold text-[#1c32c7] ml-4 text-base">{item.price}</span>
+          <span className="font-bold text-[#1c32c7] ml-4 text-[14px] md:text-[16px] lg:text-[18px]">
+            {item.price}
+          </span>
         </li>
       ))}
     </ul>
   </div>
 );
 
-interface Template2Props {
-  items: MenuItem[];
-  categories: Category[];
-  settings: CafeSettings;
-}
+export default function Template2({
+  items,
+  categories,
+  settings,
+  onItemClick = () => {},
+  selectedItem,
+  onCloseModal = () => {},
+  ItemDetailModal,
+}: MenuTemplateProps) {
 
-export default function Template2({ items, categories, settings }: Template2Props) {
-  const groupedByCategory = categories.reduce((acc, category) => {
-    const categoryItems = items
-      .filter(item => item.categoryId === category.id)
-      .map(item => ({
-        name: item.name,
-        price: `${settings.currency}${item.price.toFixed(2)}`,
-        description: item.description || undefined,
-      }));
-    
-    if (categoryItems.length > 0) {
-      acc[category.name] = categoryItems;
-    }
-    return acc;
-  }, {} as Record<string, Array<{ name: string; price: string; description?: string }>>);
+  const groupedByCategory = categories.reduce(
+    (acc, category) => {
+      const categoryItems = items
+        .filter((item) => item.categoryId === category.id)
+        .map((item) => ({
+          name: item.name,
+          price: `${settings.currency}${item.price.toFixed(2)}`,
+          description: item.description || undefined,
+          originalItem: item,
+        }));
+
+      if (categoryItems.length > 0) {
+        acc[category.name] = categoryItems;
+      }
+      return acc;
+    },
+    {} as Record<
+      string,
+      Array<{ name: string; price: string; description?: string; originalItem: MenuItem }>
+    >,
+  );
 
   const categoryNames = Object.keys(groupedByCategory);
-  const leftColumnCategories = categoryNames.slice(0, Math.ceil(categoryNames.length / 2));
-  const rightColumnCategories = categoryNames.slice(Math.ceil(categoryNames.length / 2));
+  const leftColumnCategories = categoryNames.slice(
+    0,
+    Math.ceil(categoryNames.length / 2),
+  );
+  const rightColumnCategories = categoryNames.slice(
+    Math.ceil(categoryNames.length / 2),
+  );
 
   return (
-    <div className="min-h-screen bg-[#fff9ea] p-6 md:p-12" style={{ fontFamily: 'Aileron, sans-serif' }}>
+    <div
+      className="min-h-screen bg-gray-100 flex items-center justify-center p-4 md:p-8"
+      style={{ fontFamily: "Aileron, sans-serif" }}
+    >
       <style jsx global>{`
-        @import url('https://fonts.cdnfonts.com/css/aileron');
+        @import url("https://fonts.cdnfonts.com/css/aileron");
       `}</style>
-      
-      <div className="max-w-6xl mx-auto">
+
+      <div
+        className="bg-[#fff9ea] w-full max-w-[794px] mx-auto p-8 md:p-12 lg:p-16 relative"
+        style={{ aspectRatio: "210 / 297" }}
+      >
         {/* Header */}
-        <header className="mb-12 flex justify-between items-start">
+        <header className="mb-6 md:mb-12 flex justify-between items-start flex-col sm:flex-row">
           <div className="flex-1">
-            <h1 className="text-[120px] md:text-[160px] font-black leading-[0.85] text-[#1c32c7] uppercase tracking-tight">
+            <h1 className="text-[80px] xxs:text-[96px] xs:text-[124px] md:text-[140px] lg:text-[160px] letter-spacing-[-5px] font-black leading-[0.85] text-[#1c32c7] uppercase tracking-tight">
               MENU
             </h1>
           </div>
-          <div className="text-right">
-            <p className="text-xl md:text-2xl font-bold text-[#1c32c7] italic leading-tight">
+          <div className="text-right mt-2">
+            <p className="text-[20px] md:text-[24px] lg:text-[26px] font-bold text-[#1c32c7] italic leading-tight">
               {settings.name}
             </p>
             {settings.tagline && (
@@ -80,34 +119,6 @@ export default function Template2({ items, categories, settings }: Template2Prop
                 {settings.tagline}
               </p>
             )}
-            {/* Coffee cup illustration */}
-            <div className="mt-4 flex justify-end">
-              <svg width="140" height="140" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <g>
-                  {/* Saucer */}
-                  <ellipse cx="70" cy="115" rx="50" ry="8" fill="#1c32c7" opacity="0.3"/>
-                  <path d="M 25 115 L 20 120 L 120 120 L 115 115 Z" fill="#1c32c7" opacity="0.2"/>
-                  
-                  {/* Cup body */}
-                  <path d="M 40 50 L 35 100 L 105 100 L 100 50 Z" fill="none" stroke="#1c32c7" strokeWidth="3"/>
-                  
-                  {/* Coffee inside */}
-                  <path d="M 42 60 L 38 95 L 102 95 L 98 60 Z" fill="#1c32c7"/>
-                  
-                  {/* Cup handle */}
-                  <path d="M 100 65 Q 125 65 125 80 Q 125 95 100 95" fill="none" stroke="#1c32c7" strokeWidth="3"/>
-                  
-                  {/* Steam */}
-                  <path d="M 50 45 Q 48 35 50 25" fill="none" stroke="#1c32c7" strokeWidth="2.5" strokeLinecap="round"/>
-                  <path d="M 65 40 Q 67 30 65 20" fill="none" stroke="#1c32c7" strokeWidth="2.5" strokeLinecap="round"/>
-                  <path d="M 80 45 Q 78 35 80 25" fill="none" stroke="#1c32c7" strokeWidth="2.5" strokeLinecap="round"/>
-                  
-                  {/* Decorative waves on cup */}
-                  <path d="M 45 70 Q 55 73 65 70 Q 75 67 85 70 Q 95 73 100 70" fill="none" stroke="#fff9ea" strokeWidth="2" strokeLinecap="round"/>
-                  <path d="M 43 80 Q 53 83 63 80 Q 73 77 83 80 Q 93 83 98 80" fill="none" stroke="#fff9ea" strokeWidth="2" strokeLinecap="round"/>
-                </g>
-              </svg>
-            </div>
           </div>
         </header>
 
@@ -115,66 +126,69 @@ export default function Template2({ items, categories, settings }: Template2Prop
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-0">
           {/* Left Column */}
           <div>
-            {leftColumnCategories.map(categoryName => (
+            {leftColumnCategories.map((categoryName) => (
               <MenuSection
                 key={categoryName}
                 title={categoryName}
                 items={groupedByCategory[categoryName]}
+                onItemClick={onItemClick}
               />
             ))}
-            
-            {/* Large coffee cup illustration - left side */}
-            <div className="my-8 flex items-center justify-start md:justify-center">
-              <svg width="280" height="320" viewBox="0 0 280 320" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <g>
-                  {/* Large cup body */}
-                  <path d="M 60 80 L 40 240 L 200 240 L 180 80 Z" fill="none" stroke="#1c32c7" strokeWidth="4"/>
-                  
-                  {/* Coffee fill */}
-                  <path d="M 65 100 L 48 230 L 192 230 L 175 100 Z" fill="#1c32c7"/>
-                  
-                  {/* Cup sleeve/band */}
-                  <rect x="50" y="140" width="140" height="40" fill="#1c32c7" opacity="0.9"/>
-                  <path d="M 55 145 Q 75 148 95 145 Q 115 142 135 145 Q 155 148 175 145" fill="none" stroke="#fff9ea" strokeWidth="2.5" strokeLinecap="round"/>
-                  <path d="M 55 155 Q 75 158 95 155 Q 115 152 135 155 Q 155 158 175 155" fill="none" stroke="#fff9ea" strokeWidth="2.5" strokeLinecap="round"/>
-                  <path d="M 55 165 Q 75 168 95 165 Q 115 162 135 165 Q 155 168 175 165" fill="none" stroke="#fff9ea" strokeWidth="2.5" strokeLinecap="round"/>
-                  <path d="M 55 175 Q 75 178 95 175 Q 115 172 135 175 Q 155 178 175 175" fill="none" stroke="#fff9ea" strokeWidth="2.5" strokeLinecap="round"/>
-                  
-                  {/* Handle */}
-                  <path d="M 180 120 Q 220 120 220 160 Q 220 200 180 200" fill="none" stroke="#1c32c7" strokeWidth="5" strokeLinecap="round"/>
-                  
-                  {/* Steam lines */}
-                  <path d="M 80 70 Q 75 50 80 30" fill="none" stroke="#1c32c7" strokeWidth="3.5" strokeLinecap="round"/>
-                  <path d="M 110 65 Q 115 45 110 25" fill="none" stroke="#1c32c7" strokeWidth="3.5" strokeLinecap="round"/>
-                  <path d="M 140 70 Q 135 50 140 30" fill="none" stroke="#1c32c7" strokeWidth="3.5" strokeLinecap="round"/>
-                  
-                  {/* Saucer */}
-                  <ellipse cx="120" cy="250" rx="90" ry="15" fill="none" stroke="#1c32c7" strokeWidth="4"/>
-                  <path d="M 35 250 L 25 265 L 215 265 L 205 250" fill="none" stroke="#1c32c7" strokeWidth="4"/>
-                </g>
-              </svg>
-            </div>
           </div>
 
           {/* Right Column */}
           <div>
-            {rightColumnCategories.map(categoryName => (
+            <div className="flex justify-center z-10 absolute top-14 right-0 sm:right-[10%] md:top-0 md:right-0 md:-mt-32 md:relative">
+              <Image
+                src="/menu-templates/Template2/1.png"
+                alt="Template2 Mascot 1"
+                width={600}
+                height={400}
+                className="w-24 xxs:w-36 xs:w-40 :w-36 md:w-44 h-auto"
+              />
+            </div>
+            {rightColumnCategories.map((categoryName) => (
               <MenuSection
                 key={categoryName}
                 title={categoryName}
                 items={groupedByCategory[categoryName]}
+                onItemClick={onItemClick}
               />
             ))}
+            <div className="flex items-center justify-center sm:justify-end relative z-10 -mt-8 -mr-10">
+              <Image
+                src="/menu-templates/Template2/3.png"
+                alt="Template2 Mascot 3"
+                width={600}
+                height={400}
+                className="w-16 sm:w-20 md:w-28 h-auto aspect-square transform-[scaleX(-1)]"
+              />
+              <Image
+                src="/menu-templates/Template2/2.png"
+                alt="Template2 Mascot 2"
+                width={600}
+                height={400}
+                className="w-24 sm:w-32 md:w-44 aspect-square"
+              />
+            </div>
           </div>
         </div>
 
         {/* Footer */}
-        <footer className="mt-12 pt-6 border-t-2 border-[#1c32c7] text-center">
+        <footer className="mt-4 sm:mt-12 pt-6 border-t-2 border-[#1c32c7] text-center">
           <p className="text-sm font-bold text-[#1c32c7] uppercase tracking-wide">
-            {settings.tagline || 'Enjoy our selection of coffee & desserts'}
+            {settings.tagline || settings.name}
           </p>
         </footer>
       </div>
+
+      {selectedItem && settings && ItemDetailModal && (
+        <ItemDetailModal
+          item={selectedItem}
+          currency={settings.currency}
+          onClose={onCloseModal}
+        />
+      )}
     </div>
   );
 }
