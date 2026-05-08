@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
@@ -13,8 +14,10 @@ import {
 import { ContainerTextFlip } from "@/components/ui/container-text-flip";
 import Navigation from "./components/Navigation";
 import StructuredData from "@/components/StructuredData";
+import ContactFormDialog from "@/components/ContactFormDialog";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { IPhoneMockup } from "@/components/ui/iphone-mockup";
 
 const QRCodeSnippet = dynamic(
   () => import("@/components/landing/QRCodeSnippet"),
@@ -53,6 +56,8 @@ const AnalyticsSnippet = dynamic(
 );
 
 export default function Home() {
+  const [dialogOpen, setDialogOpen] = useState(false);
+
   return (
     <>
       <StructuredData />
@@ -94,12 +99,12 @@ export default function Home() {
                   QR code digital menus with analytics.
                 </p>
                 <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center">
-                  <Link
-                    href="/auth/login"
+                  <button
+                    onClick={() => setDialogOpen(true)}
                     className="rounded-lg bg-(--brand-green) px-8 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition"
                   >
                     Get Started Free
-                  </Link>
+                  </button>
                   <Link
                     href="/pricing"
                     className="rounded-lg border-2 border-white px-8 py-3 text-base font-semibold text-white hover:bg-white/10 transition"
@@ -302,7 +307,7 @@ export default function Home() {
                 <motion.div
                   className="mt-10"
                   animate={{
-                    scale: [1, 1.1, 1],
+                    scale: [1, 1.025, 1],
                   }}
                   transition={{
                     duration: 2,
@@ -310,12 +315,12 @@ export default function Home() {
                     ease: "easeInOut",
                   }}
                 >
-                  <Link
-                    href="/auth/login"
+                  <button
+                    onClick={() => setDialogOpen(true)}
                     className="rounded-lg bg-white px-8 py-3 text-base font-semibold text-(--brand-green) hover:bg-zinc-100 transition inline-block"
                   >
                     Get Started Free
-                  </Link>
+                  </button>
                 </motion.div>
               </div>
             </div>
@@ -373,43 +378,81 @@ export default function Home() {
               </p>
             </div> */}
 
-                <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm hover:shadow-md transition">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-(--brand-green)">
-                    <Zap className="h-6 w-6 text-white" />
+                <div className="rounded-2xl overflow-hidden border border-zinc-200 bg-white shadow-sm hover:shadow-md transition">
+                  <div>
+                    <Image
+                      src="/feature-dashboard-opt.png"
+                      alt="Dashboard interface showing real-time menu updates"
+                      width={800}
+                      height={500}
+                      className="w-full h-auto"
+                    />
                   </div>
-                  <h3 className="mt-6 text-xl font-semibold text-zinc-900">
-                    Real-Time Updates
-                  </h3>
-                  <p className="mt-2 text-zinc-600">
-                    Update your menu instantly. Changes appear immediately on
-                    all customer devices. No reprinting needed.
-                  </p>
+                  <div className="p-8">
+                    <div className="flex gap-2 items-center">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-md bg-(--brand-green)">
+                        <Zap className="h-4 w-4 text-white" />
+                      </div>
+                      <h3 className="text-xl font-semibold text-zinc-900">
+                        Real-Time Updates
+                      </h3>
+                    </div>
+                    <p className="mt-2 text-zinc-600">
+                      Update your menu instantly. Changes appear immediately on
+                      all customer devices. No reprinting needed.
+                    </p>
+                  </div>
                 </div>
 
-                <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm hover:shadow-md transition">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-(--brand-green)">
-                    <Smartphone className="h-6 w-6 text-white" />
+                <div className="rounded-2xl overflow-hidden border border-zinc-200 bg-white shadow-sm hover:shadow-md transition">
+                  <div className="flex justify-center from-zinc-50 to-white overflow-hidden">
+                    <div className="w-full aspect-800/414 overflow-hidden pt-2">
+                      <IPhoneMockup
+                        imageSrc="/feature-mobile-view-opt.png"
+                        alt="Mobile menu view on iPhone"
+                      />
+                    </div>
                   </div>
-                  <h3 className="mt-6 text-xl font-semibold text-zinc-900">
-                    Mobile Optimized
-                  </h3>
-                  <p className="mt-2 text-zinc-600">
-                    Perfect viewing experience on any device. Fast loading and
-                    smooth scrolling for your customers.
-                  </p>
+                  <div className="p-8">
+                    <div className="flex gap-2 items-center">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-md bg-(--brand-green)">
+                        <Smartphone className="h-4 w-4 text-white" />
+                      </div>
+                      <h3 className="text-xl font-semibold text-zinc-900">
+                        Mobile Optimized
+                      </h3>
+                    </div>
+                    <p className="mt-2 text-zinc-600">
+                      Perfect viewing experience on any device. Fast loading and
+                      smooth scrolling for your customers.
+                    </p>
+                  </div>
                 </div>
 
-                <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm hover:shadow-md transition">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-(--brand-green)">
-                    <Store className="h-6 w-6 text-white" />
+                <div className="rounded-2xl overflow-hidden border border-zinc-200 bg-white shadow-sm hover:shadow-md transition">
+                  <div className="aspect-800/414">
+                    <Image
+                      src="/feature-multi-venue-opt.png"
+                      alt="Multi-venue management interface"
+                      width={800}
+                      height={500}
+                      className="w-full h-auto"
+                    />
                   </div>
-                  <h3 className="mt-6 text-xl font-semibold text-zinc-900">
-                    Multiple Venues
-                  </h3>
-                  <p className="mt-2 text-zinc-600">
-                    Support for multiple venues. Each venue has its own menu and
-                    settings. No confusion or item mix-up.
-                  </p>
+                  <div className="p-8">
+                    <div className="flex gap-2 items-center">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-md bg-(--brand-green)">
+                        <Store className="h-4 w-4 text-white" />
+                      </div>
+                      <h3 className="text-xl font-semibold text-zinc-900">
+                        Multiple Venues
+                      </h3>
+                    </div>
+                    <p className="mt-2 text-zinc-600">
+                      Support for multiple venues. Each venue has its own menu
+                      and settings. No confusion or item mix-up.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -490,6 +533,12 @@ export default function Home() {
             </div>
           </div>
         </footer>
+
+        <ContactFormDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          defaultPlan="Starter"
+        />
       </div>
     </>
   );
