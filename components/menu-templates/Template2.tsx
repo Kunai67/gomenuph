@@ -1,7 +1,11 @@
-import React from "react";
+"use client";
+
+import React, { lazy, Suspense } from "react";
 import { MenuItem, Category, CafeSettings } from "../../app/lib/types";
 import Image from "next/image";
 import { MenuTemplateProps } from "./index";
+
+const Template2Modal = lazy(() => import("./Template2Modal"));
 
 interface MenuSectionProps {
   title: string;
@@ -18,7 +22,7 @@ const MenuSection = ({ title, items, onItemClick }: MenuSectionProps) => (
       {items.map((item, index) => (
         <li 
           key={index} 
-          className="flex justify-between items-start cursor-pointer hover:bg-[#1c32c7]/5 p-2 -mx-2 rounded transition"
+          className="flex justify-between items-start cursor-pointer hover:bg-[#1c32c7]/5 p-2 -mx-2 rounded transition focus:outline-none focus:bg-[#1c32c7]/10 focus:ring-1 focus:ring-[#1c32c7]/30"
           onClick={() => onItemClick(item.originalItem)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -56,7 +60,6 @@ export default function Template2({
   onItemClick = () => {},
   selectedItem,
   onCloseModal = () => {},
-  ItemDetailModal,
 }: MenuTemplateProps) {
 
   const groupedByCategory = categories.reduce(
@@ -182,12 +185,14 @@ export default function Template2({
         </footer>
       </div>
 
-      {selectedItem && settings && ItemDetailModal && (
-        <ItemDetailModal
-          item={selectedItem}
-          currency={settings.currency}
-          onClose={onCloseModal}
-        />
+      {selectedItem && settings && (
+        <Suspense fallback={null}>
+          <Template2Modal
+            item={selectedItem}
+            currency={settings.currency}
+            onClose={onCloseModal}
+          />
+        </Suspense>
       )}
     </div>
   );

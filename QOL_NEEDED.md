@@ -6,6 +6,8 @@
   - [✅] Add images on "Fast to Update, Fast to Deliver"
   - [✅] Add great looking demo menu
   - [] Add sample analytics page
+  - [] Add link to menu demo on landing page
+  - [] Add link to analytics demo on landing page
 - [] Create onboarding page
   - Customizable per cafe
   - Single-use onboarding code
@@ -40,6 +42,11 @@
 
 ## Others
 
+- [] Add cafe colors to dashboard
+- [] Add demo as call to action
+- [] Add address and contact details on landing page footer
+- [] Add "badge" on top to notify new users that the items are clickable on the menu
+  - Make sure this is themed as well
 - [] Update colors on analytics page charts
 - [] Add possible "tutorial" for new menu viewers
   - To click on items to see details
