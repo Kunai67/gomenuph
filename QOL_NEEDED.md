@@ -5,9 +5,9 @@
 - [✅] Update landing page content
   - [✅] Add images on "Fast to Update, Fast to Deliver"
   - [✅] Add great looking demo menu
-  - [] Add sample analytics page
-  - [] Add link to menu demo on landing page
-  - [] Add link to analytics demo on landing page
+  - [✅] Add sample analytics page
+  - [✅] Add link to menu demo on landing page
+  - [✅] Add link to analytics demo on landing page
 - [] Create onboarding page
   - Customizable per cafe
   - Single-use onboarding code

@@ -457,6 +457,33 @@ export default function Home() {
               </div>
             </div>
           </section>
+
+          <section className="bg-zinc-900 py-20">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="text-center">
+                <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                  Still not convinced?
+                </h2>
+                <p className="mt-4 text-lg text-white/90">
+                  Try out our interactive demos to see GoMenu in action
+                </p>
+                <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center">
+                  <Link
+                    href="/demo/admin"
+                    className="rounded-lg bg-white px-8 py-3 text-base font-semibold text-zinc-900 hover:bg-zinc-100 transition"
+                  >
+                    Try Full Demo
+                  </Link>
+                  <Link
+                    href="/demo/admin/analytics"
+                    className="rounded-lg border-2 border-white px-8 py-3 text-base font-semibold text-white hover:bg-white/10 transition"
+                  >
+                    View Analytics
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
         </main>
 
         <footer className="border-t border-zinc-200 bg-white py-12">
