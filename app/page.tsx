@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
@@ -13,7 +14,10 @@ import {
 import { ContainerTextFlip } from "@/components/ui/container-text-flip";
 import Navigation from "./components/Navigation";
 import StructuredData from "@/components/StructuredData";
+import ContactFormDialog from "@/components/ContactFormDialog";
 import Image from "next/image";
+import { motion } from "framer-motion";
+import { IPhoneMockup } from "@/components/ui/iphone-mockup";
 
 const QRCodeSnippet = dynamic(
   () => import("@/components/landing/QRCodeSnippet"),
@@ -52,6 +56,8 @@ const AnalyticsSnippet = dynamic(
 );
 
 export default function Home() {
+  const [dialogOpen, setDialogOpen] = useState(false);
+
   return (
     <>
       <StructuredData />
@@ -89,16 +95,16 @@ export default function Home() {
                   </span>
                 </h1>
                 <p className="mx-auto mt-6 max-w-2xl text-lg text-white/90">
-                  Serve your customers better and make data-driven decisions
-                  through QR code digital menus, without breaking the bank.
+                  Improve your business and make data-driven decisions through
+                  QR code digital menus with analytics.
                 </p>
                 <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center">
-                  <Link
-                    href="/auth/login"
+                  <button
+                    onClick={() => setDialogOpen(true)}
                     className="rounded-lg bg-(--brand-green) px-8 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition"
                   >
                     Get Started Free
-                  </Link>
+                  </button>
                   <Link
                     href="/pricing"
                     className="rounded-lg border-2 border-white px-8 py-3 text-base font-semibold text-white hover:bg-white/10 transition"
@@ -113,7 +119,12 @@ export default function Home() {
           <section id="features" className="py-20 bg-zinc-50">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
-                <div>
+                <motion.div
+                  initial={{ opacity: 0, x: -50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
+                >
                   <div className="inline-flex items-center justify-center rounded-lg bg-(--brand-green) p-3 mb-6">
                     <QrCode className="h-8 w-8 text-white" />
                   </div>
@@ -151,10 +162,15 @@ export default function Home() {
                       </span>
                     </li>
                   </ul>
-                </div>
-                <div>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, x: 50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
+                >
                   <QRCodeSnippet />
-                </div>
+                </motion.div>
               </div>
             </div>
           </section>
@@ -162,19 +178,32 @@ export default function Home() {
           <section className="py-20 bg-white">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
-                <div className="order-2 lg:order-1">
+                <motion.div
+                  className="order-2 lg:order-1"
+                  initial={{ opacity: 0, x: -50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
+                >
                   <TemplateSnippet />
-                </div>
-                <div className="order-1 lg:order-2">
+                </motion.div>
+                <motion.div
+                  className="order-1 lg:order-2"
+                  initial={{ opacity: 0, x: 50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
+                >
                   <div className="inline-flex items-center justify-center rounded-lg bg-(--brand-green) p-3 mb-6">
                     <Palette className="h-8 w-8 text-white" />
                   </div>
                   <h2 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
-                    Beautiful Templates
+                    Pre-Designed Templates
                   </h2>
                   <p className="mt-4 text-lg text-zinc-600">
                     Choose from pre-designed templates to showcase your menu in
-                    the best light. Switch between them in an instant.
+                    the color scheme that you prefer. Switch between them in an
+                    instant. Or request for custom menu integration.
                   </p>
                   <ul className="mt-6 space-y-3">
                     <li className="flex items-start gap-3">
@@ -202,7 +231,7 @@ export default function Home() {
                       </span>
                     </li>
                   </ul>
-                </div>
+                </motion.div>
               </div>
             </div>
           </section>
@@ -210,7 +239,12 @@ export default function Home() {
           <section className="py-20 bg-zinc-50">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
-                <div>
+                <motion.div
+                  initial={{ opacity: 0, x: -50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
+                >
                   <div className="inline-flex items-center justify-center rounded-lg bg-(--brand-green) p-3 mb-6">
                     <BarChart3 className="h-8 w-8 text-white" />
                   </div>
@@ -248,10 +282,15 @@ export default function Home() {
                       </span>
                     </li>
                   </ul>
-                </div>
-                <div>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, x: 50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
+                >
                   <AnalyticsSnippet />
-                </div>
+                </motion.div>
               </div>
             </div>
           </section>
@@ -265,14 +304,24 @@ export default function Home() {
                 <p className="mt-4 text-lg text-white/90">
                   Join Filipino restaurants and cafes already using GoMenu
                 </p>
-                <div className="mt-10">
-                  <Link
-                    href="/auth/login"
-                    className="rounded-lg bg-white px-8 py-3 text-base font-semibold text-(--brand-green) hover:bg-zinc-100 transition"
+                <motion.div
+                  className="mt-10"
+                  animate={{
+                    scale: [1, 1.025, 1],
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                >
+                  <button
+                    onClick={() => setDialogOpen(true)}
+                    className="rounded-lg bg-white px-8 py-3 text-base font-semibold text-(--brand-green) hover:bg-zinc-100 transition inline-block"
                   >
-                    Start Your Free Trial
-                  </Link>
-                </div>
+                    Get Started Free
+                  </button>
+                </motion.div>
               </div>
             </div>
           </section>
@@ -329,43 +378,108 @@ export default function Home() {
               </p>
             </div> */}
 
-                <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm hover:shadow-md transition">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-(--brand-green)">
-                    <Zap className="h-6 w-6 text-white" />
+                <div className="rounded-2xl overflow-hidden border border-zinc-200 bg-white shadow-sm hover:shadow-md transition">
+                  <div>
+                    <Image
+                      src="/feature-dashboard-opt.png"
+                      alt="Dashboard interface showing real-time menu updates"
+                      width={800}
+                      height={500}
+                      className="w-full h-auto"
+                    />
                   </div>
-                  <h3 className="mt-6 text-xl font-semibold text-zinc-900">
-                    Real-Time Updates
-                  </h3>
-                  <p className="mt-2 text-zinc-600">
-                    Update your menu instantly. Changes appear immediately on
-                    all customer devices. No reprinting needed.
-                  </p>
+                  <div className="p-8">
+                    <div className="flex gap-2 items-center">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-md bg-(--brand-green)">
+                        <Zap className="h-4 w-4 text-white" />
+                      </div>
+                      <h3 className="text-xl font-semibold text-zinc-900">
+                        Real-Time Updates
+                      </h3>
+                    </div>
+                    <p className="mt-2 text-zinc-600">
+                      Update your menu instantly. Changes appear immediately on
+                      all customer devices. No reprinting needed.
+                    </p>
+                  </div>
                 </div>
 
-                <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm hover:shadow-md transition">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-(--brand-green)">
-                    <Smartphone className="h-6 w-6 text-white" />
+                <div className="rounded-2xl overflow-hidden border border-zinc-200 bg-white shadow-sm hover:shadow-md transition">
+                  <div className="flex justify-center from-zinc-50 to-white overflow-hidden">
+                    <div className="w-full aspect-800/414 overflow-hidden pt-2">
+                      <IPhoneMockup
+                        imageSrc="/feature-mobile-view-opt.png"
+                        alt="Mobile menu view on iPhone"
+                      />
+                    </div>
                   </div>
-                  <h3 className="mt-6 text-xl font-semibold text-zinc-900">
-                    Mobile Optimized
-                  </h3>
-                  <p className="mt-2 text-zinc-600">
-                    Perfect viewing experience on any device. Fast loading and
-                    smooth scrolling for your customers.
-                  </p>
+                  <div className="p-8">
+                    <div className="flex gap-2 items-center">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-md bg-(--brand-green)">
+                        <Smartphone className="h-4 w-4 text-white" />
+                      </div>
+                      <h3 className="text-xl font-semibold text-zinc-900">
+                        Mobile Optimized
+                      </h3>
+                    </div>
+                    <p className="mt-2 text-zinc-600">
+                      Perfect viewing experience on any device. Fast loading and
+                      smooth scrolling for your customers.
+                    </p>
+                  </div>
                 </div>
 
-                <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm hover:shadow-md transition">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-(--brand-green)">
-                    <Store className="h-6 w-6 text-white" />
+                <div className="rounded-2xl overflow-hidden border border-zinc-200 bg-white shadow-sm hover:shadow-md transition">
+                  <div className="aspect-800/414">
+                    <Image
+                      src="/feature-multi-venue-opt.png"
+                      alt="Multi-venue management interface"
+                      width={800}
+                      height={500}
+                      className="w-full h-auto"
+                    />
                   </div>
-                  <h3 className="mt-6 text-xl font-semibold text-zinc-900">
-                    Multiple Venues
-                  </h3>
-                  <p className="mt-2 text-zinc-600">
-                    Support for multiple venues. Each venue has its own menu and
-                    settings. No confusion or item mix-up.
-                  </p>
+                  <div className="p-8">
+                    <div className="flex gap-2 items-center">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-md bg-(--brand-green)">
+                        <Store className="h-4 w-4 text-white" />
+                      </div>
+                      <h3 className="text-xl font-semibold text-zinc-900">
+                        Multiple Venues
+                      </h3>
+                    </div>
+                    <p className="mt-2 text-zinc-600">
+                      Support for multiple venues. Each venue has its own menu
+                      and settings. No confusion or item mix-up.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="bg-zinc-900 py-20">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="text-center">
+                <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                  Still not convinced?
+                </h2>
+                <p className="mt-4 text-lg text-white/90">
+                  Try out our interactive demos to see GoMenu in action
+                </p>
+                <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center">
+                  <Link
+                    href="/demo/admin"
+                    className="rounded-lg bg-white px-8 py-3 text-base font-semibold text-zinc-900 hover:bg-zinc-100 transition"
+                  >
+                    Try Full Demo
+                  </Link>
+                  <Link
+                    href="/demo/admin/analytics"
+                    className="rounded-lg border-2 border-white px-8 py-3 text-base font-semibold text-white hover:bg-white/10 transition"
+                  >
+                    View Analytics
+                  </Link>
                 </div>
               </div>
             </div>
@@ -422,7 +536,7 @@ export default function Home() {
                 <ul className="mt-4 space-y-2">
                   <li>
                     <Link
-                      href="#"
+                      href="/privacy"
                       className="text-sm text-zinc-600 hover:text-(--brand-green)"
                     >
                       Privacy
@@ -430,7 +544,7 @@ export default function Home() {
                   </li>
                   <li>
                     <Link
-                      href="#"
+                      href="/terms"
                       className="text-sm text-zinc-600 hover:text-(--brand-green)"
                     >
                       Terms
@@ -446,6 +560,12 @@ export default function Home() {
             </div>
           </div>
         </footer>
+
+        <ContactFormDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          defaultPlan="Starter"
+        />
       </div>
     </>
   );

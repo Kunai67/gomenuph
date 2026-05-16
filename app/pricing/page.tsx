@@ -34,7 +34,7 @@ export default function PricingPage() {
             <div className="relative rounded-2xl border-2 border-(--brand-green) bg-white p-8 shadow-lg">
               <div className="absolute -top-4 left-1/2 -translate-x-1/2">
                 <span className="rounded-full bg-(--brand-green) px-4 py-1 text-sm font-semibold text-white">
-                  Most Popular
+                  Recommended
                 </span>
               </div>
               <h3 className="text-xl font-semibold text-zinc-900">Starter</h3>
@@ -42,9 +42,10 @@ export default function PricingPage() {
                 Perfect for small cafes getting started
               </p>
               <div className="mt-6">
-                <span className="text-4xl font-bold text-(--brand-green) block">
-                  FREE
-                </span>
+                <div className="mt-6">
+                  <span className="text-4xl font-bold text-zinc-900">₱499</span>
+                  <span className="text-zinc-600">/month</span>
+                </div>
               </div>
               <ul className="mt-8 space-y-4">
                 <li className="flex items-start gap-3">
@@ -190,13 +191,13 @@ export default function PricingPage() {
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">
-                    Advanced analytics & reports
+                    Customized analytics & reports
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-5 w-5 shrink-0 text-(--brand-green)" />
                   <span className="text-sm text-zinc-600">
-                    Dedicated account manager
+                    Priority Support
                   </span>
                 </li>
               </ul>

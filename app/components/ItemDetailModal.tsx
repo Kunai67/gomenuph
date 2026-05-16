@@ -59,7 +59,7 @@ export default function ItemDetailModal({
         <button
           ref={closeButtonRef}
           onClick={onClose}
-          className="absolute right-3 top-3 z-10 rounded-full bg-black/60 p-1 text-white transition hover:bg-black/80 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black/60"
+          className="absolute right-3 top-3 z-10 rounded-full bg-black/60 p-1 text-white transition hover:bg-black/80 focus:outline-none focus:ring-2 focus:ring-white/40"
           aria-label="Close item details"
         >
           <X size={16} />

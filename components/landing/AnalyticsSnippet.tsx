@@ -9,16 +9,18 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  LabelList,
+  Legend,
 } from "recharts";
 
 const sampleData = [
-  { date: "Mon", views: 45, visitors: 32 },
-  { date: "Tue", views: 52, visitors: 38 },
-  { date: "Wed", views: 61, visitors: 45 },
-  { date: "Thu", views: 58, visitors: 41 },
-  { date: "Fri", views: 73, visitors: 55 },
-  { date: "Sat", views: 89, visitors: 67 },
-  { date: "Sun", views: 78, visitors: 59 },
+  { date: "05-02", menuViews: 45, uniqueVisitors: 32 },
+  { date: "05-03", menuViews: 52, uniqueVisitors: 38 },
+  { date: "05-04", menuViews: 61, uniqueVisitors: 45 },
+  { date: "05-05", menuViews: 58, uniqueVisitors: 41 },
+  { date: "05-06", menuViews: 73, uniqueVisitors: 55 },
+  { date: "05-07", menuViews: 89, uniqueVisitors: 67 },
+  { date: "05-08", menuViews: 78, uniqueVisitors: 59 },
 ];
 
 const topItems = [
@@ -63,9 +65,9 @@ export default function AnalyticsSnippet() {
       <div className="rounded-lg border border-zinc-200 bg-white p-4">
         <div className="flex items-center gap-2 mb-3">
           <TrendingUp size={14} className="text-zinc-700" />
-          <h3 className="text-xs font-semibold text-zinc-900">Weekly Trend</h3>
+          <h3 className="text-xs font-semibold text-zinc-900">Menu Views Over Time</h3>
         </div>
-        <ResponsiveContainer width="100%" height={120}>
+        <ResponsiveContainer width="100%" height={140}>
           <LineChart data={sampleData}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
             <XAxis
@@ -74,7 +76,7 @@ export default function AnalyticsSnippet() {
               stroke="#9ca3af"
               tickLine={false}
             />
-            <YAxis hide />
+            <YAxis tick={{ fontSize: 10 }} stroke="#9ca3af" />
             <Tooltip
               contentStyle={{
                 backgroundColor: "#fff",
@@ -83,20 +85,33 @@ export default function AnalyticsSnippet() {
                 fontSize: "11px",
               }}
             />
+            <Legend wrapperStyle={{ fontSize: "11px" }} />
             <Line
               type="monotone"
-              dataKey="views"
+              dataKey="menuViews"
               stroke="#6366f1"
+              name="Views"
               strokeWidth={2}
-              dot={false}
-            />
+            >
+              <LabelList
+                dataKey="menuViews"
+                position="top"
+                style={{ fontSize: 9, fill: "#6366f1" }}
+              />
+            </Line>
             <Line
               type="monotone"
-              dataKey="visitors"
+              dataKey="uniqueVisitors"
               stroke="#8b5cf6"
+              name="Unique Visitors"
               strokeWidth={2}
-              dot={false}
-            />
+            >
+              <LabelList
+                dataKey="uniqueVisitors"
+                position="top"
+                style={{ fontSize: 9, fill: "#8b5cf6" }}
+              />
+            </Line>
           </LineChart>
         </ResponsiveContainer>
       </div>

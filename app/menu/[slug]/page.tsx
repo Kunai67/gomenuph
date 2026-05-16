@@ -203,11 +203,17 @@ export default function MenuPage({
 
   if (CustomTemplate) {
     return (
-      <CustomTemplate
-        items={items}
-        categories={categories}
-        settings={settings}
-      />
+      <Suspense fallback={null}>
+        <CustomTemplate
+          items={items}
+          categories={categories}
+          settings={settings}
+          onItemClick={handleItemClick}
+          selectedItem={selectedItem}
+          onCloseModal={() => setSelectedItem(null)}
+          ItemDetailModal={ItemDetailModal}
+        />
+      </Suspense>
     );
   }
 
@@ -232,7 +238,7 @@ export default function MenuPage({
         <div className="flex gap-2 overflow-x-auto pb-2" role="tablist">
           <button
             onClick={() => handleCategoryClick("all")}
-            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-2 ${activeCategory === "all" ? activeChipStyles[t] : chipStyles[t]}`}
+            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition focus:outline-none focus:ring-1 focus:ring-current/30 ${activeCategory === "all" ? activeChipStyles[t] : chipStyles[t]}`}
             role="tab"
             aria-selected={activeCategory === "all"}
             aria-controls="menu-items"
@@ -243,7 +249,7 @@ export default function MenuPage({
             <button
               key={c.id}
               onClick={() => handleCategoryClick(c.id)}
-              className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-2 ${activeCategory === c.id ? activeChipStyles[t] : chipStyles[t]}`}
+              className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition focus:outline-none focus:ring-1 focus:ring-current/30 ${activeCategory === c.id ? activeChipStyles[t] : chipStyles[t]}`}
               role="tab"
               aria-selected={activeCategory === c.id}
               aria-controls="menu-items"
@@ -281,7 +287,7 @@ export default function MenuPage({
                 {catItems.map((item) => (
                   <div
                     key={item.id}
-                    className={`flex items-start gap-3 p-3 ${cardStyles[t]} ${item.soldOut ? "opacity-60" : ""} cursor-pointer transition hover:shadow-md focus-within:ring-2 focus-within:ring-offset-2`}
+                    className={`flex items-start gap-3 p-3 ${cardStyles[t]} ${item.soldOut ? "opacity-60" : ""} cursor-pointer transition hover:shadow-md focus:outline-none focus:ring-1 focus:ring-current/20`}
                     onClick={() => handleItemClick(item)}
                     onKeyDown={(e) => handleItemKeyDown(e, item)}
                     role="button"

@@ -1,23 +1,68 @@
 # ------------------ Needs improvement ------------------
 
-## UI/UX Improvements
+## Marketing & SEO
 
-- [] Test app and improve UX
+- [✅] Update landing page content
+  - [✅] Add images on "Fast to Update, Fast to Deliver"
+  - [✅] Add great looking demo menu
+  - [✅] Add sample analytics page
+  - [✅] Add link to menu demo on landing page
+  - [✅] Add link to analytics demo on landing page
+- [] Create onboarding page
+  - Customizable per cafe
+  - Single-use onboarding code
+  - Welcome to GoMenu, we're happy to have you!
+
+## Testing & Quality
+
+- [] Test app
   - [] Manual test
   - [] Automated tests
+- [] Create automated tests for RLS and database operations
+- [] Create test cases for everything
+  - CRUD, RLS, Authentication
+- [] Create GitHub Actions
+  - [] Run npm run build
 
-## Analytics Scalability Fixes
+## Templates & Customization
 
-- [✅] Aggregate analytics daily into a new table
-  - [] Add cron job on Supabase Dashboard to aggregate analytics (12:01am daily)
-  - [] Test functionality
-- [] Add partitioning on analytics_hourly table
-  - [] Remove analytics_hourly that are > 30 days old
-  - [] Aggregate results
+- [] Custom template formats instead of just color changes
+  - Find menu inspiration online for format
+  - Note: 7 distinct templates now available with different layouts/styles
+- [] Update template preview
+- [] Update template column that is written to
+- [] Add assets gallery
+  - Images that are separate from the image gallery and can be put on the menu
+
+## Venue Management
+
+- [] Limit venues for free tier (currently unlimited)
+- [] Add optional location details to cafes
+  - [] Possible Google Maps integration
 
 ## Others
 
-- [] Check for other scalability issues
+- [] Add cafe colors to dashboard
+- [] Add demo as call to action
+- [] Add address and contact details on landing page footer
+- [] Add "badge" on top to notify new users that the items are clickable on the menu
+  - Make sure this is themed as well
+- [] Update colors on analytics page charts
+- [] Add possible "tutorial" for new menu viewers
+  - To click on items to see details
+- [] Sort documentation
+
+- [] Answer these questions
+  - Why is QR digital menu better than physical menu?
+    - Always updated
+    - Data-driven
+      - See what menu items are getting clicks and use that for your marketing
+      - Easier display reference for food items
+  - Why is QR digital menu better than Facebook image?
+    - Always updated
+    - Data-driven
+      - See what menu items are getting clicks and use that for your marketing
+      - Easier display reference for food items
 
 ## Business-side
 
@@ -30,59 +75,57 @@
   - Share the menu with the cafe owner/manager
   - Get feedback and pitch
 
-# ------------- AFTER MVP ------------------
+- [] Create qualifications for cafes to approach
+- [] Compile list of local cafes
+- [] Pre-qualify cafes that have higher theoretical success rate
+- [] Create online pitch to get contact details
+- [] Pitch for cafe partnerships
+  - Pitch on non-qualified cafes for practice
 
-## Templates & Customization
+- [] Create 44 Cafe menu
+  - [] Copy menu pic aesthetic
+  - [] Scrape images from their FB page
 
-- [] Custom template formats instead of just color changes
-  - Find menu inspiration online for format
-  - Note: 7 distinct templates now available with different layouts/styles
-- [] Update template preview
-- [] Update template column that is written to
-- [] Add assets gallery
-  - Images that are separate from the image gallery and can be put on the menu
+## Physical Stuff
 
-## Marketing & SEO
-
-- [] Update landing page content
-  - [] Add mobile views
-- [] Create sample demo
+- [] Buy Acrylic display case for QR code menu (A4 size)
+  - [] With GoMenuPH x Cafe branding
+- [] QR code stickers (OPTIONAL)
 
 ## Admin Dashboard
 
+- [] Add contact details and address for cafes
 - [] Implement realtime updates
+- [] Excel sheets of report to their email every month
 
-## Menu
-
-- [] Make supabase updates grouped (per 3 sec intervals?)
-
-## Images & Media
-
-- [] Add simple AI background remover for images
-
-## Venue Management
-
-- [] Limit venues for free tier (currently unlimited)
-- [] Add optional location details to cafes
-  - [] Possible Google Maps integration
+# ------------------ Back Burner ------------------
 
 ## Marketing & SEO
 
-- [] Add meta tags for SEO
+- [] Add different emails for privacy and legal
+  - [] Find inbox for different emails under same domain
 - [] Get email host for domain emails
 
-## Testing & Quality
+## Analytics Scalability Fixes
 
-- [] Create automated tests for RLS and database operations
-- [] Create test cases for everything
-  - CRUD, RLS, Authentication
+- [] Add partitioning on analytics_hourly table
+  - [] Remove analytics_hourly that are > 30 days old
+  - [] Aggregate results
 
-## Others
+## Ideas (OPTIONAL - Focus on online menus and do it well)
 
-- [] Update colors on analytics page charts
-- [] Add possible "tutorial" for new menu viewers
-  - To click on items to see details
-- [] Sort documentation
+- Add simple AI background remover for images
+- Food Ratings
+- Staff Ratings
+- Loyalty Programs
+- Run your restaurant ads on your online menu
+- "Landing page" for the cafe in-app
+  - Cafe location in maps
+  - Cafe hours
+  - Cafe pics
+  - "Meet the staff"
+  - Blog
+  - Social media links
 
 # ------------------ Done ------------------
 
@@ -254,3 +297,26 @@
   - [✅] Check if IP is remembered and saved
 - [✅] Fix "?" content for analytics page
   - [✅] Make it more friendly and not AI-coded
+
+## Marketing & SEO
+
+- [✅] Add opengraph image
+- [✅] Add robots.txt
+- [✅] Add sitemap.xml
+- [✅] Take site ownership on search.google.com
+- [✅] Setup Google Analytics
+- [✅] Test Rich Search Results on search.google.com/test/rich-results
+- [✅] Test Lighthouse for performance, SEO, accessibility and best practices
+- [✅] Improve lighthouse score
+
+# ------------------ 05-08-26 ------------------
+
+## Marketing & SEO
+
+- [✅] Add favicon
+- [✅] Add privacy policy
+- [✅] Add terms of service
+- [✅] Add meta tags for SEO
+- [✅] Hook up contact
+  - [✅] Create email/db table for contact submissions
+  - [✅] Link contact form to "Get Started" buttons

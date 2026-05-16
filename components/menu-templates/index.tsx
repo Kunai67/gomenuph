@@ -1,4 +1,4 @@
-import { ComponentType } from 'react';
+import React, { ComponentType } from 'react';
 import { MenuItem, Category, CafeSettings } from '../../app/lib/types';
 import Template1 from './Template1';
 import Template2 from './Template2';
@@ -10,6 +10,14 @@ export interface MenuTemplateProps {
   items: MenuItem[];
   categories: Category[];
   settings: CafeSettings;
+  onItemClick?: (item: MenuItem) => void;
+  selectedItem?: MenuItem | null;
+  onCloseModal?: () => void;
+  ItemDetailModal?: React.ComponentType<{
+    item: MenuItem;
+    currency: string;
+    onClose: () => void;
+  }>;
 }
 
 export type MenuTemplateComponent = ComponentType<MenuTemplateProps>;
