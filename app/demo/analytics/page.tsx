@@ -139,7 +139,7 @@ export default function DemoAnalyticsPage() {
   const topItems = mockItems
     .map((item) => ({
       ...item,
-      clicks: mockAnalytics.itemClicks[item.id] || 0,
+      clicks: mockAnalytics.itemClicks[item.id as keyof typeof mockAnalytics.itemClicks] || 0,
     }))
     .sort((a, b) => b.clicks - a.clicks)
     .slice(0, 5);
@@ -147,7 +147,7 @@ export default function DemoAnalyticsPage() {
   const categoryData = mockCategories
     .map((cat) => ({
       name: cat.name,
-      views: mockAnalytics.categoryViews?.[cat.id] || 0,
+      views: mockAnalytics.categoryViews?.[cat.id as keyof typeof mockAnalytics.categoryViews] || 0,
     }))
     .filter((c) => c.views > 0);
 
