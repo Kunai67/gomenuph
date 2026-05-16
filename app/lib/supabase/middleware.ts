@@ -1,19 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const allowedPaths = [
-  "/auth",
-  "/menu",
-  "/",
-  "/pricing",
-  "/blog",
-  "/api/contact-inquiry",
-  "/api/track-qr-scan",
-  "/api/track-menu-view",
-  "/api/track-item-click",
-  "/api/track-category-view",
-  "/sitemap.xml",
-  "/robots.txt",
+const protectedPaths = [
+  "/admin",
+  "/dashboard",
+  "/settings",
 ];
 
 export async function updateSession(request: NextRequest) {
@@ -48,12 +39,11 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (
-    !user &&
-    !request.nextUrl.pathname.startsWith("/auth") &&
-    !request.nextUrl.pathname.startsWith("/menu") &&
-    !allowedPaths.includes(request.nextUrl.pathname)
-  ) {
+  const isProtectedPath = protectedPaths.some((path) =>
+    request.nextUrl.pathname.startsWith(path)
+  );
+
+  if (!user && isProtectedPath) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     return NextResponse.redirect(url);
