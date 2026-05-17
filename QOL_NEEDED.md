@@ -12,6 +12,14 @@
   - Customizable per cafe
   - Single-use onboarding code
   - Welcome to GoMenu, we're happy to have you!
+- [] Add support for multiple pages
+- [] Add preview functionality
+- [] Email template for marketing
+- [] Add hotkeys
+  - Adding category
+  - Adding item
+  - Saving item
+- [] Fix issue with fields being cleared due to non-await saving
 
 ## Testing & Quality
 

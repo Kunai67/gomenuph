@@ -475,10 +475,10 @@ export default function Home() {
                     Try Full Demo
                   </Link>
                   <Link
-                    href="/demo/admin/analytics"
+                    href="/menu/demo-cafe"
                     className="rounded-lg border-2 border-white px-8 py-3 text-base font-semibold text-white hover:bg-white/10 transition"
                   >
-                    View Analytics
+                    View Sample Menu
                   </Link>
                 </div>
               </div>
