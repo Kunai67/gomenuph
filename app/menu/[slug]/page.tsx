@@ -2,7 +2,7 @@
 
 import { use, useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, useSearchParams } from "next/navigation";
 import { supabaseStore } from "../../lib/supabase-store";
 import { MenuItem, Category, CafeSettings, MenuPage } from "../../lib/types";
 import { getDeviceType, getOrCreateDeviceId } from "../../lib/analytics-utils";
@@ -16,6 +16,8 @@ export default function MainMenuPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = use(params);
+  const searchParams = useSearchParams();
+  const isPreview = searchParams.get('preview') === 'true';
   const [items, setItems] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [settings, setSettings] = useState<CafeSettings | null>(null);
@@ -51,21 +53,23 @@ export default function MainMenuPage({
         }
         setLoading(false);
 
-        const deviceId = getOrCreateDeviceId();
-        const deviceType = getDeviceType();
+        if (!isPreview) {
+          const deviceId = getOrCreateDeviceId();
+          const deviceType = getDeviceType();
 
-        // Track menu view via API route (bypasses RLS for non-authenticated users)
-        fetch("/api/track-menu-view", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            venueId: fetchedVenueId,
-            deviceId,
-            deviceType,
-          }),
-        }).catch((err) => {
-          console.error("Failed to track menu view:", err);
-        });
+          // Track menu view via API route (bypasses RLS for non-authenticated users)
+          fetch("/api/track-menu-view", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              venueId: fetchedVenueId,
+              deviceId,
+              deviceType,
+            }),
+          }).catch((err) => {
+            console.error("Failed to track menu view:", err);
+          });
+        }
 
       } catch (err) {
         setError("Failed to load menu");
@@ -74,7 +78,7 @@ export default function MainMenuPage({
       }
     };
     fetchData();
-  }, [slug]);
+  }, [slug, isPreview]);
 
   const currentPageIndex = useMemo(() => {
     return pages.findIndex((p) => p.id === activePage);
@@ -263,7 +267,7 @@ export default function MainMenuPage({
 
   const handleItemClick = (item: MenuItem) => {
     setSelectedItem(item);
-    if (venueId) {
+    if (venueId && !isPreview) {
       fetch("/api/track-item-click", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -281,7 +285,7 @@ export default function MainMenuPage({
 
   const handleCategoryClick = (categoryId: string) => {
     setActiveCategory(categoryId);
-    if (venueId && categoryId !== "all") {
+    if (venueId && categoryId !== "all" && !isPreview) {
       fetch("/api/track-category-view", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

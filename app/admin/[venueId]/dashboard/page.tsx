@@ -350,7 +350,9 @@ export default function AdminDashboard({
   const [showHelpDialog, setShowHelpDialog] = useState(false);
   const [isDraggingOnContext, setIsDraggingOnContext] = useState(false);
   const [menuUrl, setMenuUrl] = useState("");
+  const [previewUrl, setPreviewUrl] = useState("");
   const [copied, setCopied] = useState(false);
+  const [previewCopied, setPreviewCopied] = useState(false);
   const [isSavingItem, setIsSavingItem] = useState(false);
   const [isAddingItem, setIsAddingItem] = useState(false);
 
@@ -372,12 +374,13 @@ export default function AdminDashboard({
   const refresh = useCallback(async () => {
     if (!venueId) return;
     try {
-      const [itemsData, categoriesData, settingsData, pagesData] = await Promise.all([
-        supabaseStore.getItems(venueId),
-        supabaseStore.getCategories(venueId),
-        supabaseStore.getSettings(venueId),
-        supabaseStore.getMenuPages(venueId),
-      ]);
+      const [itemsData, categoriesData, settingsData, pagesData] =
+        await Promise.all([
+          supabaseStore.getItems(venueId),
+          supabaseStore.getCategories(venueId),
+          supabaseStore.getSettings(venueId),
+          supabaseStore.getMenuPages(venueId),
+        ]);
       setItems(itemsData);
       setCategories(categoriesData);
       setSettings(settingsData);
@@ -418,6 +421,33 @@ export default function AdminDashboard({
     }
   }, [menuUrl]);
 
+  const copyPreviewToClipboard = useCallback(async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(previewUrl);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = previewUrl;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        textArea.style.top = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+          document.execCommand("copy");
+        } catch (err) {
+          console.error("Fallback copy failed:", err);
+        }
+        document.body.removeChild(textArea);
+      }
+      setPreviewCopied(true);
+      setTimeout(() => setPreviewCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy:", err);
+    }
+  }, [previewUrl]);
+
   useEffect(() => {
     if (venueId) {
       refresh().then(() => setLoading(false));
@@ -441,11 +471,16 @@ export default function AdminDashboard({
         if (!data?.slug) return;
 
         if (typeof window !== "undefined") {
-          const url = new URL(
+          const menuUrlValue = new URL(
             `/menu/${data.slug}`,
             window.location.origin,
           ).toString();
-          setMenuUrl(url);
+          const previewUrlValue = new URL(
+            `/preview/${data.slug}`,
+            window.location.origin,
+          ).toString();
+          setMenuUrl(menuUrlValue);
+          setPreviewUrl(previewUrlValue);
         }
       } catch (err) {
         console.error("Failed to fetch menu URL:", err);
@@ -541,7 +576,11 @@ export default function AdminDashboard({
 
   const addCategory = useCallback(
     async (name: string) => {
-      const cat: Category = { id: uuidv4(), name, pageId: activePageId || undefined };
+      const cat: Category = {
+        id: uuidv4(),
+        name,
+        pageId: activePageId || undefined,
+      };
       const next = [...categories, cat];
       setCategories(next);
       await supabaseStore.saveCategories(venueId!, next);
@@ -607,10 +646,16 @@ export default function AdminDashboard({
       const oldIndex = filteredCategories.findIndex((c) => c.id === active.id);
       const newIndex = filteredCategories.findIndex((c) => c.id === over.id);
 
-      const reorderedFiltered = arrayMove(filteredCategories, oldIndex, newIndex);
-      const otherCategories = categories.filter((c) => c.pageId !== activePageId);
+      const reorderedFiltered = arrayMove(
+        filteredCategories,
+        oldIndex,
+        newIndex,
+      );
+      const otherCategories = categories.filter(
+        (c) => c.pageId !== activePageId,
+      );
       const allCategories = [...otherCategories, ...reorderedFiltered];
-      
+
       setCategories(allCategories);
       setIsDraggingOnContext(false);
       await supabaseStore.saveCategories(venueId!, allCategories);
@@ -875,6 +920,39 @@ export default function AdminDashboard({
                 className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
               >
                 {copied ? (
+                  <>
+                    <Check
+                      size={16}
+                      className="text-green-600 dark:text-green-400"
+                    />
+                    <span className="text-green-600 dark:text-green-400">
+                      Copied!
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={16} />
+                    <span>Copy URL</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+          <div className="mb-4">
+            <div className="flex items-center gap-2">
+              <h2 className="font-semibold">Preview URL</h2>
+            </div>
+            <div className="mt-1 flex gap-2">
+              <input
+                value={previewUrl}
+                readOnly
+                className="flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              />
+              <button
+                onClick={copyPreviewToClipboard}
+                className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+              >
+                {previewCopied ? (
                   <>
                     <Check
                       size={16}
@@ -1227,9 +1305,14 @@ export default function AdminDashboard({
                                                 onClick={async () => {
                                                   if (editingItem.imagePath) {
                                                     try {
-                                                      await deleteImage(editingItem.imagePath);
+                                                      await deleteImage(
+                                                        editingItem.imagePath,
+                                                      );
                                                     } catch (error) {
-                                                      console.error("Failed to delete image:", error);
+                                                      console.error(
+                                                        "Failed to delete image:",
+                                                        error,
+                                                      );
                                                     }
                                                   }
                                                   handleEditItemImage("");
@@ -1277,7 +1360,9 @@ export default function AdminDashboard({
                                             alt="Cafe logo"
                                             className="h-10 w-10 rounded object-cover shrink-0"
                                           />
-                                        ) : <div className="h-10 w-10 rounded bg-zinc-200 dark:bg-zinc-700 shrink-0" />}
+                                        ) : (
+                                          <div className="h-10 w-10 rounded bg-zinc-200 dark:bg-zinc-700 shrink-0" />
+                                        )}
                                         <div className="flex flex-1 flex-col min-w-0">
                                           <div className="flex items-center justify-between">
                                             <span className="font-medium truncate">
@@ -1660,9 +1745,7 @@ export default function AdminDashboard({
         <PageSettingsDialog
           page={pageSettingsDialog.page}
           open={pageSettingsDialog.open}
-          onOpenChange={(open) =>
-            setPageSettingsDialog({ open, page: null })
-          }
+          onOpenChange={(open) => setPageSettingsDialog({ open, page: null })}
           onSave={handleSavePageSettings}
         />
       </div>

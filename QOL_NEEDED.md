@@ -1,14 +1,10 @@
 # ------------------ Needs improvement ------------------
 
-## Marketing & SEO
-
-- [] Add preview functionality
-  - Desktop view
-  - Mobile view
-  - Make it a separate page
-
 ## Issues
 - [] Fix issue with fields being cleared due to non-await saving
+- [] Do not await adding category
+- [] Add success badges for adding things
+  - Use shadcn
 
 ## Templates & Customization
 
@@ -21,7 +17,7 @@
 ## Venue Management
 
 - [] Limit venues for free tier (currently unlimited)
-- [] Add optional location details to cafes
+- [] Add contact details and address for cafes
   - [] Possible Google Maps integration
 
 ## Others
@@ -39,9 +35,40 @@
   - Adding category
   - Adding item
   - Saving item
-- [] Do not await adding category
-- [] Add success badges
 - [] Add "Bulk Add"
+
+## Admin Dashboard
+
+- [] Implement realtime updates
+- [] Excel sheets of report to their email every month
+
+# ------------------ Back Burner ------------------
+
+## Marketing & SEO
+
+- [] Add different emails for privacy and legal
+  - [] Find inbox for different emails under same domain
+- [] Create onboarding page
+  - Customizable per cafe
+  - Single-use onboarding code
+  - Welcome to GoMenu, we're happy to have you!
+
+## Analytics Scalability Fixes
+
+- [] Add partitioning on analytics_hourly table
+  - [] Remove analytics_hourly that are > 30 days old
+  - [] Aggregate results
+
+## Testing & Quality
+
+- [] Test app
+  - [] Manual test
+  - [] Automated tests
+- [] Create automated tests for RLS and database operations
+- [] Create test cases for everything
+  - CRUD, RLS, Authentication
+- [] Create GitHub Actions
+  - [] Run npm run build
 
 ## Business-side
 
@@ -81,40 +108,6 @@
 - [] Buy Acrylic display case for QR code menu (A4 size)
   - [] With GoMenuPH x Cafe branding
 - [] QR code stickers (OPTIONAL)
-
-## Admin Dashboard
-
-- [] Add contact details and address for cafes
-- [] Implement realtime updates
-- [] Excel sheets of report to their email every month
-
-# ------------------ Back Burner ------------------
-
-## Marketing & SEO
-
-- [] Add different emails for privacy and legal
-  - [] Find inbox for different emails under same domain
-- [] Create onboarding page
-  - Customizable per cafe
-  - Single-use onboarding code
-  - Welcome to GoMenu, we're happy to have you!
-
-## Analytics Scalability Fixes
-
-- [] Add partitioning on analytics_hourly table
-  - [] Remove analytics_hourly that are > 30 days old
-  - [] Aggregate results
-
-## Testing & Quality
-
-- [] Test app
-  - [] Manual test
-  - [] Automated tests
-- [] Create automated tests for RLS and database operations
-- [] Create test cases for everything
-  - CRUD, RLS, Authentication
-- [] Create GitHub Actions
-  - [] Run npm run build
 
 ## Ideas (OPTIONAL - Focus on online menus and do it well)
 
@@ -360,3 +353,8 @@
   - [✅] Public menu page navigation
   - [✅] Drag-and-drop page reordering
   - [✅] Page settings dialog
+
+- [✅] Add preview functionality
+  - [✅] Desktop view
+  - [✅] Mobile view
+  - [✅] Make it a separate page
