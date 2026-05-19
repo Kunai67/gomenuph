@@ -5,7 +5,7 @@ import { use, useState, useEffect, useCallback, useMemo, memo } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseStore } from "../../../lib/supabase-store";
 import { createClient } from "../../../lib/supabase/client";
-import { MenuItem, Category, CafeSettings } from "../../../lib/types";
+import { MenuItem, Category, CafeSettings, MenuPage } from "../../../lib/types";
 import { deleteImage } from "../../../lib/image-utils";
 import {
   Pencil,
@@ -49,6 +49,8 @@ import ImageGallery from "../../../components/ImageGallery";
 import ConfirmDialog from "../../../components/ConfirmDialog";
 import AddMenuItemDialog from "../../../components/AddMenuItemDialog";
 import AddCategoryDialog from "../../../components/AddCategoryDialog";
+import MenuPageTabs from "../../../components/MenuPageTabs";
+import PageSettingsDialog from "../../../components/PageSettingsDialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -312,6 +314,12 @@ export default function AdminDashboard({
   const [items, setItems] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [settings, setSettings] = useState<CafeSettings | null>(null);
+  const [pages, setPages] = useState<MenuPage[]>([]);
+  const [activePageId, setActivePageId] = useState<string | null>(null);
+  const [pageSettingsDialog, setPageSettingsDialog] = useState<{
+    open: boolean;
+    page: MenuPage | null;
+  }>({ open: false, page: null });
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showAddCategoryDialog, setShowAddCategoryDialog] = useState(false);
@@ -364,19 +372,24 @@ export default function AdminDashboard({
   const refresh = useCallback(async () => {
     if (!venueId) return;
     try {
-      const [itemsData, categoriesData, settingsData] = await Promise.all([
+      const [itemsData, categoriesData, settingsData, pagesData] = await Promise.all([
         supabaseStore.getItems(venueId),
         supabaseStore.getCategories(venueId),
         supabaseStore.getSettings(venueId),
+        supabaseStore.getMenuPages(venueId),
       ]);
       setItems(itemsData);
       setCategories(categoriesData);
       setSettings(settingsData);
+      setPages(pagesData);
+      if (pagesData.length > 0 && !activePageId) {
+        setActivePageId(pagesData[0].id);
+      }
     } catch (err) {
       setError("Failed to load data");
       console.error(err);
     }
-  }, [venueId]);
+  }, [venueId, activePageId]);
 
   const copyToClipboard = useCallback(async () => {
     try {
@@ -528,13 +541,13 @@ export default function AdminDashboard({
 
   const addCategory = useCallback(
     async (name: string) => {
-      const cat: Category = { id: uuidv4(), name };
+      const cat: Category = { id: uuidv4(), name, pageId: activePageId || undefined };
       const next = [...categories, cat];
       setCategories(next);
       await supabaseStore.saveCategories(venueId!, next);
       setExpandedCats((prev) => ({ ...prev, [cat.id]: true }));
     },
-    [categories, venueId],
+    [categories, venueId, activePageId],
   );
 
   const deleteCategory = useCallback(
@@ -582,20 +595,27 @@ export default function AdminDashboard({
     setIsDraggingOnContext(true);
   }, []);
 
+  const filteredCategories = useMemo(() => {
+    return categories.filter((cat) => cat.pageId === activePageId);
+  }, [categories, activePageId]);
+
   const handleCategoryDragEnd = useCallback(
     async (event: DragEndEvent) => {
       const { active, over } = event;
       if (!over || active.id === over.id) return;
 
-      const oldIndex = categories.findIndex((c) => c.id === active.id);
-      const newIndex = categories.findIndex((c) => c.id === over.id);
+      const oldIndex = filteredCategories.findIndex((c) => c.id === active.id);
+      const newIndex = filteredCategories.findIndex((c) => c.id === over.id);
 
-      const reordered = arrayMove(categories, oldIndex, newIndex);
-      setCategories(reordered);
+      const reorderedFiltered = arrayMove(filteredCategories, oldIndex, newIndex);
+      const otherCategories = categories.filter((c) => c.pageId !== activePageId);
+      const allCategories = [...otherCategories, ...reorderedFiltered];
+      
+      setCategories(allCategories);
       setIsDraggingOnContext(false);
-      await supabaseStore.saveCategories(venueId!, reordered);
+      await supabaseStore.saveCategories(venueId!, allCategories);
     },
-    [categories, venueId],
+    [filteredCategories, categories, activePageId, venueId],
   );
 
   const handleItemDragEnd = useCallback(
@@ -720,6 +740,63 @@ export default function AdminDashboard({
     return map;
   }, [items]);
 
+  const handleAddPage = useCallback(
+    async (name: string) => {
+      const newId = await supabaseStore.createMenuPage(venueId!, name);
+      await refresh();
+      setActivePageId(newId);
+    },
+    [venueId, refresh],
+  );
+
+  const handleDeletePage = useCallback(
+    async (pageId: string) => {
+      await supabaseStore.deleteMenuPage(venueId!, pageId);
+      await refresh();
+      if (activePageId === pageId && pages.length > 1) {
+        const remainingPages = pages.filter((p) => p.id !== pageId);
+        setActivePageId(remainingPages[0]?.id || null);
+      }
+    },
+    [venueId, refresh, activePageId, pages],
+  );
+
+  const handleRenamePage = useCallback(
+    async (pageId: string, name: string) => {
+      await supabaseStore.updateMenuPage(pageId, { name });
+      await refresh();
+    },
+    [refresh],
+  );
+
+  const handleReorderPages = useCallback(
+    async (reorderedPages: MenuPage[]) => {
+      setPages(reorderedPages);
+      await supabaseStore.saveMenuPages(venueId!, reorderedPages);
+    },
+    [venueId],
+  );
+
+  const handlePageSettings = useCallback(
+    (pageId: string) => {
+      const page = pages.find((p) => p.id === pageId);
+      if (page) {
+        setPageSettingsDialog({ open: true, page });
+      }
+    },
+    [pages],
+  );
+
+  const handleSavePageSettings = useCallback(
+    async (updates: Partial<MenuPage>) => {
+      if (pageSettingsDialog.page) {
+        await supabaseStore.updateMenuPage(pageSettingsDialog.page.id, updates);
+        await refresh();
+      }
+    },
+    [pageSettingsDialog.page, refresh],
+  );
+
   const handleEditItemName = useCallback((value: string) => {
     setEditingItem((prev) => (prev ? { ...prev, name: value } : null));
   }, []);
@@ -816,6 +893,18 @@ export default function AdminDashboard({
               </button>
             </div>
           </div>
+          {pages.length > 0 && (
+            <MenuPageTabs
+              pages={pages}
+              activePageId={activePageId || ""}
+              onPageChange={setActivePageId}
+              onAddPage={handleAddPage}
+              onDeletePage={handleDeletePage}
+              onRenamePage={handleRenamePage}
+              onReorderPages={handleReorderPages}
+              onPageSettings={handlePageSettings}
+            />
+          )}
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <h2 className="font-semibold">Menu Items</h2>
@@ -1005,7 +1094,7 @@ export default function AdminDashboard({
             onDragEnd={handleCategoryDragEnd}
           >
             <SortableContext
-              items={categories.map((c) => c.id)}
+              items={filteredCategories.map((c) => c.id)}
               strategy={verticalListSortingStrategy}
             >
               <div
@@ -1014,7 +1103,7 @@ export default function AdminDashboard({
                   touchAction: isDraggingOnContext ? "none" : "initial",
                 }}
               >
-                {categories.map((cat) => {
+                {filteredCategories.map((cat) => {
                   const catItems = itemsByCategory.get(cat.id) || [];
                   const expanded = expandedCats[cat.id] ?? true;
 
@@ -1566,6 +1655,15 @@ export default function AdminDashboard({
           open={showAddCategoryDialog}
           onOpenChange={setShowAddCategoryDialog}
           onAddCategory={addCategory}
+        />
+
+        <PageSettingsDialog
+          page={pageSettingsDialog.page}
+          open={pageSettingsDialog.open}
+          onOpenChange={(open) =>
+            setPageSettingsDialog({ open, page: null })
+          }
+          onSave={handleSavePageSettings}
         />
       </div>
     </TooltipProvider>

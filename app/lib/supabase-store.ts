@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { createClient } from './supabase/client';
-import { MenuItem, Category, CafeSettings, Analytics, AnalyticsDateRange, AnalyticsHourly } from './types';
+import { MenuItem, Category, CafeSettings, Analytics, AnalyticsDateRange, AnalyticsHourly, MenuPage } from './types';
 
 export interface Database {
   public: {
@@ -152,6 +152,7 @@ export const supabaseStore = {
       id: c.id,
       name: c.name,
       displayOrder: c.display_order,
+      pageId: c.page_id || undefined,
     }));
   },
 
@@ -176,7 +177,11 @@ export const supabaseStore = {
       if (existingIds.has(cat.id)) {
         await supabase
           .from('categories')
-          .update({ name: cat.name, display_order: i })
+          .update({ 
+            name: cat.name, 
+            display_order: i,
+            page_id: cat.pageId || null
+          })
           .eq('id', cat.id);
       } else {
         await supabase.from('categories').insert({
@@ -184,6 +189,7 @@ export const supabaseStore = {
           venue_id: venueId,
           name: cat.name,
           display_order: i,
+          page_id: cat.pageId || null,
         });
       }
     }
@@ -558,6 +564,12 @@ export const supabaseStore = {
       layout_style: 'list',
     });
 
+    const { data: defaultPage } = await supabase.from('menu_pages').insert({
+      venue_id: venue.id,
+      name: 'Main Menu',
+      display_order: 0,
+    }).select().single();
+
     const defaultCategories = [
       { name: 'Coffee', display_order: 0 },
       { name: 'Tea', display_order: 1 },
@@ -568,6 +580,7 @@ export const supabaseStore = {
     await supabase.from('categories').insert(
       defaultCategories.map((cat) => ({
         venue_id: venue.id,
+        page_id: defaultPage?.id || null,
         ...cat,
       }))
     );
@@ -674,6 +687,115 @@ export const supabaseStore = {
     }
 
     return newId;
+  },
+
+  async getMenuPages(venueId: string): Promise<MenuPage[]> {
+    const supabase = createClient();
+    const { data } = await supabase
+      .from('menu_pages')
+      .select('*')
+      .eq('venue_id', venueId)
+      .order('display_order', { ascending: true });
+
+    return (data || []).map((p) => ({
+      id: p.id,
+      venueId: p.venue_id,
+      name: p.name,
+      displayOrder: p.display_order,
+      useCustomTheme: p.use_custom_theme || false,
+      foregroundColor: p.foreground_color || undefined,
+      backgroundColor: p.background_color || undefined,
+      createdAt: p.created_at,
+      updatedAt: p.updated_at,
+    }));
+  },
+
+  async saveMenuPages(venueId: string, pages: MenuPage[]) {
+    const supabase = createClient();
+    
+    const { data: existing } = await supabase
+      .from('menu_pages')
+      .select('id')
+      .eq('venue_id', venueId);
+
+    const existingIds = new Set((existing || []).map((p) => p.id));
+    const newIds = new Set(pages.map((p) => p.id));
+
+    const toDelete = [...existingIds].filter((id) => !newIds.has(id));
+    if (toDelete.length > 0) {
+      await supabase.from('menu_pages').delete().in('id', toDelete);
+    }
+
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i];
+      const dbPage = {
+        venue_id: venueId,
+        name: page.name,
+        display_order: i,
+        use_custom_theme: page.useCustomTheme || false,
+        foreground_color: page.foregroundColor || null,
+        background_color: page.backgroundColor || null,
+      };
+
+      if (existingIds.has(page.id)) {
+        await supabase
+          .from('menu_pages')
+          .update(dbPage)
+          .eq('id', page.id);
+      } else {
+        await supabase.from('menu_pages').insert({
+          id: page.id,
+          ...dbPage,
+        });
+      }
+    }
+  },
+
+  async createMenuPage(venueId: string, name: string): Promise<string> {
+    const supabase = createClient();
+    const { data: pages } = await supabase
+      .from('menu_pages')
+      .select('display_order')
+      .eq('venue_id', venueId)
+      .order('display_order', { ascending: false })
+      .limit(1);
+
+    const nextOrder = pages && pages.length > 0 ? pages[0].display_order + 1 : 0;
+    const newId = uuidv4();
+
+    await supabase.from('menu_pages').insert({
+      id: newId,
+      venue_id: venueId,
+      name,
+      display_order: nextOrder,
+    });
+
+    return newId;
+  },
+
+  async deleteMenuPage(venueId: string, pageId: string) {
+    const supabase = createClient();
+    await supabase
+      .from('menu_pages')
+      .delete()
+      .eq('id', pageId)
+      .eq('venue_id', venueId);
+  },
+
+  async updateMenuPage(pageId: string, updates: Partial<MenuPage>) {
+    const supabase = createClient();
+    const dbUpdates: any = {};
+    
+    if (updates.name !== undefined) dbUpdates.name = updates.name;
+    if (updates.displayOrder !== undefined) dbUpdates.display_order = updates.displayOrder;
+    if (updates.useCustomTheme !== undefined) dbUpdates.use_custom_theme = updates.useCustomTheme;
+    if (updates.foregroundColor !== undefined) dbUpdates.foreground_color = updates.foregroundColor;
+    if (updates.backgroundColor !== undefined) dbUpdates.background_color = updates.backgroundColor;
+
+    await supabase
+      .from('menu_pages')
+      .update(dbUpdates)
+      .eq('id', pageId);
   },
 
 };

@@ -17,6 +17,19 @@ export interface Category {
   id: string;
   name: string;
   displayOrder?: number;
+  pageId?: string;
+}
+
+export interface MenuPage {
+  id: string;
+  venueId: string;
+  name: string;
+  displayOrder: number;
+  useCustomTheme?: boolean;
+  foregroundColor?: string;
+  backgroundColor?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export type TemplateType = 'basic' | 'modern' | 'warm' | 'elegant' | 'vibrant' | 'minimalist' | 'rustic';

@@ -2,43 +2,19 @@
 
 ## Marketing & SEO
 
-- [✅] Update landing page content
-  - [✅] Add images on "Fast to Update, Fast to Deliver"
-  - [✅] Add great looking demo menu
-  - [✅] Add sample analytics page
-  - [✅] Add link to menu demo on landing page
-  - [✅] Add link to analytics demo on landing page
-- [] Create onboarding page
-  - Customizable per cafe
-  - Single-use onboarding code
-  - Welcome to GoMenu, we're happy to have you!
-- [] Add support for multiple pages
 - [] Add preview functionality
-- [] Email template for marketing
-- [] Add hotkeys
-  - Adding category
-  - Adding item
-  - Saving item
+  - Desktop view
+  - Mobile view
+  - Make it a separate page
+
+## Issues
 - [] Fix issue with fields being cleared due to non-await saving
-
-## Testing & Quality
-
-- [] Test app
-  - [] Manual test
-  - [] Automated tests
-- [] Create automated tests for RLS and database operations
-- [] Create test cases for everything
-  - CRUD, RLS, Authentication
-- [] Create GitHub Actions
-  - [] Run npm run build
 
 ## Templates & Customization
 
-- [] Custom template formats instead of just color changes
-  - Find menu inspiration online for format
-  - Note: 7 distinct templates now available with different layouts/styles
-- [] Update template preview
-- [] Update template column that is written to
+- [] Add cafe colors to dashboard
+  - [] Color changes for foreground and background
+  - [] Font changes via Google Fonts
 - [] Add assets gallery
   - Images that are separate from the image gallery and can be put on the menu
 
@@ -50,27 +26,22 @@
 
 ## Others
 
-- [] Add cafe colors to dashboard
-- [] Add demo as call to action
+- [✅] Add demo as call to action
 - [] Add address and contact details on landing page footer
 - [] Add "badge" on top to notify new users that the items are clickable on the menu
   - Make sure this is themed as well
+  - "Click on items to see details"
 - [] Update colors on analytics page charts
-- [] Add possible "tutorial" for new menu viewers
-  - To click on items to see details
 - [] Sort documentation
 
-- [] Answer these questions
-  - Why is QR digital menu better than physical menu?
-    - Always updated
-    - Data-driven
-      - See what menu items are getting clicks and use that for your marketing
-      - Easier display reference for food items
-  - Why is QR digital menu better than Facebook image?
-    - Always updated
-    - Data-driven
-      - See what menu items are getting clicks and use that for your marketing
-      - Easier display reference for food items
+## QOL
+- [] Add hotkeys
+  - Adding category
+  - Adding item
+  - Saving item
+- [] Do not await adding category
+- [] Add success badges
+- [] Add "Bulk Add"
 
 ## Business-side
 
@@ -82,6 +53,17 @@
   - Create cafe venue with the template
   - Share the menu with the cafe owner/manager
   - Get feedback and pitch
+- [] Answer these questions
+  - Why is QR digital menu better than physical menu?
+    - Always updated
+    - Data-driven
+      - See what menu items are getting clicks and use that for your marketing
+      - Easier display reference for food items
+  - Why is QR digital menu better than Facebook image?
+    - Always updated
+    - Data-driven
+      - See what menu items are getting clicks and use that for your marketing
+      - Easier display reference for food items
 
 - [] Create qualifications for cafes to approach
 - [] Compile list of local cafes
@@ -112,13 +94,27 @@
 
 - [] Add different emails for privacy and legal
   - [] Find inbox for different emails under same domain
-- [] Get email host for domain emails
+- [] Create onboarding page
+  - Customizable per cafe
+  - Single-use onboarding code
+  - Welcome to GoMenu, we're happy to have you!
 
 ## Analytics Scalability Fixes
 
 - [] Add partitioning on analytics_hourly table
   - [] Remove analytics_hourly that are > 30 days old
   - [] Aggregate results
+
+## Testing & Quality
+
+- [] Test app
+  - [] Manual test
+  - [] Automated tests
+- [] Create automated tests for RLS and database operations
+- [] Create test cases for everything
+  - CRUD, RLS, Authentication
+- [] Create GitHub Actions
+  - [] Run npm run build
 
 ## Ideas (OPTIONAL - Focus on online menus and do it well)
 
@@ -134,6 +130,9 @@
   - "Meet the staff"
   - Blog
   - Social media links
+- [] Custom template formats instead of just color changes
+  - Find menu inspiration online for format
+  - Note: 7 distinct templates now available with different layouts/styles
 
 # ------------------ Done ------------------
 
@@ -328,3 +327,36 @@
 - [✅] Hook up contact
   - [✅] Create email/db table for contact submissions
   - [✅] Link contact form to "Get Started" buttons
+
+# ------------------ 05-17-26 ------------------
+
+## Marketing & SEO
+
+- [✅] Update landing page content
+  - [✅] Add images on "Fast to Update, Fast to Deliver"
+  - [✅] Add great looking demo menu
+  - [✅] Add sample analytics page
+  - [✅] Add link to menu demo on landing page
+  - [✅] Add link to analytics demo on landing page
+- [✅] Get email host for domain emails
+- [✅] Email template for marketing
+
+# ------------------ 05-19-26 ------------------
+
+## Dashboard functionality
+
+- [✅] Add support for multiple pages
+  - [✅] Add page button
+  - [✅] Add menu_pages table
+  - [✅] Update categories table
+    - page_id column
+  - [✅] Tab-based navigation in dashboard
+  - [✅] Page management (CRUD operations)
+  - [✅] Hybrid theming (venue defaults + page overrides)
+    - [✅] Make default theme page picker arrows only as well (no names)
+    - [✅] Change foreground and background colors (not accent colors)
+    - [✅] Remove background URL
+    - [✅] Remove header style
+  - [✅] Public menu page navigation
+  - [✅] Drag-and-drop page reordering
+  - [✅] Page settings dialog

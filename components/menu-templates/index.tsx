@@ -1,5 +1,5 @@
 import React, { ComponentType } from 'react';
-import { MenuItem, Category, CafeSettings } from '../../app/lib/types';
+import { MenuItem, Category, CafeSettings, MenuPage } from '../../app/lib/types';
 import Template1 from './Template1';
 import Template2 from './Template2';
 import Template3 from './Template3';
@@ -10,6 +10,9 @@ export interface MenuTemplateProps {
   items: MenuItem[];
   categories: Category[];
   settings: CafeSettings;
+  pages?: MenuPage[];
+  activePage?: string | null;
+  onPageChange?: (pageId: string) => void;
   onItemClick?: (item: MenuItem) => void;
   selectedItem?: MenuItem | null;
   onCloseModal?: () => void;

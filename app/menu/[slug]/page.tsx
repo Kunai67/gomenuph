@@ -1,15 +1,16 @@
 "use client";
 
 import { use, useEffect, useMemo, useState, lazy, Suspense } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { supabaseStore } from "../../lib/supabase-store";
-import { MenuItem, Category, CafeSettings } from "../../lib/types";
+import { MenuItem, Category, CafeSettings, MenuPage } from "../../lib/types";
 import { getDeviceType, getOrCreateDeviceId } from "../../lib/analytics-utils";
 import { getMenuTemplate } from "../../../components/menu-templates";
 
 const ItemDetailModal = lazy(() => import("../../components/ItemDetailModal"));
 
-export default function MenuPage({
+export default function MainMenuPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -18,6 +19,8 @@ export default function MenuPage({
   const [items, setItems] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [settings, setSettings] = useState<CafeSettings | null>(null);
+  const [pages, setPages] = useState<MenuPage[]>([]);
+  const [activePage, setActivePage] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [loading, setLoading] = useState(true);
@@ -33,14 +36,19 @@ export default function MenuPage({
           return;
         }
         setVenueId(fetchedVenueId);
-        const [itemsData, categoriesData, settingsData] = await Promise.all([
+        const [itemsData, categoriesData, settingsData, pagesData] = await Promise.all([
           supabaseStore.getItems(fetchedVenueId),
           supabaseStore.getCategories(fetchedVenueId),
           supabaseStore.getSettings(fetchedVenueId),
+          supabaseStore.getMenuPages(fetchedVenueId),
         ]);
         setItems(itemsData);
         setCategories(categoriesData);
         setSettings(settingsData);
+        setPages(pagesData);
+        if (pagesData.length > 0) {
+          setActivePage(pagesData[0].id);
+        }
         setLoading(false);
 
         const deviceId = getOrCreateDeviceId();
@@ -68,10 +76,85 @@ export default function MenuPage({
     fetchData();
   }, [slug]);
 
+  const currentPageIndex = useMemo(() => {
+    return pages.findIndex((p) => p.id === activePage);
+  }, [pages, activePage]);
+
+  const currentPage = useMemo(() => {
+    return pages[currentPageIndex];
+  }, [pages, currentPageIndex]);
+
+  const canGoPrevious = currentPageIndex > 0;
+  const canGoNext = currentPageIndex < pages.length - 1;
+
+  const goToPreviousPage = () => {
+    if (canGoPrevious) {
+      setActivePage(pages[currentPageIndex - 1].id);
+      setActiveCategory("all");
+    }
+  };
+
+  const goToNextPage = () => {
+    if (canGoNext) {
+      setActivePage(pages[currentPageIndex + 1].id);
+      setActiveCategory("all");
+    }
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        goToPreviousPage();
+      } else if (e.key === "ArrowRight") {
+        goToNextPage();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [currentPageIndex, pages]);
+
+  useEffect(() => {
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartX = e.changedTouches[0].screenX;
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    };
+
+    const handleSwipe = () => {
+      const swipeThreshold = 50;
+      if (touchStartX - touchEndX > swipeThreshold) {
+        goToNextPage();
+      } else if (touchEndX - touchStartX > swipeThreshold) {
+        goToPreviousPage();
+      }
+    };
+
+    window.addEventListener("touchstart", handleTouchStart);
+    window.addEventListener("touchend", handleTouchEnd);
+
+    return () => {
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchend", handleTouchEnd);
+    };
+  }, [currentPageIndex, pages]);
+
+  const pageCategories = useMemo(() => {
+    return categories.filter((c) => c.pageId === activePage);
+  }, [categories, activePage]);
+
   const filteredItems = useMemo(() => {
-    if (activeCategory === "all") return items;
-    return items.filter((i) => i.categoryId === activeCategory);
-  }, [items, activeCategory]);
+    const pageCategoryIds = pageCategories.map((c) => c.id);
+    const pageItems = items.filter((i) => pageCategoryIds.includes(i.categoryId));
+    if (activeCategory === "all") return pageItems;
+    return pageItems.filter((i) => i.categoryId === activeCategory);
+  }, [items, activeCategory, pageCategories]);
 
   const grouped = useMemo(() => {
     const map: Record<string, MenuItem[]> = {};
@@ -81,6 +164,16 @@ export default function MenuPage({
     });
     return map;
   }, [filteredItems]);
+
+  const pageTheme = useMemo(() => {
+    if (currentPage?.useCustomTheme) {
+      return {
+        color: currentPage.foregroundColor,
+        backgroundColor: currentPage.backgroundColor,
+      };
+    }
+    return {};
+  }, [currentPage]);
 
   if (loading) {
     return (
@@ -208,6 +301,12 @@ export default function MenuPage({
           items={items}
           categories={categories}
           settings={settings}
+          pages={pages}
+          activePage={activePage}
+          onPageChange={(pageId) => {
+            setActivePage(pageId);
+            setActiveCategory("all");
+          }}
           onItemClick={handleItemClick}
           selectedItem={selectedItem}
           onCloseModal={() => setSelectedItem(null)}
@@ -222,6 +321,7 @@ export default function MenuPage({
       className={`min-h-screen ${templateStyles[t]} ${fontClass}`}
       style={{
         fontFamily: settings.fontFamily || "Inter",
+        ...pageTheme,
       }}
     >
       <header
@@ -234,6 +334,38 @@ export default function MenuPage({
         )}
       </header>
 
+      {pages.length > 1 && currentPage && (
+        <>
+          {canGoPrevious && (
+            <button
+              onClick={goToPreviousPage}
+              className={`fixed left-4 top-1/2 -translate-y-1/2 z-50 p-3 rounded-full transition-all shadow-lg backdrop-blur-sm ${
+                t === "modern"
+                  ? "bg-zinc-800/90 text-zinc-100 hover:bg-zinc-700"
+                  : "bg-white/90 text-zinc-900 hover:bg-white"
+              }`}
+              aria-label="Previous page"
+            >
+              <ChevronLeft size={24} />
+            </button>
+          )}
+          
+          {canGoNext && (
+            <button
+              onClick={goToNextPage}
+              className={`fixed right-4 top-1/2 -translate-y-1/2 z-50 p-3 rounded-full transition-all shadow-lg backdrop-blur-sm ${
+                t === "modern"
+                  ? "bg-zinc-800/90 text-zinc-100 hover:bg-zinc-700"
+                  : "bg-white/90 text-zinc-900 hover:bg-white"
+              }`}
+              aria-label="Next page"
+            >
+              <ChevronRight size={24} />
+            </button>
+          )}
+        </>
+      )}
+
       <nav className="mx-auto max-w-xl px-4 py-4" aria-label="Menu categories">
         <div className="flex gap-2 overflow-x-auto pb-2" role="tablist">
           <button
@@ -245,7 +377,7 @@ export default function MenuPage({
           >
             All
           </button>
-          {categories.map((c) => (
+          {pageCategories.map((c) => (
             <button
               key={c.id}
               onClick={() => handleCategoryClick(c.id)}
@@ -261,7 +393,7 @@ export default function MenuPage({
       </nav>
 
       <main className="mx-auto max-w-xl px-4 pb-12" id="menu-items" role="main">
-        {categories.map((cat) => {
+        {pageCategories.map((cat) => {
           const catItems = grouped[cat.id];
           if (!catItems || catItems.length === 0) return null;
           return (
