@@ -64,10 +64,10 @@ export default function Template2Modal({
         <button
           ref={closeButtonRef}
           onClick={onClose}
-          className="absolute right-3 top-3 z-10 rounded-full bg-[#1c32c7] p-2 text-[#fff9ea] transition hover:bg-[#1c32c7]/80 focus:outline-none focus:ring-2 focus:ring-[#fff9ea]/50"
+          className="absolute right-2 top-2 sm:right-3 sm:top-3 z-10 rounded-full bg-[#1c32c7] p-1 sm:p-2 text-[#fff9ea] transition hover:bg-[#1c32c7]/80 focus:outline-none focus:ring-2 focus:ring-[#fff9ea]/50"
           aria-label="Close item details"
         >
-          <X size={20} />
+          <X size={14} className="sm:w-5 sm:h-5" />
         </button>
 
         {item.image ? (
@@ -82,19 +82,19 @@ export default function Template2Modal({
           <div className="relative h-4 w-full overflow-hidden rounded-t-xl"></div>
         )}
 
-        <div className="p-6 md:p-8">
+        <div className="p-4 sm:p-6 md:p-8">
           <div className="mb-6 flex items-start justify-between">
             <div className="flex-1">
               <h2
                 id="item-modal-title"
-                className="text-3xl md:text-4xl font-black text-[#1c32c7] uppercase tracking-tight leading-tight"
+                className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black text-[#1c32c7] uppercase tracking-tight leading-tight"
               >
                 {item.name}
               </h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 {item.soldOut && (
                   <span
-                    className="inline-flex items-center gap-1 rounded-full bg-[#1c32c7]/20 px-3 py-1 text-sm font-bold text-[#1c32c7] uppercase"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#1c32c7]/20 px-2 py-0.5 sm:px-3 sm:py-1 text-xs sm:text-sm font-bold text-[#1c32c7] uppercase"
                     role="status"
                     aria-label="This item is sold out"
                   >
@@ -103,7 +103,7 @@ export default function Template2Modal({
                 )}
                 {item.popular && !item.soldOut && (
                   <span
-                    className="inline-flex items-center gap-1 rounded-full bg-[#1c32c7] px-3 py-1 text-sm font-bold text-[#fff9ea] uppercase"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#1c32c7] px-2 py-0.5 sm:px-3 sm:py-1 text-xs sm:text-sm font-bold text-[#fff9ea] uppercase"
                     role="status"
                     aria-label="This is a popular item"
                   >
@@ -113,7 +113,7 @@ export default function Template2Modal({
               </div>
             </div>
             <div className="ml-4 text-right">
-              <p className="text-4xl md:text-5xl font-black text-[#1c32c7]">
+              <p className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-[#1c32c7]">
                 {currency}
                 {item.price.toFixed(2)}
               </p>
@@ -123,12 +123,12 @@ export default function Template2Modal({
           <div className="space-y-4">
             {item.description && (
               <div>
-                <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-[#1c32c7] border-b-2 border-[#1c32c7] pb-1">
+                <h3 className="mb-2 text-xs sm:text-sm font-bold uppercase tracking-wide text-[#1c32c7] border-b-2 border-[#1c32c7] pb-1">
                   Description
                 </h3>
                 <p
                   id="item-modal-description"
-                  className="text-base leading-relaxed text-[#1c32c7] opacity-90"
+                  className="text-sm sm:text-base leading-relaxed text-[#1c32c7] opacity-90"
                 >
                   {item.description}
                 </p>
@@ -143,10 +143,10 @@ export default function Template2Modal({
                     size={20}
                   />
                   <div>
-                    <h3 className="mb-1 font-bold text-[#1c32c7] uppercase text-sm">
+                    <h3 className="mb-1 font-bold text-[#1c32c7] uppercase text-xs sm:text-sm">
                       Allergen Information
                     </h3>
-                    <p className="text-sm text-[#1c32c7] opacity-90">
+                    <p className="text-xs sm:text-sm text-[#1c32c7] opacity-90">
                       {item.allergens}
                     </p>
                   </div>
@@ -162,10 +162,10 @@ export default function Template2Modal({
                     size={20}
                   />
                   <div>
-                    <h3 className="mb-1 font-bold text-[#1c32c7] uppercase text-sm">
+                    <h3 className="mb-1 font-bold text-[#1c32c7] uppercase text-xs sm:text-sm">
                       Nutritional Information
                     </h3>
-                    <p className="text-sm text-[#1c32c7] opacity-90">
+                    <p className="text-xs sm:text-sm text-[#1c32c7] opacity-90">
                       {item.nutritionalInfo}
                     </p>
                   </div>
