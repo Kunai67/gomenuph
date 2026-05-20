@@ -32,9 +32,9 @@ export interface MenuPage {
   updatedAt?: string;
 }
 
-export type TemplateType = 'basic' | 'modern' | 'warm' | 'elegant' | 'vibrant' | 'minimalist' | 'rustic';
+export type TemplateType = 'basic' | 'modern' | 'warm' | 'elegant' | 'vibrant' | 'minimalist' | 'rustic' | 'custom';
 export type TemplateFormat = 'default' | 'template1' | 'template2' | 'template3' | 'template4' | 'template5';
-export type FontFamily = 'Inter' | 'Playfair Display' | 'Roboto' | 'Lora' | 'Montserrat';
+export type FontFamily = 'Inter' | 'Playfair Display' | 'Roboto' | 'Lora' | 'Montserrat' | 'Open Sans' | 'Raleway' | 'Poppins' | 'Merriweather' | 'Oswald';
 export type LayoutStyle = 'list' | 'grid';
 
 export interface CafeSettings {

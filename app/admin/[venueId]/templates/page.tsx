@@ -74,6 +74,17 @@ const templates: Array<{
       accent: "bg-amber-800",
     },
   },
+  {
+    id: "custom",
+    name: "Custom",
+    description: "Fully customizable with your brand colors and fonts",
+    preview: "bg-gradient-to-br from-zinc-100 to-zinc-200",
+    colors: {
+      bg: "bg-gradient-to-br from-zinc-100 to-zinc-200",
+      card: "bg-white",
+      accent: "bg-zinc-900",
+    },
+  },
 ];
 
 export default function TemplatesPage({
@@ -165,6 +176,103 @@ export default function TemplatesPage({
           );
         })}
       </div>
+
+      {settings.template === "custom" && (
+        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
+          <h2 className="mb-4 font-semibold">Customize Your Brand</h2>
+          <p className="mb-4 text-sm text-zinc-500">
+            Personalize your menu with your brand colors and preferred font.
+          </p>
+          
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="text-xs font-medium uppercase text-zinc-400">
+                Foreground Color
+              </label>
+              <div className="mt-1 flex gap-2">
+                <input
+                  type="color"
+                  value={settings.primaryColor || "#000000"}
+                  onChange={(e) => {
+                    const updated = { ...settings, primaryColor: e.target.value };
+                    setSettings(updated);
+                    supabaseStore.saveSettings(venueId, updated);
+                  }}
+                  className="h-10 w-16 cursor-pointer rounded border border-zinc-200 dark:border-zinc-600"
+                />
+                <input
+                  type="text"
+                  value={settings.primaryColor || "#000000"}
+                  onChange={(e) => {
+                    const updated = { ...settings, primaryColor: e.target.value };
+                    setSettings(updated);
+                  }}
+                  onBlur={() => {
+                    supabaseStore.saveSettings(venueId, settings);
+                  }}
+                  className="flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+                  placeholder="#000000"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-xs font-medium uppercase text-zinc-400">
+                Background Color
+              </label>
+              <div className="mt-1 flex gap-2">
+                <input
+                  type="color"
+                  value={settings.accentColor || "#ffffff"}
+                  onChange={(e) => {
+                    const updated = { ...settings, accentColor: e.target.value };
+                    setSettings(updated);
+                    supabaseStore.saveSettings(venueId, updated);
+                  }}
+                  className="h-10 w-16 cursor-pointer rounded border border-zinc-200 dark:border-zinc-600"
+                />
+                <input
+                  type="text"
+                  value={settings.accentColor || "#ffffff"}
+                  onChange={(e) => {
+                    const updated = { ...settings, accentColor: e.target.value };
+                    setSettings(updated);
+                  }}
+                  onBlur={() => {
+                    supabaseStore.saveSettings(venueId, settings);
+                  }}
+                  className="flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+                  placeholder="#ffffff"
+                />
+              </div>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-xs font-medium uppercase text-zinc-400">
+                Google Font
+              </label>
+              <select
+                value={settings.fontFamily || "Inter"}
+                onChange={(e) => {
+                  const updated = { ...settings, fontFamily: e.target.value as any };
+                  setSettings(updated);
+                  supabaseStore.saveSettings(venueId, updated);
+                }}
+                className="mt-1 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              >
+                <option value="Inter">Inter</option>
+                <option value="Playfair Display">Playfair Display</option>
+                <option value="Roboto">Roboto</option>
+                <option value="Lora">Lora</option>
+                <option value="Montserrat">Montserrat</option>
+                <option value="Open Sans">Open Sans</option>
+                <option value="Raleway">Raleway</option>
+                <option value="Poppins">Poppins</option>
+                <option value="Merriweather">Merriweather</option>
+                <option value="Oswald">Oswald</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
         <h2 className="font-semibold">Current Selection</h2>

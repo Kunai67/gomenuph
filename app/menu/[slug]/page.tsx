@@ -80,6 +80,22 @@ export default function MainMenuPage({
     fetchData();
   }, [slug, isPreview]);
 
+  useEffect(() => {
+    if (settings?.fontFamily && settings.fontFamily !== "Inter") {
+      const linkId = "google-font-link";
+      let link = document.getElementById(linkId) as HTMLLinkElement;
+      
+      if (!link) {
+        link = document.createElement("link");
+        link.id = linkId;
+        link.rel = "stylesheet";
+        document.head.appendChild(link);
+      }
+      
+      link.href = `https://fonts.googleapis.com/css2?family=${settings.fontFamily.replace(/ /g, "+")}:wght@400;500;600;700&display=swap`;
+    }
+  }, [settings?.fontFamily]);
+
   const currentPageIndex = useMemo(() => {
     return pages.findIndex((p) => p.id === activePage);
   }, [pages, activePage]);
@@ -170,14 +186,18 @@ export default function MainMenuPage({
   }, [filteredItems]);
 
   const pageTheme = useMemo(() => {
+    const theme: React.CSSProperties = {};
+    
     if (currentPage?.useCustomTheme) {
-      return {
-        color: currentPage.foregroundColor,
-        backgroundColor: currentPage.backgroundColor,
-      };
+      theme.color = currentPage.foregroundColor;
+      theme.backgroundColor = currentPage.backgroundColor;
+    } else if (settings?.template === "custom") {
+      if (settings.primaryColor) theme.color = settings.primaryColor;
+      if (settings.accentColor) theme.backgroundColor = settings.accentColor;
     }
-    return {};
-  }, [currentPage]);
+    
+    return theme;
+  }, [currentPage, settings]);
 
   if (loading) {
     return (
@@ -206,6 +226,7 @@ export default function MainMenuPage({
     vibrant: "bg-gradient-to-br from-purple-50 to-pink-50 text-purple-900",
     minimalist: "bg-neutral-50 text-neutral-900",
     rustic: "bg-stone-100 text-stone-900",
+    custom: "",
   };
 
   const cardStyles: Record<string, string> = {
@@ -216,6 +237,7 @@ export default function MainMenuPage({
     vibrant: "border-2 border-purple-200 rounded-2xl bg-white shadow-lg",
     minimalist: "border-b border-neutral-200 rounded-none bg-transparent",
     rustic: "border-2 border-stone-300 rounded-lg bg-amber-50/50",
+    custom: "border rounded-xl shadow-sm",
   };
 
   const chipStyles: Record<string, string> = {
@@ -226,6 +248,7 @@ export default function MainMenuPage({
     vibrant: "bg-purple-100 text-purple-700 border-purple-200",
     minimalist: "bg-neutral-100 text-neutral-700 border-neutral-300",
     rustic: "bg-stone-200 text-stone-800 border-stone-300",
+    custom: "border",
   };
 
   const activeChipStyles: Record<string, string> = {
@@ -237,6 +260,7 @@ export default function MainMenuPage({
       "bg-gradient-to-r from-purple-600 to-pink-600 text-white border-transparent",
     minimalist: "bg-neutral-900 text-white border-neutral-900",
     rustic: "bg-amber-800 text-white border-amber-800",
+    custom: "border",
   };
 
   const soldOutBadge: Record<string, string> = {
@@ -247,6 +271,7 @@ export default function MainMenuPage({
     vibrant: "bg-purple-200 text-purple-600",
     minimalist: "bg-neutral-200 text-neutral-500",
     rustic: "bg-stone-300 text-stone-600",
+    custom: "opacity-50",
   };
 
   const popularBadge: Record<string, string> = {
@@ -257,6 +282,7 @@ export default function MainMenuPage({
     vibrant: "bg-gradient-to-r from-pink-100 to-purple-100 text-pink-700",
     minimalist: "bg-neutral-900 text-white",
     rustic: "bg-orange-200 text-orange-800",
+    custom: "font-semibold",
   };
 
   const t = settings.template;
@@ -264,6 +290,41 @@ export default function MainMenuPage({
     ? `font-${settings.fontFamily.toLowerCase().replace(" ", "-")}`
     : "";
   const layoutIsGrid = settings.layoutStyle === "grid";
+
+  const hexToRgba = (hex: string, alpha: number): string => {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  };
+
+  const getCustomChipStyle = (isActive: boolean): React.CSSProperties => {
+    if (t !== "custom") return {};
+    const fg = settings.primaryColor || "#000000";
+    const bg = settings.accentColor || "#ffffff";
+    
+    if (isActive) {
+      return {
+        backgroundColor: fg,
+        color: bg,
+        borderColor: fg,
+      };
+    }
+    return {
+      backgroundColor: hexToRgba(fg, 0.08),
+      color: fg,
+      borderColor: hexToRgba(fg, 0.2),
+    };
+  };
+
+  const getCustomCardStyle = (): React.CSSProperties => {
+    if (t !== "custom") return {};
+    const fg = settings.primaryColor || "#000000";
+    return {
+      borderColor: hexToRgba(fg, 0.15),
+      backgroundColor: hexToRgba(fg, 0.02),
+    };
+  };
 
   const handleItemClick = (item: MenuItem) => {
     setSelectedItem(item);
@@ -330,6 +391,10 @@ export default function MainMenuPage({
     >
       <header
         className="sticky top-0 z-30 border-b px-4 py-6 text-center backdrop-blur-md"
+        style={t === "custom" ? { 
+          borderBottomColor: hexToRgba(settings.primaryColor || "#000000", 0.15),
+          backgroundColor: hexToRgba(settings.accentColor || "#ffffff", 0.8),
+        } : {}}
         role="banner"
       >
         <h1 className="text-2xl font-bold tracking-tight">{settings.name}</h1>
@@ -346,8 +411,14 @@ export default function MainMenuPage({
               className={`fixed left-4 top-1/2 -translate-y-1/2 z-50 p-3 rounded-full transition-all shadow-lg backdrop-blur-sm ${
                 t === "modern"
                   ? "bg-zinc-800/90 text-zinc-100 hover:bg-zinc-700"
+                  : t === "custom"
+                  ? ""
                   : "bg-white/90 text-zinc-900 hover:bg-white"
               }`}
+              style={t === "custom" ? {
+                backgroundColor: `${settings.primaryColor}e6`,
+                color: settings.accentColor,
+              } : {}}
               aria-label="Previous page"
             >
               <ChevronLeft size={24} />
@@ -360,8 +431,14 @@ export default function MainMenuPage({
               className={`fixed right-4 top-1/2 -translate-y-1/2 z-50 p-3 rounded-full transition-all shadow-lg backdrop-blur-sm ${
                 t === "modern"
                   ? "bg-zinc-800/90 text-zinc-100 hover:bg-zinc-700"
+                  : t === "custom"
+                  ? ""
                   : "bg-white/90 text-zinc-900 hover:bg-white"
               }`}
+              style={t === "custom" ? {
+                backgroundColor: `${settings.primaryColor}e6`,
+                color: settings.accentColor,
+              } : {}}
               aria-label="Next page"
             >
               <ChevronRight size={24} />
@@ -375,6 +452,7 @@ export default function MainMenuPage({
           <button
             onClick={() => handleCategoryClick("all")}
             className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition focus:outline-none focus:ring-1 focus:ring-current/30 ${activeCategory === "all" ? activeChipStyles[t] : chipStyles[t]}`}
+            style={getCustomChipStyle(activeCategory === "all")}
             role="tab"
             aria-selected={activeCategory === "all"}
             aria-controls="menu-items"
@@ -386,6 +464,7 @@ export default function MainMenuPage({
               key={c.id}
               onClick={() => handleCategoryClick(c.id)}
               className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition focus:outline-none focus:ring-1 focus:ring-current/30 ${activeCategory === c.id ? activeChipStyles[t] : chipStyles[t]}`}
+              style={getCustomChipStyle(activeCategory === c.id)}
               role="tab"
               aria-selected={activeCategory === c.id}
               aria-controls="menu-items"
@@ -424,6 +503,7 @@ export default function MainMenuPage({
                   <div
                     key={item.id}
                     className={`flex items-start gap-3 p-3 ${cardStyles[t]} ${item.soldOut ? "opacity-60" : ""} cursor-pointer transition hover:shadow-md focus:outline-none focus:ring-1 focus:ring-current/20`}
+                    style={getCustomCardStyle()}
                     onClick={() => handleItemClick(item)}
                     onKeyDown={(e) => handleItemKeyDown(e, item)}
                     role="button"
@@ -450,7 +530,8 @@ export default function MainMenuPage({
                       />
                     ) : (
                       <div
-                        className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-lg ${t === "modern" ? "bg-zinc-800" : "bg-zinc-100"}`}
+                        className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-lg ${t === "modern" ? "bg-zinc-800" : t === "custom" ? "" : "bg-zinc-100"}`}
+                        style={t === "custom" ? { backgroundColor: hexToRgba(settings.primaryColor || "#000000", 0.1) } : {}}
                         aria-hidden="true"
                       >
                         <span className="text-xs opacity-40">No image</span>
@@ -471,6 +552,10 @@ export default function MainMenuPage({
                         {item.soldOut && (
                           <span
                             className={`rounded-md px-2 py-0.5 text-xs font-medium ${soldOutBadge[t]}`}
+                            style={t === "custom" ? {
+                              backgroundColor: hexToRgba(settings.primaryColor || "#000000", 0.1),
+                              color: settings.primaryColor,
+                            } : {}}
                             role="status"
                             aria-label="Sold out"
                           >
@@ -480,6 +565,11 @@ export default function MainMenuPage({
                         {item.popular && !item.soldOut && (
                           <span
                             className={`rounded-md px-2 py-0.5 text-xs font-medium ${popularBadge[t]}`}
+                            style={t === "custom" ? {
+                              backgroundColor: hexToRgba(settings.primaryColor || "#000000", 0.15),
+                              color: settings.primaryColor,
+                              fontWeight: 600,
+                            } : {}}
                             role="status"
                             aria-label="Popular item"
                           >
