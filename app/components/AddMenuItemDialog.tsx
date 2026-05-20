@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from "uuid";
 import { MenuItem } from "../lib/types";
 import { Upload } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -42,6 +43,16 @@ export default function AddMenuItemDialog({
     categoryId: preselectedCategoryId,
     image: imageUrl,
   });
+  const [errors, setErrors] = useState<{
+    name?: boolean;
+    price?: boolean;
+    categoryId?: boolean;
+  }>({});
+  const [touched, setTouched] = useState<{
+    name?: boolean;
+    price?: boolean;
+    categoryId?: boolean;
+  }>({});
 
   useEffect(() => {
     if (open) {
@@ -51,6 +62,8 @@ export default function AddMenuItemDialog({
         categoryId: preselectedCategoryId,
         image: imageUrl,
       });
+      setErrors({});
+      setTouched({});
     }
   }, [open, preselectedCategoryId]);
 
@@ -62,11 +75,18 @@ export default function AddMenuItemDialog({
 
   const handleNameChange = useCallback((value: string) => {
     setNewItem((prev) => ({ ...prev, name: value }));
-  }, []);
+    if (touched.name) {
+      setErrors((prev) => ({ ...prev, name: !value.trim() }));
+    }
+  }, [touched.name]);
 
   const handlePriceChange = useCallback((value: string) => {
-    setNewItem((prev) => ({ ...prev, price: parseFloat(value) }));
-  }, []);
+    const price = parseFloat(value);
+    setNewItem((prev) => ({ ...prev, price }));
+    if (touched.price) {
+      setErrors((prev) => ({ ...prev, price: !value || isNaN(price) || price <= 0 }));
+    }
+  }, [touched.price]);
 
   const handleDescriptionChange = useCallback((value: string) => {
     setNewItem((prev) => ({ ...prev, description: value }));
@@ -78,7 +98,10 @@ export default function AddMenuItemDialog({
 
   const handleCategoryChange = useCallback((value: string) => {
     setNewItem((prev) => ({ ...prev, categoryId: value }));
-  }, []);
+    if (touched.categoryId) {
+      setErrors((prev) => ({ ...prev, categoryId: !value }));
+    }
+  }, [touched.categoryId]);
 
   const handleSoldOutChange = useCallback((checked: boolean) => {
     setNewItem((prev) => ({ ...prev, soldOut: checked }));
@@ -89,14 +112,33 @@ export default function AddMenuItemDialog({
   }, []);
 
   const handleAdd = useCallback(async () => {
-    if (!newItem.name || !newItem.categoryId || newItem.price == null) return;
+    // Mark all fields as touched
+    setTouched({ name: true, price: true, categoryId: true });
+
+    // Validate all fields
+    const newErrors = {
+      name: !newItem.name?.trim(),
+      price: !newItem.price || isNaN(newItem.price) || newItem.price <= 0,
+      categoryId: !newItem.categoryId,
+    };
+    setErrors(newErrors);
+
+    // Check if there are any errors
+    if (newErrors.name || newErrors.price || newErrors.categoryId) {
+      const missingFields = [];
+      if (newErrors.name) missingFields.push("Name");
+      if (newErrors.price) missingFields.push("Price");
+      if (newErrors.categoryId) missingFields.push("Category");
+      toast.error(`Please fill in required fields: ${missingFields.join(", ")}`);
+      return;
+    }
 
     const item: MenuItem = {
       id: uuidv4(),
-      name: newItem.name,
+      name: newItem.name!,
       description: newItem.description || "",
       price: Number(newItem.price),
-      categoryId: newItem.categoryId,
+      categoryId: newItem.categoryId!,
       image: newItem.image || "",
       soldOut: newItem.soldOut || false,
       popular: newItem.popular || false,
@@ -112,7 +154,9 @@ export default function AddMenuItemDialog({
       description: undefined,
       price: undefined,
     });
-  }, [newItem, onAddItem, onOpenChange, preselectedCategoryId]);
+    setErrors({});
+    setTouched({});
+  }, [newItem, onAddItem, preselectedCategoryId]);
 
   const handleCancel = useCallback(() => {
     setNewItem({ soldOut: false, popular: false });
@@ -127,32 +171,62 @@ export default function AddMenuItemDialog({
           <DialogDescription>Add a new item to your menu</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
-          <input
-            placeholder="Name"
-            value={newItem.name || ""}
-            onChange={(e) => handleNameChange(e.target.value)}
-            className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-          />
-          <input
-            placeholder="Price"
-            type="number"
-            step="0.01"
-            value={newItem.price || ""}
-            onChange={(e) => handlePriceChange(e.target.value)}
-            className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-          />
-          <select
-            value={newItem.categoryId || ""}
-            onChange={(e) => handleCategoryChange(e.target.value)}
-            className="rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 sm:col-span-2 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
-          >
-            <option value="">Select category</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-col gap-1">
+            <input
+              placeholder="Name *"
+              value={newItem.name || ""}
+              onChange={(e) => handleNameChange(e.target.value)}
+              onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
+              className={`rounded-lg border px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:bg-zinc-700 dark:text-zinc-100 ${
+                touched.name && errors.name
+                  ? "border-red-500 focus:border-red-500 dark:border-red-500"
+                  : "border-zinc-200 dark:border-zinc-600"
+              }`}
+            />
+            {touched.name && errors.name && (
+              <span className="text-xs text-red-600 dark:text-red-400">Name is required</span>
+            )}
+          </div>
+          <div className="flex flex-col gap-1">
+            <input
+              placeholder="Price *"
+              type="number"
+              step="0.01"
+              value={newItem.price || ""}
+              onChange={(e) => handlePriceChange(e.target.value)}
+              onBlur={() => setTouched((prev) => ({ ...prev, price: true }))}
+              className={`rounded-lg border px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:bg-zinc-700 dark:text-zinc-100 ${
+                touched.price && errors.price
+                  ? "border-red-500 focus:border-red-500 dark:border-red-500"
+                  : "border-zinc-200 dark:border-zinc-600"
+              }`}
+            />
+            {touched.price && errors.price && (
+              <span className="text-xs text-red-600 dark:text-red-400">Valid price is required</span>
+            )}
+          </div>
+          <div className="flex flex-col gap-1 sm:col-span-2">
+            <select
+              value={newItem.categoryId || ""}
+              onChange={(e) => handleCategoryChange(e.target.value)}
+              onBlur={() => setTouched((prev) => ({ ...prev, categoryId: true }))}
+              className={`rounded-lg border px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:bg-zinc-700 dark:text-zinc-100 ${
+                touched.categoryId && errors.categoryId
+                  ? "border-red-500 focus:border-red-500 dark:border-red-500"
+                  : "border-zinc-200 dark:border-zinc-600"
+              }`}
+            >
+              <option value="">Select category *</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            {touched.categoryId && errors.categoryId && (
+              <span className="text-xs text-red-600 dark:text-red-400">Category is required</span>
+            )}
+          </div>
           <div className="flex flex-col gap-2 sm:col-span-2">
             {!newItem.image ? (
               <div className="flex gap-2">

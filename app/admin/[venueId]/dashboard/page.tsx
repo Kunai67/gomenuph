@@ -7,6 +7,7 @@ import { supabaseStore } from "../../../lib/supabase-store";
 import { createClient } from "../../../lib/supabase/client";
 import { MenuItem, Category, CafeSettings, MenuPage } from "../../../lib/types";
 import { deleteImage } from "../../../lib/image-utils";
+import { toast } from "sonner";
 import {
   Pencil,
   Trash2,
@@ -26,6 +27,7 @@ import {
   MoreVertical,
   Star,
   StarOff,
+  UtensilsCrossed,
 } from "lucide-react";
 import {
   DndContext,
@@ -59,6 +61,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Toaster } from "@/components/ui/sonner";
 import {
   Tooltip,
   TooltipContent,
@@ -558,17 +561,18 @@ export default function AdminDashboard({
       setIsAddingItem(true);
       const next = [...items, item];
       setItems(next);
-      setShowAddDialog(false);
-      setDialogImageUrl(undefined);
-      setAddDialogCategoryId(undefined);
       try {
         await supabaseStore.saveItems(venueId!, next);
-        setSaveSuccess(true);
-        setTimeout(() => setSaveSuccess(false), 2000);
+        toast.success("Item added successfully!");
       } catch (error) {
         console.error("Failed to add item:", error);
+        toast.error("Failed to add item");
+        setItems(items);
       } finally {
         setIsAddingItem(false);
+        setShowAddDialog(false);
+        setDialogImageUrl(undefined);
+        setAddDialogCategoryId(undefined);
       }
     },
     [items, venueId],
@@ -583,8 +587,17 @@ export default function AdminDashboard({
       };
       const next = [...categories, cat];
       setCategories(next);
-      await supabaseStore.saveCategories(venueId!, next);
       setExpandedCats((prev) => ({ ...prev, [cat.id]: true }));
+      
+      supabaseStore.saveCategories(venueId!, next)
+        .then(() => {
+          toast.success("Category added successfully!");
+        })
+        .catch((error) => {
+          console.error("Failed to add category:", error);
+          toast.error("Failed to add category");
+          setCategories(categories);
+        });
     },
     [categories, venueId, activePageId],
   );
@@ -881,6 +894,7 @@ export default function AdminDashboard({
 
   return (
     <TooltipProvider>
+      <Toaster />
       <div className="flex flex-col gap-6 text-zinc-900 dark:text-zinc-100">
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
           <div className="mb-4">
@@ -1361,7 +1375,9 @@ export default function AdminDashboard({
                                             className="h-10 w-10 rounded object-cover shrink-0"
                                           />
                                         ) : (
-                                          <div className="h-10 w-10 rounded bg-zinc-200 dark:bg-zinc-700 shrink-0" />
+                                          <div className="h-10 w-10 rounded bg-zinc-200 dark:bg-zinc-700 shrink-0 flex items-center justify-center">
+                                            <UtensilsCrossed size={20} className="text-zinc-400 dark:text-zinc-500" />
+                                          </div>
                                         )}
                                         <div className="flex flex-1 flex-col min-w-0">
                                           <div className="flex items-center justify-between">
