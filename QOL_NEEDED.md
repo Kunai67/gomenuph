@@ -1,28 +1,38 @@
 # ------------------ Needs improvement ------------------
 
-## Issues
-- [] Fix issue with fields being cleared due to non-await saving
-- [] Do not await adding category
-- [] Add success badges for adding things
-  - Use shadcn
-
 ## Templates & Customization
 
-- [] Add cafe colors to dashboard
-  - [] Color changes for foreground and background
-  - [] Font changes via Google Fonts
+- [✅] Add cafe colors to dashboard
+  - [✅] Color changes for foreground and background
+  - [✅] Font changes via Google Fonts
+  - [] Separate colors for chips, cards, etc.
+- [✅] Grid layout system for flexible menu design
+  - [✅] 12-column responsive grid
+  - [✅] Preset components (Card, Image, Text)
+  - [✅] Column span controls per breakpoint
+  - [✅] Admin editor interface
+  - [✅] Public menu renderer
+  - [✅] WYSIWYG editor
+  - [✅] Add "containers" element with padding and margin
+    - Spans across columns and rows
+    - Still able to add elements inside
+  - [✅] Add "absolute" positioned container
+    - Mainly for images, but allow other types as well
+  - [] Add grid editor for mobile, tablet and desktop
+    - Ensure responsiveness
+
+## QOL
+
 - [] Add assets gallery
   - Images that are separate from the image gallery and can be put on the menu
 
 ## Venue Management
 
-- [] Limit venues for free tier (currently unlimited)
 - [] Add contact details and address for cafes
   - [] Possible Google Maps integration
 
 ## Others
 
-- [✅] Add demo as call to action
 - [] Add address and contact details on landing page footer
 - [] Add "badge" on top to notify new users that the items are clickable on the menu
   - Make sure this is themed as well
@@ -31,16 +41,12 @@
 - [] Sort documentation
 
 ## QOL
+
 - [] Add hotkeys
   - Adding category
   - Adding item
   - Saving item
 - [] Add "Bulk Add"
-
-## Admin Dashboard
-
-- [] Implement realtime updates
-- [] Excel sheets of report to their email every month
 
 # ------------------ Back Burner ------------------
 
@@ -102,6 +108,24 @@
 - [] Create 44 Cafe menu
   - [] Copy menu pic aesthetic
   - [] Scrape images from their FB page
+
+## Admin Dashboard
+
+- [] Implement realtime updates
+- [] Excel sheets of report to their email every month
+
+- [] Make dashboard a dashboard
+  - [] Add stats cards
+  - [] Add charts
+  - [] Add recent activity
+  - [] Add quick actions
+  - [] Add menu url
+- [] Add menu on sidebar
+  - [] Move current dashboard functionality to this page
+
+## Venue Management
+
+- [] Limit venues for free tier (currently unlimited)
 
 ## Physical Stuff
 
@@ -334,6 +358,10 @@
 - [✅] Get email host for domain emails
 - [✅] Email template for marketing
 
+## Others
+
+- [✅] Add demo as call to action
+
 # ------------------ 05-19-26 ------------------
 
 ## Dashboard functionality
@@ -358,3 +386,11 @@
   - [✅] Desktop view
   - [✅] Mobile view
   - [✅] Make it a separate page
+
+## Issues
+
+- [✅] Fix issue with fields being cleared due to non-await saving
+- [✅] Do not await adding category
+- [✅] Add success badges for adding things
+  - [✅] Use shadcn
+- [✅] Add error handling for add menu item

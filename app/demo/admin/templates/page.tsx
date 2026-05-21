@@ -4,7 +4,14 @@ import { useEffect, useState } from "react";
 import { DemoStorage } from "../../lib/demo-storage";
 import { Check } from "lucide-react";
 
-type TemplateType = "Template1" | "Template2" | "Template3" | "Template4" | "Template5" | "Template6" | "Template7";
+type TemplateType =
+  | "Template1"
+  | "Template2"
+  | "Template3"
+  | "Template4"
+  | "Template5"
+  | "Template6"
+  | "Template7";
 
 const templates: Array<{
   id: TemplateType;
@@ -54,13 +61,13 @@ const templates: Array<{
   },
   {
     id: "Template6",
-    name: "Minimalist",
-    description: "Ultra-clean, typography-focused design",
-    preview: "bg-neutral-50",
+    name: "Cafe Menu",
+    description: "Split-panel design with image showcase and menu items",
+    preview: "bg-white",
     colors: {
-      bg: "bg-neutral-50",
-      card: "bg-transparent",
-      accent: "bg-neutral-900",
+      bg: "bg-white",
+      card: "bg-gray-50",
+      accent: "bg-amber-800",
     },
   },
   {
@@ -77,7 +84,8 @@ const templates: Array<{
 ];
 
 export default function DemoTemplatesPage() {
-  const [currentTemplate, setCurrentTemplate] = useState<TemplateType>("Template1");
+  const [currentTemplate, setCurrentTemplate] =
+    useState<TemplateType>("Template1");
 
   useEffect(() => {
     const venue = DemoStorage.getVenue();

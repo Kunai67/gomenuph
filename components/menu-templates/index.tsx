@@ -1,10 +1,16 @@
-import React, { ComponentType } from 'react';
-import { MenuItem, Category, CafeSettings, MenuPage } from '../../app/lib/types';
-import Template1 from './Template1';
-import Template2 from './Template2';
-import Template3 from './Template3';
-import Template4 from './Template4';
-import Template5 from './Template5';
+import React, { ComponentType } from "react";
+import {
+  MenuItem,
+  Category,
+  CafeSettings,
+  MenuPage,
+} from "../../app/lib/types";
+import Template1 from "./Template1";
+import Template2 from "./Template2";
+import Template3 from "./Template3";
+import Template4 from "./Template4";
+import Template5 from "./Template5";
+import Template6 from "./Template6";
 
 export interface MenuTemplateProps {
   items: MenuItem[];
@@ -31,9 +37,12 @@ export const menuTemplates: Record<string, MenuTemplateComponent> = {
   template3: Template3,
   template4: Template4,
   template5: Template5,
+  template6: Template6,
 };
 
-export function getMenuTemplate(templateFormat?: string): MenuTemplateComponent | null {
+export function getMenuTemplate(
+  templateFormat?: string,
+): MenuTemplateComponent | null {
   if (!templateFormat) return null;
   return menuTemplates[templateFormat] || null;
 }
