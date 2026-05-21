@@ -559,7 +559,7 @@ export const supabaseStore = {
       currency: '₱',
       theme: 'light',
       primary_color: '#000000',
-      accent_color: '#ef4444',
+      accent_color: '#ffffff',
       font_family: 'Inter',
       layout_style: 'list',
     });
@@ -705,6 +705,8 @@ export const supabaseStore = {
       useCustomTheme: p.use_custom_theme || false,
       foregroundColor: p.foreground_color || undefined,
       backgroundColor: p.background_color || undefined,
+      pageTemplate: p.page_template || undefined,
+      templateAssets: p.template_assets || undefined,
       createdAt: p.created_at,
       updatedAt: p.updated_at,
     }));
@@ -735,6 +737,8 @@ export const supabaseStore = {
         use_custom_theme: page.useCustomTheme || false,
         foreground_color: page.foregroundColor || null,
         background_color: page.backgroundColor || null,
+        page_template: page.pageTemplate || null,
+        template_assets: page.templateAssets || null,
       };
 
       if (existingIds.has(page.id)) {
@@ -791,6 +795,8 @@ export const supabaseStore = {
     if (updates.useCustomTheme !== undefined) dbUpdates.use_custom_theme = updates.useCustomTheme;
     if (updates.foregroundColor !== undefined) dbUpdates.foreground_color = updates.foregroundColor;
     if (updates.backgroundColor !== undefined) dbUpdates.background_color = updates.backgroundColor;
+    if (updates.pageTemplate !== undefined) dbUpdates.page_template = updates.pageTemplate;
+    if (updates.templateAssets !== undefined) dbUpdates.template_assets = updates.templateAssets;
 
     await supabase
       .from('menu_pages')

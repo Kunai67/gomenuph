@@ -4,6 +4,7 @@ import {
   Category,
   CafeSettings,
   MenuPage,
+  TemplateAsset,
 } from "../../app/lib/types";
 import Template1 from "./Template1";
 import Template2 from "./Template2";
@@ -27,6 +28,7 @@ export interface MenuTemplateProps {
     currency: string;
     onClose: () => void;
   }>;
+  pageTemplateAssets?: TemplateAsset[];
 }
 
 export type MenuTemplateComponent = ComponentType<MenuTemplateProps>;

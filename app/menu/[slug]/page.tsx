@@ -355,14 +355,21 @@ export default function MainMenuPage({
     }
   };
 
-  const CustomTemplate = settings.templateFormat
+  const pageTemplate = currentPage?.pageTemplate;
+  const PageTemplate = pageTemplate
+    ? getMenuTemplate(pageTemplate)
+    : null;
+
+  const CustomTemplate = !PageTemplate && settings.templateFormat
     ? getMenuTemplate(settings.templateFormat)
     : null;
 
-  if (CustomTemplate) {
+  const TemplateToRender = PageTemplate || CustomTemplate;
+
+  if (TemplateToRender) {
     return (
       <Suspense fallback={null}>
-        <CustomTemplate
+        <TemplateToRender
           items={items}
           categories={categories}
           settings={settings}
@@ -376,6 +383,7 @@ export default function MainMenuPage({
           selectedItem={selectedItem}
           onCloseModal={() => setSelectedItem(null)}
           ItemDetailModal={ItemDetailModal}
+          pageTemplateAssets={currentPage?.templateAssets}
         />
       </Suspense>
     );

@@ -28,8 +28,28 @@ export interface MenuPage {
   useCustomTheme?: boolean;
   foregroundColor?: string;
   backgroundColor?: string;
+  pageTemplate?: string;
+  templateAssets?: TemplateAsset[];
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface TemplateAsset {
+  slot: string;
+  url?: string;
+  assetId?: string;
+}
+
+export interface PageAsset {
+  id: string;
+  venueId: string;
+  name: string;
+  url: string;
+  storagePath: string;
+  fileSize?: number;
+  mimeType?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type TemplateType = 'basic' | 'modern' | 'warm' | 'elegant' | 'vibrant' | 'minimalist' | 'rustic' | 'custom';
