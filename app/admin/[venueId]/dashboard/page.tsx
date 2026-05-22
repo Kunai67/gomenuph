@@ -1487,6 +1487,18 @@ export default function AdminDashboard({
               </div>
             </SortableContext>
           </DndContext>
+          {filteredCategories.length > 0 && (
+            <div className="mt-4 px-4">
+              <button
+                onClick={() => setShowAddCategoryDialog(true)}
+                className="flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                title="Add a new category"
+              >
+                <Plus size={14} />
+                Add Category
+              </button>
+            </div>
+          )}
         </div>
 
         <Dialog open={showImageUpload} onOpenChange={setShowImageUpload}>

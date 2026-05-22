@@ -494,6 +494,21 @@ export default function Home() {
                 <p className="mt-2 text-sm text-zinc-600">
                   Digital menu solutions for Filipino restaurants and cafes.
                 </p>
+                <div className="mt-4 space-y-2">
+                  <p className="text-sm text-zinc-600">
+                    <span className="font-semibold">Email:</span>{" "}
+                    <a
+                      href="mailto:hello@contact.gomenu.ph"
+                      className="hover:text-(--brand-green)"
+                    >
+                      hello@contact.gomenu.ph
+                    </a>
+                  </p>
+                  <p className="text-sm text-zinc-600">
+                    <span className="font-semibold">Address:</span> San Pablo
+                    City, Laguna, Philippines, 4000
+                  </p>
+                </div>
               </div>
               <div>
                 <h4 className="text-sm font-semibold text-zinc-900">Product</h4>

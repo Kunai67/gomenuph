@@ -7,6 +7,8 @@ import { supabaseStore } from "../../lib/supabase-store";
 import { MenuItem, Category, CafeSettings, MenuPage } from "../../lib/types";
 import { getDeviceType, getOrCreateDeviceId } from "../../lib/analytics-utils";
 import { getMenuTemplate } from "../../../components/menu-templates";
+import { toast } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 
 const ItemDetailModal = lazy(() => import("../../components/ItemDetailModal"));
 
@@ -69,6 +71,18 @@ export default function MainMenuPage({
           }).catch((err) => {
             console.error("Failed to track menu view:", err);
           });
+
+          // Show toast for first-time visitors
+          const hasSeenToast = localStorage.getItem("gomenu_seen_toast");
+          if (!hasSeenToast) {
+            setTimeout(() => {
+              toast.info("Click on items to see details", {
+                duration: 4000,
+                position: "top-center",
+              });
+              localStorage.setItem("gomenu_seen_toast", "true");
+            }, 1000);
+          }
         }
 
       } catch (err) {
@@ -369,6 +383,7 @@ export default function MainMenuPage({
   if (TemplateToRender) {
     return (
       <Suspense fallback={null}>
+        <Toaster />
         <TemplateToRender
           items={items}
           categories={categories}
@@ -390,13 +405,15 @@ export default function MainMenuPage({
   }
 
   return (
-    <div
-      className={`min-h-screen ${templateStyles[t]} ${fontClass}`}
-      style={{
-        fontFamily: settings.fontFamily || "Inter",
-        ...pageTheme,
-      }}
-    >
+    <>
+      <Toaster />
+      <div
+        className={`min-h-screen ${templateStyles[t]} ${fontClass}`}
+        style={{
+          fontFamily: settings.fontFamily || "Inter",
+          ...pageTheme,
+        }}
+      >
       <header
         className="sticky top-0 z-30 border-b px-4 py-6 text-center backdrop-blur-md"
         style={t === "custom" ? { 
@@ -594,6 +611,26 @@ export default function MainMenuPage({
         })}
       </main>
 
+      <footer 
+        className="py-6 text-center border-t"
+        style={t === "custom" ? { 
+          borderTopColor: hexToRgba(settings.primaryColor || "#000000", 0.15),
+        } : {}}
+      >
+        <p className="text-xs opacity-60">
+          Powered by{" "}
+          <a 
+            href="https://gomenu.ph" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="font-semibold hover:opacity-80 transition"
+            style={t === "custom" ? { color: settings.primaryColor } : {}}
+          >
+            GoMenu
+          </a>
+        </p>
+      </footer>
+
       {selectedItem && settings && (
         <Suspense fallback={null}>
           <ItemDetailModal
@@ -603,6 +640,7 @@ export default function MainMenuPage({
           />
         </Suspense>
       )}
-    </div>
+      </div>
+    </>
   );
 }
