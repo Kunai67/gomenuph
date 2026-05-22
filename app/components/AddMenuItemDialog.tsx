@@ -17,13 +17,14 @@ import {
 interface AddMenuItemDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  categories: Array<{ id: string; name: string }>;
+  categories: Array<{ id: string; name: string; pageId?: string }>;
   onAddItem: (item: MenuItem) => Promise<void>;
   onShowImageUpload: () => void;
   onShowImageGallery: () => void;
   preselectedCategoryId?: string;
   imageUrl?: string;
   isAdding?: boolean;
+  activePageId?: string | null;
 }
 
 export default function AddMenuItemDialog({
@@ -36,7 +37,11 @@ export default function AddMenuItemDialog({
   preselectedCategoryId,
   imageUrl,
   isAdding = false,
+  activePageId,
 }: AddMenuItemDialogProps) {
+  const filteredCategories = activePageId
+    ? categories.filter((c) => c.pageId === activePageId)
+    : categories;
   const [newItem, setNewItem] = useState<Partial<MenuItem>>({
     soldOut: false,
     popular: false,
@@ -243,7 +248,7 @@ export default function AddMenuItemDialog({
               }`}
             >
               <option value="">Select category *</option>
-              {categories.map((c) => (
+              {filteredCategories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>

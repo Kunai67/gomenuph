@@ -50,6 +50,7 @@ import ImageUpload from "../../../components/ImageUpload";
 import ImageGallery from "../../../components/ImageGallery";
 import ConfirmDialog from "../../../components/ConfirmDialog";
 import AddMenuItemDialog from "../../../components/AddMenuItemDialog";
+import EditMenuItemDialog from "../../../components/EditMenuItemDialog";
 import AddCategoryDialog from "../../../components/AddCategoryDialog";
 import MenuPageTabs from "../../../components/MenuPageTabs";
 import PageSettingsDialog from "../../../components/PageSettingsDialog";
@@ -324,12 +325,14 @@ export default function AdminDashboard({
     page: MenuPage | null;
   }>({ open: false, page: null });
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+  const [showEditDialog, setShowEditDialog] = useState(false);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showAddCategoryDialog, setShowAddCategoryDialog] = useState(false);
   const [addDialogCategoryId, setAddDialogCategoryId] = useState<
     string | undefined
   >();
   const [dialogImageUrl, setDialogImageUrl] = useState<string | undefined>();
+  const [editDialogImageUrl, setEditDialogImageUrl] = useState<string | undefined>();
   const [editingCatId, setEditingCatId] = useState<string | null>(null);
   const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
@@ -1243,125 +1246,7 @@ export default function AdminDashboard({
                                       }
                                     />
                                   )}
-                                  {editingItem?.id === item.id ? (
-                                    <div className="grid flex-1 gap-2 sm:grid-cols-2">
-                                      <input
-                                        value={editingItem.name}
-                                        onChange={(e) =>
-                                          handleEditItemName(e.target.value)
-                                        }
-                                        className="rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
-                                      />
-                                      <input
-                                        value={editingItem.price}
-                                        type="number"
-                                        step="0.01"
-                                        onChange={(e) =>
-                                          handleEditItemPrice(e.target.value)
-                                        }
-                                        className="rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
-                                      />
-                                      <input
-                                        value={editingItem.description}
-                                        onChange={(e) =>
-                                          handleEditItemDescription(
-                                            e.target.value,
-                                          )
-                                        }
-                                        className="rounded border border-zinc-200 px-2 py-1 text-sm sm:col-span-2"
-                                      />
-                                      <div className="flex flex-col gap-2 sm:col-span-2">
-                                        {!editingItem.image ? (
-                                          <div className="flex gap-2">
-                                            <input
-                                              value={editingItem.image || ""}
-                                              onChange={(e) =>
-                                                handleEditItemImage(
-                                                  e.target.value,
-                                                )
-                                              }
-                                              className="flex-1 rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
-                                              placeholder="Image URL (optional)"
-                                            />
-                                            <button
-                                              type="button"
-                                              onClick={() => {
-                                                setImageTarget("edit");
-                                                setShowImageUpload(true);
-                                              }}
-                                              className="rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
-                                            >
-                                              <ImageIcon size={14} />
-                                            </button>
-                                            <button
-                                              type="button"
-                                              onClick={() => {
-                                                setImageTarget("edit");
-                                                setShowImageGallery(true);
-                                              }}
-                                              className="rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
-                                            >
-                                              Gallery
-                                            </button>
-                                          </div>
-                                        ) : (
-                                          <div className="flex flex-col gap-2">
-                                            <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-600">
-                                              <img
-                                                src={editingItem.image}
-                                                alt="Preview"
-                                                className="w-full h-full object-cover"
-                                              />
-                                            </div>
-                                            <div className="flex gap-2">
-                                              <button
-                                                type="button"
-                                                onClick={async () => {
-                                                  if (editingItem.imagePath) {
-                                                    try {
-                                                      await deleteImage(
-                                                        editingItem.imagePath,
-                                                      );
-                                                    } catch (error) {
-                                                      console.error(
-                                                        "Failed to delete image:",
-                                                        error,
-                                                      );
-                                                    }
-                                                  }
-                                                  handleEditItemImage("");
-                                                }}
-                                                className="flex-1 rounded border border-red-200 px-2 py-1 text-sm text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20"
-                                              >
-                                                Remove
-                                              </button>
-                                            </div>
-                                          </div>
-                                        )}
-                                      </div>
-                                      <div className="flex gap-2 sm:col-span-2">
-                                        <button
-                                          onClick={() => saveItem(editingItem)}
-                                          disabled={isSavingItem}
-                                          className="rounded bg-zinc-900 px-3 py-1.5 text-sm text-white dark:bg-white dark:text-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                                        >
-                                          {isSavingItem && (
-                                            <div className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent dark:border-zinc-900 dark:border-t-transparent"></div>
-                                          )}
-                                          Save
-                                        </button>
-                                        <button
-                                          onClick={() => setEditingItem(null)}
-                                          disabled={isSavingItem}
-                                          className="rounded border border-zinc-200 px-3 py-1.5 text-sm text-zinc-600 dark:border-zinc-600 dark:text-zinc-400 disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                          Cancel
-                                        </button>
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    <>
-                                      <div className="flex flex-1 items-center gap-3">
+                                  <div className="flex flex-1 items-center gap-3">
                                         {item.image ? (
                                           <img
                                             src={item.image}
@@ -1463,9 +1348,10 @@ export default function AdminDashboard({
                                             <TooltipTrigger asChild>
                                               <div>
                                                 <button
-                                                  onClick={() =>
-                                                    setEditingItem(item)
-                                                  }
+                                                  onClick={() => {
+                                                    setEditingItem(item);
+                                                    setShowEditDialog(true);
+                                                  }}
                                                   className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
                                                 >
                                                   <Pencil size={14} />
@@ -1547,9 +1433,10 @@ export default function AdminDashboard({
                                                   : "Mark as sold out"}
                                               </DropdownMenuItem>
                                               <DropdownMenuItem
-                                                onClick={() =>
-                                                  setEditingItem(item)
-                                                }
+                                                onClick={() => {
+                                                  setEditingItem(item);
+                                                  setShowEditDialog(true);
+                                                }}
                                               >
                                                 <Pencil
                                                   size={14}
@@ -1573,8 +1460,6 @@ export default function AdminDashboard({
                                           </DropdownMenu>
                                         </div>
                                       </div>
-                                    </>
-                                  )}
                                 </SortableItem>
                               ))}
                             </SortableContext>
@@ -1617,12 +1502,8 @@ export default function AdminDashboard({
               onImageUploaded={(url, path) => {
                 if (imageTarget === "new") {
                   setDialogImageUrl(url);
-                } else if (imageTarget === "edit" && editingItem) {
-                  setEditingItem({
-                    ...editingItem,
-                    image: url,
-                    imagePath: path,
-                  });
+                } else if (imageTarget === "edit") {
+                  setEditDialogImageUrl(url);
                 }
                 setShowImageUpload(false);
                 setImageTarget(null);
@@ -1642,17 +1523,13 @@ export default function AdminDashboard({
             <ImageGallery
               venueId={venueId}
               selectedImage={
-                imageTarget === "new" ? dialogImageUrl : editingItem?.image
+                imageTarget === "new" ? dialogImageUrl : editDialogImageUrl
               }
               onImageSelected={(url, path) => {
                 if (imageTarget === "new") {
                   setDialogImageUrl(url);
-                } else if (imageTarget === "edit" && editingItem) {
-                  setEditingItem({
-                    ...editingItem,
-                    image: url,
-                    imagePath: path,
-                  });
+                } else if (imageTarget === "edit") {
+                  setEditDialogImageUrl(url);
                 }
                 setShowImageGallery(false);
                 setImageTarget(null);
@@ -1750,6 +1627,29 @@ export default function AdminDashboard({
           preselectedCategoryId={addDialogCategoryId}
           imageUrl={dialogImageUrl}
           isAdding={isAddingItem}
+          activePageId={activePageId}
+        />
+
+        <EditMenuItemDialog
+          open={showEditDialog}
+          onOpenChange={setShowEditDialog}
+          item={editingItem}
+          categories={categories}
+          onSaveItem={async (item) => {
+            await saveItem(item);
+            setShowEditDialog(false);
+            setEditDialogImageUrl(undefined);
+          }}
+          onShowImageUpload={() => {
+            setImageTarget("edit");
+            setShowImageUpload(true);
+          }}
+          onShowImageGallery={() => {
+            setImageTarget("edit");
+            setShowImageGallery(true);
+          }}
+          imageUrl={editDialogImageUrl}
+          isSaving={isSavingItem}
         />
 
         <AddCategoryDialog

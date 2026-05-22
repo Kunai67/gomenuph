@@ -56,7 +56,7 @@ export default function ImageUpload({
     }
   };
 
-  const handleFile = (file: File) => {
+  const handleFile = async (file: File) => {
     const validation = validateImageFile(file);
     if (!validation.valid) {
       setError(validation.error || 'Invalid file');
@@ -71,16 +71,19 @@ export default function ImageUpload({
       setPreview(reader.result as string);
     };
     reader.readAsDataURL(file);
+
+    await handleUpload(file);
   };
 
-  const handleUpload = async (compress: boolean = true) => {
-    if (!selectedFile) return;
+  const handleUpload = async (fileToUpload?: File, compress: boolean = true) => {
+    const file = fileToUpload || selectedFile;
+    if (!file) return;
 
     setUploading(true);
     setError(null);
 
     try {
-      const result = await uploadImage(venueId, selectedFile, compress);
+      const result = await uploadImage(venueId, file, compress);
       onImageUploaded(result.url, result.path);
       setSelectedFile(null);
     } catch (err) {
@@ -226,33 +229,10 @@ export default function ImageUpload({
             )}
           </div>
 
-          {selectedFile && !showCrop && (
-            <div className="mt-3 flex gap-2">
-              <button
-                onClick={() => handleUpload(true)}
-                disabled={uploading}
-                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
-              >
-                {uploading ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin" />
-                    Uploading...
-                  </>
-                ) : (
-                  <>
-                    <Upload size={16} />
-                    Upload
-                  </>
-                )}
-              </button>
-              {/* <button
-                onClick={startCrop}
-                disabled={uploading}
-                className="flex items-center gap-2 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
-              >
-                <Crop size={16} />
-                Crop
-              </button> */}
+          {uploading && (
+            <div className="mt-3 flex items-center justify-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+              <Loader2 size={16} className="animate-spin" />
+              Uploading...
             </div>
           )}
 
