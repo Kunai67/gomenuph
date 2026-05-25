@@ -1,19 +1,10 @@
+import Navigation from "@/app/components/Navigation";
 import Link from "next/link";
 
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-white">
-      <nav className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold text-(--brand-green)">
-                GoMenu
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navigation />
 
       <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
         <div className="text-center">
