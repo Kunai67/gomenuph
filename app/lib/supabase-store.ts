@@ -804,4 +804,60 @@ export const supabaseStore = {
       .eq('id', pageId);
   },
 
+  async bulkImportItems(venueId: string, items: MenuItem[], newCategories: Category[]) {
+    const supabase = createClient();
+    
+    if (newCategories.length > 0) {
+      const { data: existingCategories } = await supabase
+        .from('categories')
+        .select('display_order')
+        .eq('venue_id', venueId)
+        .order('display_order', { ascending: false })
+        .limit(1);
+
+      const startOrder = existingCategories && existingCategories.length > 0 
+        ? existingCategories[0].display_order + 1 
+        : 0;
+
+      const categoriesToInsert = newCategories.map((cat, index) => ({
+        id: cat.id,
+        venue_id: venueId,
+        name: cat.name,
+        display_order: startOrder + index,
+        page_id: cat.pageId || null,
+      }));
+
+      await supabase.from('categories').insert(categoriesToInsert);
+    }
+
+    if (items.length > 0) {
+      const { data: existingItems } = await supabase
+        .from('menu_items')
+        .select('display_order')
+        .eq('venue_id', venueId)
+        .order('display_order', { ascending: false })
+        .limit(1);
+
+      const startOrder = existingItems && existingItems.length > 0 
+        ? existingItems[0].display_order + 1 
+        : 0;
+
+      const itemsToInsert = items.map((item, index) => ({
+        id: item.id,
+        venue_id: venueId,
+        category_id: item.categoryId || null,
+        name: item.name,
+        description: item.description,
+        price: item.price,
+        image: item.image || null,
+        image_path: item.imagePath || null,
+        sold_out: item.soldOut,
+        popular: item.popular || false,
+        display_order: startOrder + index,
+      }));
+
+      await supabase.from('menu_items').insert(itemsToInsert);
+    }
+  },
+
 };

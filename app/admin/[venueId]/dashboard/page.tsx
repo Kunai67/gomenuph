@@ -54,6 +54,7 @@ import EditMenuItemDialog from "../../../components/EditMenuItemDialog";
 import AddCategoryDialog from "../../../components/AddCategoryDialog";
 import MenuPageTabs from "../../../components/MenuPageTabs";
 import PageSettingsDialog from "../../../components/PageSettingsDialog";
+import BulkImportDialog from "../../../components/BulkImportDialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -361,6 +362,7 @@ export default function AdminDashboard({
   const [previewCopied, setPreviewCopied] = useState(false);
   const [isSavingItem, setIsSavingItem] = useState(false);
   const [isAddingItem, setIsAddingItem] = useState(false);
+  const [showBulkImportDialog, setShowBulkImportDialog] = useState(false);
 
   const sensors = useSensors(
     useSensor(MouseSensor, {
@@ -876,6 +878,21 @@ export default function AdminDashboard({
     setEditingItem((prev) => (prev ? { ...prev, image: value } : null));
   }, []);
 
+  const handleBulkImport = useCallback(
+    async (newItems: MenuItem[], newCategories: Category[]) => {
+      try {
+        await supabaseStore.bulkImportItems(venueId!, newItems, newCategories);
+        await refresh();
+        toast.success(`Successfully imported ${newItems.length} items!`);
+      } catch (error) {
+        console.error("Failed to import items:", error);
+        toast.error("Failed to import items");
+        throw error;
+      }
+    },
+    [venueId, refresh]
+  );
+
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
@@ -1000,7 +1017,7 @@ export default function AdminDashboard({
               onPageSettings={handlePageSettings}
             />
           )}
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex items-center justify-between pt-4">
             <div className="flex items-center gap-2">
               <h2 className="font-semibold">Menu Items</h2>
               <button
@@ -1038,6 +1055,12 @@ export default function AdminDashboard({
               >
                 <Plus size={14} /> Add Category
               </button>
+              <button
+                onClick={() => setShowBulkImportDialog(true)}
+                className="hidden md:flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+              >
+                <Plus size={14} /> Bulk Import
+              </button>
             </div>
           </div>
           <div className="sm:hidden mb-4 flex items-center justify-end">
@@ -1053,6 +1076,12 @@ export default function AdminDashboard({
                 className="flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
               >
                 <Plus size={14} /> Add Category
+              </button>
+              <button
+                onClick={() => setShowBulkImportDialog(true)}
+                className="flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+              >
+                <Plus size={14} /> Bulk Import
               </button>
             </div>
           </div>
@@ -1619,6 +1648,21 @@ export default function AdminDashboard({
                   <li>Delete multiple items at once</li>
                 </ul>
               </div>
+              <div>
+                <h4 className="font-semibold mb-2 flex items-center gap-2">
+                  <Plus size={16} className="text-zinc-400" />
+                  Bulk Import
+                </h4>
+                <p className="text-zinc-600 dark:text-zinc-400 mb-2">
+                  Import multiple menu items at once using a CSV or XLSX file:
+                </p>
+                <ul className="list-disc list-inside space-y-1 text-zinc-600 dark:text-zinc-400 ml-2">
+                  <li>Click "Bulk Import" to open the import dialog</li>
+                  <li>Download the CSV template for correct formatting</li>
+                  <li>Categories will be created automatically if needed</li>
+                  <li>Supports image URLs (optional)</li>
+                </ul>
+              </div>
             </div>
           </DialogContent>
         </Dialog>
@@ -1675,6 +1719,14 @@ export default function AdminDashboard({
           open={pageSettingsDialog.open}
           onOpenChange={(open) => setPageSettingsDialog({ open, page: null })}
           onSave={handleSavePageSettings}
+        />
+
+        <BulkImportDialog
+          open={showBulkImportDialog}
+          onOpenChange={setShowBulkImportDialog}
+          categories={categories}
+          activePageId={activePageId}
+          onImport={handleBulkImport}
         />
       </div>
     </TooltipProvider>
