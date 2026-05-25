@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, X } from "lucide-react";
 import Navigation from "../components/Navigation";
 import ContactFormDialog from "@/components/ContactFormDialog";
+import Footer from "@/components/Footer";
 
 export default function PricingPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -218,78 +219,7 @@ export default function PricingPage() {
         defaultPlan={selectedPlan}
       />
 
-      <footer className="border-t border-zinc-200 bg-white py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <h3 className="text-lg font-semibold text-zinc-900">GoMenu</h3>
-              <p className="mt-2 text-sm text-zinc-600">
-                Digital menu solutions for Filipino restaurants and cafes.
-              </p>
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-zinc-900">Product</h4>
-              <ul className="mt-4 space-y-2">
-                <li>
-                  <Link
-                    href="/#features"
-                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                  >
-                    Features
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/pricing"
-                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                  >
-                    Pricing
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-zinc-900">Resources</h4>
-              <ul className="mt-4 space-y-2">
-                <li>
-                  <Link
-                    href="/blog"
-                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                  >
-                    Blog
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-zinc-900">Legal</h4>
-              <ul className="mt-4 space-y-2">
-                <li>
-                  <Link
-                    href="#"
-                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                  >
-                    Privacy
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="#"
-                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                  >
-                    Terms
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="mt-8 border-t border-zinc-200 pt-8 text-center">
-            <p className="text-sm text-zinc-600">
-              © 2026 GoMenu. All rights reserved.
-            </p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
