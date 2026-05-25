@@ -58,9 +58,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               <Link href="/#features" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
                 Features
               </Link>
-              <Link href="/pricing" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
+              {/* <Link href="/pricing" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
                 Pricing
-              </Link>
+              </Link> */}
               <Link href="/blog" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
                 Blog
               </Link>
