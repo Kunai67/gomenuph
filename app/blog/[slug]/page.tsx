@@ -20,7 +20,7 @@ interface BlogPost {
 
 async function getPost(slug: string): Promise<BlogPost | null> {
   const supabase = await createClient();
-  
+
   const { data, error } = await supabase
     .from("blog_posts")
     .select("*")
@@ -36,7 +36,11 @@ async function getPost(slug: string): Promise<BlogPost | null> {
   return data;
 }
 
-export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const post = await getPost(slug);
 
@@ -50,18 +54,27 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold text-(--brand-green)">
+              <Link
+                href="/"
+                className="text-2xl font-bold text-(--brand-green)"
+              >
                 GoMenu
               </Link>
             </div>
             <div className="hidden md:flex md:items-center md:gap-8">
-              <Link href="/#features" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
+              <Link
+                href="/#features"
+                className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)"
+              >
                 Features
               </Link>
               {/* <Link href="/pricing" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
                 Pricing
               </Link> */}
-              <Link href="/blog" className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)">
+              <Link
+                href="/blog"
+                className="text-sm font-medium text-zinc-700 hover:text-(--brand-green)"
+              >
                 Blog
               </Link>
               <Link
@@ -127,15 +140,17 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </div>
 
           <div className="mt-16 rounded-2xl border-2 border-(--brand-green) bg-zinc-50 p-8 text-center">
-            <h3 className="text-2xl font-bold text-zinc-900">Ready to get started?</h3>
+            <h3 className="text-2xl font-bold text-zinc-900">
+              Ready to get started?
+            </h3>
             <p className="mt-2 text-zinc-600">
               Transform your restaurant with digital menus today
             </p>
             <Link
-              href="/auth/login"
+              href="/beta"
               className="mt-6 inline-block rounded-lg bg-(--brand-green) px-8 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition"
             >
-              Start Free Trial
+              Join Closed Beta
             </Link>
           </div>
         </div>
