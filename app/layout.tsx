@@ -32,11 +32,11 @@ const lato = Lato({
 
 export const metadata: Metadata = {
   title: {
-    default: "GoMenu - Digital Menu Solutions for Filipino Restaurants & Cafes",
+    default: "GoMenu - Your café menu as a website",
     template: "%s | GoMenu",
   },
   description:
-    "Transform your restaurant or cafe with QR code digital menus. Easy setup, beautiful templates, real-time analytics. Perfect for Filipino businesses.",
+    "Transform your café menu into QR code digital menus. Easy setup, beautiful templates, real-time analytics. Perfect for Filipino businesses.",
   keywords: [
     "digital menu",
     "QR code menu",
@@ -60,15 +60,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_PH",
     url: "https://gomenu.ph",
-    title: "GoMenu - Digital Menu Solutions for Filipino Restaurants & Cafes",
+    title: "GoMenu - Your café menu as a website",
     description:
-      "Transform your restaurant or cafe with QR code digital menus. Easy setup, beautiful templates, real-time analytics.",
+      "Transform your café menu into QR code digital menus. Easy setup, beautiful templates, real-time analytics. Perfect for Filipino businesses.",
     siteName: "GoMenu",
   },
   twitter: {
     card: "summary_large_image",
-    title: "GoMenu - Digital Menu Solutions",
-    description: "Transform your restaurant with QR code digital menus",
+    title: "GoMenu - Your café menu as a website",
+    description: "Transform your café menu into QR code digital menus. Easy setup, beautiful templates, real-time analytics. Perfect for Filipino businesses.",
   },
   robots: {
     index: true,

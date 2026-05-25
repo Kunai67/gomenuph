@@ -91,7 +91,7 @@ export default function BetaPage() {
                 </span>
               </h1>
               <p className="mx-auto mt-6 max-w-2xl text-lg text-zinc-600">
-                Be among the first Filipino restaurants and cafes to experience
+                Be among the first Filipino cafes to experience
                 GoMenu. Get exclusive early access, special pricing, and help
                 shape the future of our platform.
               </p>
@@ -360,7 +360,7 @@ export default function BetaPage() {
                               })
                             }
                             className="block w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-zinc-900 focus:border-(--brand-green) focus:outline-none focus:ring-2 focus:ring-(--brand-green)/20 resize-none transition-all"
-                            placeholder="What type of restaurant/cafe do you run? How many locations? Any specific requirements?"
+                            placeholder="What type of cafe do you run? How many locations? Any specific requirements?"
                           />
                         </div>
 
@@ -456,7 +456,7 @@ export default function BetaPage() {
                   </span>
                 </summary>
                 <p className="mt-4 text-zinc-600">
-                  We're limiting the closed beta to 50 restaurants and cafes to
+                  We're limiting the closed beta to 50 cafes to
                   ensure we can provide personalized support and attention to each
                   participant. Spots will be filled on a first-come, first-served
                   basis.

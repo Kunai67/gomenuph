@@ -109,7 +109,7 @@ export default async function BlogPostPage({
               Ready to get started?
             </h3>
             <p className="mt-2 text-zinc-600">
-              Transform your restaurant with digital menus today
+              Transform your cafe with digital menus today
             </p>
             <Link
               href="/beta"

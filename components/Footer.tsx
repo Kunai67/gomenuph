@@ -8,7 +8,7 @@ export default function Footer() {
           <div>
             <h3 className="text-lg font-semibold text-zinc-900">GoMenu</h3>
             <p className="mt-2 text-sm text-zinc-600">
-              Digital menu solutions for Filipino restaurants and cafes.
+              Your café menu as a website
             </p>
             <div className="mt-4 space-y-2">
               <p className="text-sm text-zinc-600">
@@ -21,8 +21,8 @@ export default function Footer() {
                 </a>
               </p>
               <p className="text-sm text-zinc-600">
-                <span className="font-semibold">Address:</span> San Pablo
-                City, Laguna, Philippines, 4000
+                <span className="font-semibold">Address:</span> San Pablo City,
+                Laguna, Philippines, 4000
               </p>
             </div>
           </div>
@@ -48,9 +48,7 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h4 className="text-sm font-semibold text-zinc-900">
-              Resources
-            </h4>
+            <h4 className="text-sm font-semibold text-zinc-900">Resources</h4>
             <ul className="mt-4 space-y-2">
               <li>
                 <Link

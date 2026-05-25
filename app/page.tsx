@@ -96,19 +96,18 @@ export default function Home() {
             <div className="relative z-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="text-center">
                 <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl">
-                  Digital Menus for the
+                  Your Café Menu with
                   <span className="block text-(--brand-green-light)">
-                    <span className="inline-block -mr-1">Filipino</span>
                     <ContainerTextFlip
-                      words={["Restaurant", "Cafe", "Bistro"]}
+                      words={["QR Code", "User Analytics", "Instant Updates"]}
                       animationDuration={250}
                       className="text-(--brand-green-light)"
                     />
                   </span>
                 </h1>
                 <p className="mx-auto mt-6 max-w-2xl text-lg text-white/90">
-                  Improve your business and make data-driven decisions through
-                  QR code digital menus with analytics.
+                  Turn your physical menu into a website and take your café to
+                  the next level!
                 </p>
                 <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center">
                   <Link
@@ -314,7 +313,7 @@ export default function Home() {
                   Ready to modernize your menu?
                 </h2>
                 <p className="mt-4 text-lg text-white/90">
-                  Join Filipino restaurants and cafes already using GoMenu
+                  Join Filipino cafes already using GoMenu
                 </p>
                 <motion.div
                   className="mt-10"
@@ -345,7 +344,8 @@ export default function Home() {
                   Ready to modernize your menu?
                 </h2>
                 <p className="mt-4 text-lg text-white/90">
-                  Join the closed beta and get early access to your cafe's digital menu
+                  Join the closed beta and get early access to your cafe's
+                  digital menu
                 </p>
                 <motion.div
                   className="mt-10"

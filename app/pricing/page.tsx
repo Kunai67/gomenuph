@@ -102,7 +102,7 @@ export default function PricingPage() {
                 Professional
               </h3>
               <p className="mt-2 text-sm text-zinc-600">
-                For growing restaurants and cafes
+                For growing cafes
               </p>
               <div className="mt-6">
                 <span className="text-4xl font-bold text-zinc-900">₱999</span>
@@ -161,7 +161,7 @@ export default function PricingPage() {
                 Enterprise
               </h3>
               <p className="mt-2 text-sm text-zinc-600">
-                For restaurant chains and franchises
+                For cafe chains and franchises
               </p>
               <div className="mt-6">
                 <span className="text-4xl font-bold text-zinc-900">Custom</span>

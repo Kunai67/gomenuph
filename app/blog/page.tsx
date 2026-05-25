@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 export const metadata: Metadata = {
   title: "Blog & Resources",
   description:
-    "Tips, guides, and insights for restaurant owners. Learn how to grow your business with digital menus.",
+    "Tips, guides, and insights for cafe owners. Learn how to grow your business with digital menus.",
 };
 
 export const revalidate = 60;
@@ -52,7 +52,7 @@ export default async function BlogPage() {
               Blog & Resources
             </h1>
             <p className="mt-4 text-lg text-zinc-600">
-              Tips, guides, and insights for restaurant owners
+              Tips, guides, and insights for cafe owners
             </p>
           </div>
 
@@ -102,7 +102,7 @@ export default async function BlogPage() {
                 Coming Soon
               </h3>
               <p className="mt-2 text-zinc-600">
-                We&apos;re working on helpful content for restaurant owners.
+                We&apos;re working on helpful content for cafe owners.
                 Check back soon!
               </p>
             </div>
