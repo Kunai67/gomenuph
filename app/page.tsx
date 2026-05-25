@@ -307,7 +307,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="bg-(--brand-green) py-20">
+          {/* <section className="bg-(--brand-green) py-20">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="text-center">
                 <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -333,6 +333,37 @@ export default function Home() {
                   >
                     Get Started Free
                   </button>
+                </motion.div>
+              </div>
+            </div>
+          </section> */}
+
+          <section className="bg-(--brand-green) py-20">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="text-center">
+                <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                  Ready to modernize your menu?
+                </h2>
+                <p className="mt-4 text-lg text-white/90">
+                  Join the closed beta and get early access to your cafe's digital menu
+                </p>
+                <motion.div
+                  className="mt-10"
+                  animate={{
+                    scale: [1, 1.025, 1],
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                >
+                  <Link
+                    href="/beta"
+                    className="rounded-lg bg-white px-8 py-3 text-base font-semibold text-(--brand-green) hover:bg-zinc-100 transition inline-block"
+                  >
+                    Join Closed Beta
+                  </Link>
                 </motion.div>
               </div>
             </div>
