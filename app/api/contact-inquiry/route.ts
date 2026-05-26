@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   try {
     const supabase = createServiceClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_PUBLISHABLE_KEY!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
     );
     const body = await request.json();
 
