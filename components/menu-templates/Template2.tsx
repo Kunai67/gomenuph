@@ -130,7 +130,7 @@ export default function Template2({
 
         <div
           className="bg-[#fff9ea] w-full max-w-[794px] mx-auto p-8 md:p-12 lg:p-16 relative"
-          style={{ aspectRatio: "210 / 297", minHeight: "800px" }}
+          style={{ minHeight: "800px" }}
         >
         {/* Header */}
         <header className="mb-6 md:mb-12 flex justify-between items-start flex-col sm:flex-row">
