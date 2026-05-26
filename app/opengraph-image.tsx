@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og'
  
 export const runtime = 'edge'
  
-export const alt = 'GoMenu - Digital Menu Solutions for Filipino Restaurants & Cafes'
+export const alt = 'GoMenu - Your café menu as a website'
 export const size = {
   width: 1200,
   height: 630,
@@ -51,7 +51,7 @@ export default async function Image() {
             lineHeight: 1.4,
           }}
         >
-          Digital Menu Solutions for Filipino Restaurants & Cafes
+          Your café menu as a website
         </div>
         <div
           style={{

@@ -15,6 +15,7 @@ import { ContainerTextFlip } from "@/components/ui/container-text-flip";
 import Navigation from "./components/Navigation";
 import StructuredData from "@/components/StructuredData";
 import ContactFormDialog from "@/components/ContactFormDialog";
+import Footer from "@/components/Footer";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { IPhoneMockup } from "@/components/ui/iphone-mockup";
@@ -64,6 +65,17 @@ export default function Home() {
       <div className="min-h-screen bg-white">
         <Navigation />
 
+        <div className="bg-gradient-to-r from-(--brand-green) to-[oklch(0.25_0.18_160)] py-3">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <p className="text-center text-sm font-medium text-white">
+              🎉 We&apos;re in Closed Beta!{" "}
+              <Link href="/beta" className="underline hover:text-white/90 ml-1">
+                More Info
+              </Link>
+            </p>
+          </div>
+        </div>
+
         <main>
           <section
             id="hero-section"
@@ -84,32 +96,31 @@ export default function Home() {
             <div className="relative z-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="text-center">
                 <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl">
-                  Digital Menus for the
+                  Your Café Menu with
                   <span className="block text-(--brand-green-light)">
-                    <span className="inline-block -mr-1">Filipino</span>
                     <ContainerTextFlip
-                      words={["Restaurant", "Cafe", "Bistro"]}
+                      words={["QR Code", "User Analytics", "Instant Updates"]}
                       animationDuration={250}
                       className="text-(--brand-green-light)"
                     />
                   </span>
                 </h1>
                 <p className="mx-auto mt-6 max-w-2xl text-lg text-white/90">
-                  Improve your business and make data-driven decisions through
-                  QR code digital menus with analytics.
+                  Turn your physical menu into a website and take your café to
+                  the next level!
                 </p>
                 <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center">
-                  <button
-                    onClick={() => setDialogOpen(true)}
+                  <Link
+                    href="/beta"
                     className="rounded-lg bg-(--brand-green) px-8 py-3 text-base font-semibold text-white hover:bg-[oklch(0.25_0.18_160)] transition"
                   >
-                    Get Started Free
-                  </button>
+                    Join Closed Beta
+                  </Link>
                   <Link
-                    href="/pricing"
+                    href="/demo/admin"
                     className="rounded-lg border-2 border-white px-8 py-3 text-base font-semibold text-white hover:bg-white/10 transition"
                   >
-                    View Pricing
+                    Try Full Demo
                   </Link>
                 </div>
               </div>
@@ -295,14 +306,14 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="bg-(--brand-green) py-20">
+          {/* <section className="bg-(--brand-green) py-20">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="text-center">
                 <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
                   Ready to modernize your menu?
                 </h2>
                 <p className="mt-4 text-lg text-white/90">
-                  Join Filipino restaurants and cafes already using GoMenu
+                  Join Filipino cafes already using GoMenu
                 </p>
                 <motion.div
                   className="mt-10"
@@ -321,6 +332,38 @@ export default function Home() {
                   >
                     Get Started Free
                   </button>
+                </motion.div>
+              </div>
+            </div>
+          </section> */}
+
+          <section className="bg-(--brand-green) py-20">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="text-center">
+                <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                  Ready to modernize your menu?
+                </h2>
+                <p className="mt-4 text-lg text-white/90">
+                  Join the closed beta and get early access to your cafe's
+                  digital menu
+                </p>
+                <motion.div
+                  className="mt-10"
+                  animate={{
+                    scale: [1, 1.025, 1],
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                >
+                  <Link
+                    href="/beta"
+                    className="rounded-lg bg-white px-8 py-3 text-base font-semibold text-(--brand-green) hover:bg-zinc-100 transition inline-block"
+                  >
+                    Join Closed Beta
+                  </Link>
                 </motion.div>
               </div>
             </div>
@@ -486,80 +529,7 @@ export default function Home() {
           </section>
         </main>
 
-        <footer className="border-t border-zinc-200 bg-white py-12">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <h3 className="text-lg font-semibold text-zinc-900">GoMenu</h3>
-                <p className="mt-2 text-sm text-zinc-600">
-                  Digital menu solutions for Filipino restaurants and cafes.
-                </p>
-              </div>
-              <div>
-                <h4 className="text-sm font-semibold text-zinc-900">Product</h4>
-                <ul className="mt-4 space-y-2">
-                  <li>
-                    <Link
-                      href="#features"
-                      className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                    >
-                      Features
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/pricing"
-                      className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                    >
-                      Pricing
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <h4 className="text-sm font-semibold text-zinc-900">
-                  Resources
-                </h4>
-                <ul className="mt-4 space-y-2">
-                  <li>
-                    <Link
-                      href="/blog"
-                      className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                    >
-                      Blog
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <h4 className="text-sm font-semibold text-zinc-900">Legal</h4>
-                <ul className="mt-4 space-y-2">
-                  <li>
-                    <Link
-                      href="/privacy"
-                      className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                    >
-                      Privacy
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/terms"
-                      className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                    >
-                      Terms
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <div className="mt-8 border-t border-zinc-200 pt-8 text-center">
-              <p className="text-sm text-zinc-600">
-                © 2026 GoMenu. All rights reserved.
-              </p>
-            </div>
-          </div>
-        </footer>
+        <Footer />
 
         <ContactFormDialog
           open={dialogOpen}

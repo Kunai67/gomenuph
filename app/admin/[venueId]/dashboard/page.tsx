@@ -5,8 +5,9 @@ import { use, useState, useEffect, useCallback, useMemo, memo } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseStore } from "../../../lib/supabase-store";
 import { createClient } from "../../../lib/supabase/client";
-import { MenuItem, Category, CafeSettings } from "../../../lib/types";
+import { MenuItem, Category, CafeSettings, MenuPage } from "../../../lib/types";
 import { deleteImage } from "../../../lib/image-utils";
+import { toast } from "sonner";
 import {
   Pencil,
   Trash2,
@@ -26,6 +27,7 @@ import {
   MoreVertical,
   Star,
   StarOff,
+  UtensilsCrossed,
 } from "lucide-react";
 import {
   DndContext,
@@ -48,7 +50,11 @@ import ImageUpload from "../../../components/ImageUpload";
 import ImageGallery from "../../../components/ImageGallery";
 import ConfirmDialog from "../../../components/ConfirmDialog";
 import AddMenuItemDialog from "../../../components/AddMenuItemDialog";
+import EditMenuItemDialog from "../../../components/EditMenuItemDialog";
 import AddCategoryDialog from "../../../components/AddCategoryDialog";
+import MenuPageTabs from "../../../components/MenuPageTabs";
+import PageSettingsDialog from "../../../components/PageSettingsDialog";
+import BulkImportDialog from "../../../components/BulkImportDialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -57,6 +63,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Toaster } from "@/components/ui/sonner";
 import {
   Tooltip,
   TooltipContent,
@@ -312,13 +319,21 @@ export default function AdminDashboard({
   const [items, setItems] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [settings, setSettings] = useState<CafeSettings | null>(null);
+  const [pages, setPages] = useState<MenuPage[]>([]);
+  const [activePageId, setActivePageId] = useState<string | null>(null);
+  const [pageSettingsDialog, setPageSettingsDialog] = useState<{
+    open: boolean;
+    page: MenuPage | null;
+  }>({ open: false, page: null });
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+  const [showEditDialog, setShowEditDialog] = useState(false);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showAddCategoryDialog, setShowAddCategoryDialog] = useState(false);
   const [addDialogCategoryId, setAddDialogCategoryId] = useState<
     string | undefined
   >();
   const [dialogImageUrl, setDialogImageUrl] = useState<string | undefined>();
+  const [editDialogImageUrl, setEditDialogImageUrl] = useState<string | undefined>();
   const [editingCatId, setEditingCatId] = useState<string | null>(null);
   const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
@@ -342,9 +357,12 @@ export default function AdminDashboard({
   const [showHelpDialog, setShowHelpDialog] = useState(false);
   const [isDraggingOnContext, setIsDraggingOnContext] = useState(false);
   const [menuUrl, setMenuUrl] = useState("");
+  const [previewUrl, setPreviewUrl] = useState("");
   const [copied, setCopied] = useState(false);
+  const [previewCopied, setPreviewCopied] = useState(false);
   const [isSavingItem, setIsSavingItem] = useState(false);
   const [isAddingItem, setIsAddingItem] = useState(false);
+  const [showBulkImportDialog, setShowBulkImportDialog] = useState(false);
 
   const sensors = useSensors(
     useSensor(MouseSensor, {
@@ -364,19 +382,25 @@ export default function AdminDashboard({
   const refresh = useCallback(async () => {
     if (!venueId) return;
     try {
-      const [itemsData, categoriesData, settingsData] = await Promise.all([
-        supabaseStore.getItems(venueId),
-        supabaseStore.getCategories(venueId),
-        supabaseStore.getSettings(venueId),
-      ]);
+      const [itemsData, categoriesData, settingsData, pagesData] =
+        await Promise.all([
+          supabaseStore.getItems(venueId),
+          supabaseStore.getCategories(venueId),
+          supabaseStore.getSettings(venueId),
+          supabaseStore.getMenuPages(venueId),
+        ]);
       setItems(itemsData);
       setCategories(categoriesData);
       setSettings(settingsData);
+      setPages(pagesData);
+      if (pagesData.length > 0 && !activePageId) {
+        setActivePageId(pagesData[0].id);
+      }
     } catch (err) {
       setError("Failed to load data");
       console.error(err);
     }
-  }, [venueId]);
+  }, [venueId, activePageId]);
 
   const copyToClipboard = useCallback(async () => {
     try {
@@ -405,6 +429,33 @@ export default function AdminDashboard({
     }
   }, [menuUrl]);
 
+  const copyPreviewToClipboard = useCallback(async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(previewUrl);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = previewUrl;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        textArea.style.top = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+          document.execCommand("copy");
+        } catch (err) {
+          console.error("Fallback copy failed:", err);
+        }
+        document.body.removeChild(textArea);
+      }
+      setPreviewCopied(true);
+      setTimeout(() => setPreviewCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy:", err);
+    }
+  }, [previewUrl]);
+
   useEffect(() => {
     if (venueId) {
       refresh().then(() => setLoading(false));
@@ -428,11 +479,16 @@ export default function AdminDashboard({
         if (!data?.slug) return;
 
         if (typeof window !== "undefined") {
-          const url = new URL(
+          const menuUrlValue = new URL(
             `/menu/${data.slug}`,
             window.location.origin,
           ).toString();
-          setMenuUrl(url);
+          const previewUrlValue = new URL(
+            `/preview/${data.slug}`,
+            window.location.origin,
+          ).toString();
+          setMenuUrl(menuUrlValue);
+          setPreviewUrl(previewUrlValue);
         }
       } catch (err) {
         console.error("Failed to fetch menu URL:", err);
@@ -510,17 +566,18 @@ export default function AdminDashboard({
       setIsAddingItem(true);
       const next = [...items, item];
       setItems(next);
-      setShowAddDialog(false);
-      setDialogImageUrl(undefined);
-      setAddDialogCategoryId(undefined);
       try {
         await supabaseStore.saveItems(venueId!, next);
-        setSaveSuccess(true);
-        setTimeout(() => setSaveSuccess(false), 2000);
+        toast.success("Item added successfully!");
       } catch (error) {
         console.error("Failed to add item:", error);
+        toast.error("Failed to add item");
+        setItems(items);
       } finally {
         setIsAddingItem(false);
+        setShowAddDialog(false);
+        setDialogImageUrl(undefined);
+        setAddDialogCategoryId(undefined);
       }
     },
     [items, venueId],
@@ -528,13 +585,26 @@ export default function AdminDashboard({
 
   const addCategory = useCallback(
     async (name: string) => {
-      const cat: Category = { id: uuidv4(), name };
+      const cat: Category = {
+        id: uuidv4(),
+        name,
+        pageId: activePageId || undefined,
+      };
       const next = [...categories, cat];
       setCategories(next);
-      await supabaseStore.saveCategories(venueId!, next);
       setExpandedCats((prev) => ({ ...prev, [cat.id]: true }));
+      
+      supabaseStore.saveCategories(venueId!, next)
+        .then(() => {
+          toast.success("Category added successfully!");
+        })
+        .catch((error) => {
+          console.error("Failed to add category:", error);
+          toast.error("Failed to add category");
+          setCategories(categories);
+        });
     },
-    [categories, venueId],
+    [categories, venueId, activePageId],
   );
 
   const deleteCategory = useCallback(
@@ -582,20 +652,33 @@ export default function AdminDashboard({
     setIsDraggingOnContext(true);
   }, []);
 
+  const filteredCategories = useMemo(() => {
+    return categories.filter((cat) => cat.pageId === activePageId);
+  }, [categories, activePageId]);
+
   const handleCategoryDragEnd = useCallback(
     async (event: DragEndEvent) => {
       const { active, over } = event;
       if (!over || active.id === over.id) return;
 
-      const oldIndex = categories.findIndex((c) => c.id === active.id);
-      const newIndex = categories.findIndex((c) => c.id === over.id);
+      const oldIndex = filteredCategories.findIndex((c) => c.id === active.id);
+      const newIndex = filteredCategories.findIndex((c) => c.id === over.id);
 
-      const reordered = arrayMove(categories, oldIndex, newIndex);
-      setCategories(reordered);
+      const reorderedFiltered = arrayMove(
+        filteredCategories,
+        oldIndex,
+        newIndex,
+      );
+      const otherCategories = categories.filter(
+        (c) => c.pageId !== activePageId,
+      );
+      const allCategories = [...otherCategories, ...reorderedFiltered];
+
+      setCategories(allCategories);
       setIsDraggingOnContext(false);
-      await supabaseStore.saveCategories(venueId!, reordered);
+      await supabaseStore.saveCategories(venueId!, allCategories);
     },
-    [categories, venueId],
+    [filteredCategories, categories, activePageId, venueId],
   );
 
   const handleItemDragEnd = useCallback(
@@ -720,6 +803,63 @@ export default function AdminDashboard({
     return map;
   }, [items]);
 
+  const handleAddPage = useCallback(
+    async (name: string) => {
+      const newId = await supabaseStore.createMenuPage(venueId!, name);
+      await refresh();
+      setActivePageId(newId);
+    },
+    [venueId, refresh],
+  );
+
+  const handleDeletePage = useCallback(
+    async (pageId: string) => {
+      await supabaseStore.deleteMenuPage(venueId!, pageId);
+      await refresh();
+      if (activePageId === pageId && pages.length > 1) {
+        const remainingPages = pages.filter((p) => p.id !== pageId);
+        setActivePageId(remainingPages[0]?.id || null);
+      }
+    },
+    [venueId, refresh, activePageId, pages],
+  );
+
+  const handleRenamePage = useCallback(
+    async (pageId: string, name: string) => {
+      await supabaseStore.updateMenuPage(pageId, { name });
+      await refresh();
+    },
+    [refresh],
+  );
+
+  const handleReorderPages = useCallback(
+    async (reorderedPages: MenuPage[]) => {
+      setPages(reorderedPages);
+      await supabaseStore.saveMenuPages(venueId!, reorderedPages);
+    },
+    [venueId],
+  );
+
+  const handlePageSettings = useCallback(
+    (pageId: string) => {
+      const page = pages.find((p) => p.id === pageId);
+      if (page) {
+        setPageSettingsDialog({ open: true, page });
+      }
+    },
+    [pages],
+  );
+
+  const handleSavePageSettings = useCallback(
+    async (updates: Partial<MenuPage>) => {
+      if (pageSettingsDialog.page) {
+        await supabaseStore.updateMenuPage(pageSettingsDialog.page.id, updates);
+        await refresh();
+      }
+    },
+    [pageSettingsDialog.page, refresh],
+  );
+
   const handleEditItemName = useCallback((value: string) => {
     setEditingItem((prev) => (prev ? { ...prev, name: value } : null));
   }, []);
@@ -737,6 +877,21 @@ export default function AdminDashboard({
   const handleEditItemImage = useCallback((value: string) => {
     setEditingItem((prev) => (prev ? { ...prev, image: value } : null));
   }, []);
+
+  const handleBulkImport = useCallback(
+    async (newItems: MenuItem[], newCategories: Category[]) => {
+      try {
+        await supabaseStore.bulkImportItems(venueId!, newItems, newCategories);
+        await refresh();
+        toast.success(`Successfully imported ${newItems.length} items!`);
+      } catch (error) {
+        console.error("Failed to import items:", error);
+        toast.error("Failed to import items");
+        throw error;
+      }
+    },
+    [venueId, refresh]
+  );
 
   if (loading) {
     return (
@@ -759,6 +914,7 @@ export default function AdminDashboard({
 
   return (
     <TooltipProvider>
+      <Toaster />
       <div className="flex flex-col gap-6 text-zinc-900 dark:text-zinc-100">
         <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
           <div className="mb-4">
@@ -816,7 +972,52 @@ export default function AdminDashboard({
               </button>
             </div>
           </div>
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4">
+            <div className="flex items-center gap-2">
+              <h2 className="font-semibold">Preview URL</h2>
+            </div>
+            <div className="mt-1 flex gap-2">
+              <input
+                value={previewUrl}
+                readOnly
+                className="flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              />
+              <button
+                onClick={copyPreviewToClipboard}
+                className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+              >
+                {previewCopied ? (
+                  <>
+                    <Check
+                      size={16}
+                      className="text-green-600 dark:text-green-400"
+                    />
+                    <span className="text-green-600 dark:text-green-400">
+                      Copied!
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={16} />
+                    <span>Copy URL</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+          {pages.length > 0 && (
+            <MenuPageTabs
+              pages={pages}
+              activePageId={activePageId || ""}
+              onPageChange={setActivePageId}
+              onAddPage={handleAddPage}
+              onDeletePage={handleDeletePage}
+              onRenamePage={handleRenamePage}
+              onReorderPages={handleReorderPages}
+              onPageSettings={handlePageSettings}
+            />
+          )}
+          <div className="mb-4 flex items-center justify-between pt-4">
             <div className="flex items-center gap-2">
               <h2 className="font-semibold">Menu Items</h2>
               <button
@@ -854,6 +1055,12 @@ export default function AdminDashboard({
               >
                 <Plus size={14} /> Add Category
               </button>
+              <button
+                onClick={() => setShowBulkImportDialog(true)}
+                className="hidden md:flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+              >
+                <Plus size={14} /> Bulk Import
+              </button>
             </div>
           </div>
           <div className="sm:hidden mb-4 flex items-center justify-end">
@@ -869,6 +1076,12 @@ export default function AdminDashboard({
                 className="flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
               >
                 <Plus size={14} /> Add Category
+              </button>
+              <button
+                onClick={() => setShowBulkImportDialog(true)}
+                className="flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+              >
+                <Plus size={14} /> Bulk Import
               </button>
             </div>
           </div>
@@ -1005,7 +1218,7 @@ export default function AdminDashboard({
             onDragEnd={handleCategoryDragEnd}
           >
             <SortableContext
-              items={categories.map((c) => c.id)}
+              items={filteredCategories.map((c) => c.id)}
               strategy={verticalListSortingStrategy}
             >
               <div
@@ -1014,7 +1227,7 @@ export default function AdminDashboard({
                   touchAction: isDraggingOnContext ? "none" : "initial",
                 }}
               >
-                {categories.map((cat) => {
+                {filteredCategories.map((cat) => {
                   const catItems = itemsByCategory.get(cat.id) || [];
                   const expanded = expandedCats[cat.id] ?? true;
 
@@ -1062,120 +1275,7 @@ export default function AdminDashboard({
                                       }
                                     />
                                   )}
-                                  {editingItem?.id === item.id ? (
-                                    <div className="grid flex-1 gap-2 sm:grid-cols-2">
-                                      <input
-                                        value={editingItem.name}
-                                        onChange={(e) =>
-                                          handleEditItemName(e.target.value)
-                                        }
-                                        className="rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
-                                      />
-                                      <input
-                                        value={editingItem.price}
-                                        type="number"
-                                        step="0.01"
-                                        onChange={(e) =>
-                                          handleEditItemPrice(e.target.value)
-                                        }
-                                        className="rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
-                                      />
-                                      <input
-                                        value={editingItem.description}
-                                        onChange={(e) =>
-                                          handleEditItemDescription(
-                                            e.target.value,
-                                          )
-                                        }
-                                        className="rounded border border-zinc-200 px-2 py-1 text-sm sm:col-span-2"
-                                      />
-                                      <div className="flex flex-col gap-2 sm:col-span-2">
-                                        {!editingItem.image ? (
-                                          <div className="flex gap-2">
-                                            <input
-                                              value={editingItem.image || ""}
-                                              onChange={(e) =>
-                                                handleEditItemImage(
-                                                  e.target.value,
-                                                )
-                                              }
-                                              className="flex-1 rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-700"
-                                              placeholder="Image URL (optional)"
-                                            />
-                                            <button
-                                              type="button"
-                                              onClick={() => {
-                                                setImageTarget("edit");
-                                                setShowImageUpload(true);
-                                              }}
-                                              className="rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
-                                            >
-                                              <ImageIcon size={14} />
-                                            </button>
-                                            <button
-                                              type="button"
-                                              onClick={() => {
-                                                setImageTarget("edit");
-                                                setShowImageGallery(true);
-                                              }}
-                                              className="rounded border border-zinc-200 px-2 py-1 text-sm hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-700"
-                                            >
-                                              Gallery
-                                            </button>
-                                          </div>
-                                        ) : (
-                                          <div className="flex flex-col gap-2">
-                                            <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-600">
-                                              <img
-                                                src={editingItem.image}
-                                                alt="Preview"
-                                                className="w-full h-full object-cover"
-                                              />
-                                            </div>
-                                            <div className="flex gap-2">
-                                              <button
-                                                type="button"
-                                                onClick={async () => {
-                                                  if (editingItem.imagePath) {
-                                                    try {
-                                                      await deleteImage(editingItem.imagePath);
-                                                    } catch (error) {
-                                                      console.error("Failed to delete image:", error);
-                                                    }
-                                                  }
-                                                  handleEditItemImage("");
-                                                }}
-                                                className="flex-1 rounded border border-red-200 px-2 py-1 text-sm text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20"
-                                              >
-                                                Remove
-                                              </button>
-                                            </div>
-                                          </div>
-                                        )}
-                                      </div>
-                                      <div className="flex gap-2 sm:col-span-2">
-                                        <button
-                                          onClick={() => saveItem(editingItem)}
-                                          disabled={isSavingItem}
-                                          className="rounded bg-zinc-900 px-3 py-1.5 text-sm text-white dark:bg-white dark:text-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                                        >
-                                          {isSavingItem && (
-                                            <div className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent dark:border-zinc-900 dark:border-t-transparent"></div>
-                                          )}
-                                          Save
-                                        </button>
-                                        <button
-                                          onClick={() => setEditingItem(null)}
-                                          disabled={isSavingItem}
-                                          className="rounded border border-zinc-200 px-3 py-1.5 text-sm text-zinc-600 dark:border-zinc-600 dark:text-zinc-400 disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                          Cancel
-                                        </button>
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    <>
-                                      <div className="flex flex-1 items-center gap-3">
+                                  <div className="flex flex-1 items-center gap-3">
                                         {item.image ? (
                                           <img
                                             src={item.image}
@@ -1188,7 +1288,11 @@ export default function AdminDashboard({
                                             alt="Cafe logo"
                                             className="h-10 w-10 rounded object-cover shrink-0"
                                           />
-                                        ) : <div className="h-10 w-10 rounded bg-zinc-200 dark:bg-zinc-700 shrink-0" />}
+                                        ) : (
+                                          <div className="h-10 w-10 rounded bg-zinc-200 dark:bg-zinc-700 shrink-0 flex items-center justify-center">
+                                            <UtensilsCrossed size={20} className="text-zinc-400 dark:text-zinc-500" />
+                                          </div>
+                                        )}
                                         <div className="flex flex-1 flex-col min-w-0">
                                           <div className="flex items-center justify-between">
                                             <span className="font-medium truncate">
@@ -1273,9 +1377,10 @@ export default function AdminDashboard({
                                             <TooltipTrigger asChild>
                                               <div>
                                                 <button
-                                                  onClick={() =>
-                                                    setEditingItem(item)
-                                                  }
+                                                  onClick={() => {
+                                                    setEditingItem(item);
+                                                    setShowEditDialog(true);
+                                                  }}
                                                   className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
                                                 >
                                                   <Pencil size={14} />
@@ -1357,9 +1462,10 @@ export default function AdminDashboard({
                                                   : "Mark as sold out"}
                                               </DropdownMenuItem>
                                               <DropdownMenuItem
-                                                onClick={() =>
-                                                  setEditingItem(item)
-                                                }
+                                                onClick={() => {
+                                                  setEditingItem(item);
+                                                  setShowEditDialog(true);
+                                                }}
                                               >
                                                 <Pencil
                                                   size={14}
@@ -1383,8 +1489,6 @@ export default function AdminDashboard({
                                           </DropdownMenu>
                                         </div>
                                       </div>
-                                    </>
-                                  )}
                                 </SortableItem>
                               ))}
                             </SortableContext>
@@ -1412,6 +1516,18 @@ export default function AdminDashboard({
               </div>
             </SortableContext>
           </DndContext>
+          {filteredCategories.length > 0 && (
+            <div className="mt-4 px-4">
+              <button
+                onClick={() => setShowAddCategoryDialog(true)}
+                className="flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                title="Add a new category"
+              >
+                <Plus size={14} />
+                Add Category
+              </button>
+            </div>
+          )}
         </div>
 
         <Dialog open={showImageUpload} onOpenChange={setShowImageUpload}>
@@ -1427,12 +1543,8 @@ export default function AdminDashboard({
               onImageUploaded={(url, path) => {
                 if (imageTarget === "new") {
                   setDialogImageUrl(url);
-                } else if (imageTarget === "edit" && editingItem) {
-                  setEditingItem({
-                    ...editingItem,
-                    image: url,
-                    imagePath: path,
-                  });
+                } else if (imageTarget === "edit") {
+                  setEditDialogImageUrl(url);
                 }
                 setShowImageUpload(false);
                 setImageTarget(null);
@@ -1452,17 +1564,13 @@ export default function AdminDashboard({
             <ImageGallery
               venueId={venueId}
               selectedImage={
-                imageTarget === "new" ? dialogImageUrl : editingItem?.image
+                imageTarget === "new" ? dialogImageUrl : editDialogImageUrl
               }
               onImageSelected={(url, path) => {
                 if (imageTarget === "new") {
                   setDialogImageUrl(url);
-                } else if (imageTarget === "edit" && editingItem) {
-                  setEditingItem({
-                    ...editingItem,
-                    image: url,
-                    imagePath: path,
-                  });
+                } else if (imageTarget === "edit") {
+                  setEditDialogImageUrl(url);
                 }
                 setShowImageGallery(false);
                 setImageTarget(null);
@@ -1540,6 +1648,21 @@ export default function AdminDashboard({
                   <li>Delete multiple items at once</li>
                 </ul>
               </div>
+              <div>
+                <h4 className="font-semibold mb-2 flex items-center gap-2">
+                  <Plus size={16} className="text-zinc-400" />
+                  Bulk Import
+                </h4>
+                <p className="text-zinc-600 dark:text-zinc-400 mb-2">
+                  Import multiple menu items at once using a CSV or XLSX file:
+                </p>
+                <ul className="list-disc list-inside space-y-1 text-zinc-600 dark:text-zinc-400 ml-2">
+                  <li>Click "Bulk Import" to open the import dialog</li>
+                  <li>Download the CSV template for correct formatting</li>
+                  <li>Categories will be created automatically if needed</li>
+                  <li>Supports image URLs (optional)</li>
+                </ul>
+              </div>
             </div>
           </DialogContent>
         </Dialog>
@@ -1560,12 +1683,50 @@ export default function AdminDashboard({
           preselectedCategoryId={addDialogCategoryId}
           imageUrl={dialogImageUrl}
           isAdding={isAddingItem}
+          activePageId={activePageId}
+        />
+
+        <EditMenuItemDialog
+          open={showEditDialog}
+          onOpenChange={setShowEditDialog}
+          item={editingItem}
+          categories={categories}
+          onSaveItem={async (item) => {
+            await saveItem(item);
+            setShowEditDialog(false);
+            setEditDialogImageUrl(undefined);
+          }}
+          onShowImageUpload={() => {
+            setImageTarget("edit");
+            setShowImageUpload(true);
+          }}
+          onShowImageGallery={() => {
+            setImageTarget("edit");
+            setShowImageGallery(true);
+          }}
+          imageUrl={editDialogImageUrl}
+          isSaving={isSavingItem}
         />
 
         <AddCategoryDialog
           open={showAddCategoryDialog}
           onOpenChange={setShowAddCategoryDialog}
           onAddCategory={addCategory}
+        />
+
+        <PageSettingsDialog
+          page={pageSettingsDialog.page}
+          open={pageSettingsDialog.open}
+          onOpenChange={(open) => setPageSettingsDialog({ open, page: null })}
+          onSave={handleSavePageSettings}
+        />
+
+        <BulkImportDialog
+          open={showBulkImportDialog}
+          onOpenChange={setShowBulkImportDialog}
+          categories={categories}
+          activePageId={activePageId}
+          onImport={handleBulkImport}
         />
       </div>
     </TooltipProvider>

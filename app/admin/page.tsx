@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "../lib/supabase/client";
-import { Trash2, Plus, ExternalLink, Building2 } from "lucide-react";
+import { Trash2, ExternalLink, Building2 } from "lucide-react";
 import ConfirmDialog from "../components/ConfirmDialog";
 import AlertDialog from "../components/AlertDialog";
 import Link from "next/link";
@@ -137,16 +137,9 @@ export default function AdminPage() {
               My Venues
             </h2>
             <p className="mt-2 text-sm text-zinc-500">
-              Select a venue to manage
+              Manage your venues
             </p>
           </div>
-          <button
-            onClick={() => router.push("/admin/venue/create")}
-            className="flex items-center gap-2 rounded-lg bg-(--brand-green) px-4 py-2 text-sm font-medium text-white hover:bg-[--brand-green-dark]"
-          >
-            <Plus size={16} />
-            New Venue
-          </button>
         </div>
 
         <div className="grid gap-4">

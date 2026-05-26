@@ -26,7 +26,7 @@ export default function TermsAndConditions() {
           <section className="mb-8">
             <h2 className="text-2xl font-semibold text-zinc-900 mb-4">2. Description of Service</h2>
             <p className="text-zinc-700 mb-4">
-              GoMenu provides a digital menu platform that allows restaurants and cafes to create, manage, 
+              GoMenu provides a digital menu platform that allows cafes to create, manage, 
               and display their menus through QR codes. The service includes menu customization, analytics, 
               and various templates for menu presentation.
             </p>

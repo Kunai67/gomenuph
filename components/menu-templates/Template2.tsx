@@ -4,6 +4,8 @@ import React, { lazy, Suspense } from "react";
 import { MenuItem, Category, CafeSettings } from "../../app/lib/types";
 import Image from "next/image";
 import { MenuTemplateProps } from "./index";
+import { usePageNavigation } from "./usePageNavigation";
+import PageNavigation from "./PageNavigation";
 
 const Template2Modal = lazy(() => import("./Template2Modal"));
 
@@ -57,14 +59,27 @@ export default function Template2({
   items,
   categories,
   settings,
+  pages,
+  activePage,
+  onPageChange,
   onItemClick = () => {},
   selectedItem,
   onCloseModal = () => {},
 }: MenuTemplateProps) {
+  const {
+    currentPageIndex,
+    pageCategories,
+    pageItems,
+    goToPreviousPage,
+    goToNextPage,
+  } = usePageNavigation(pages, categories, items, activePage, onPageChange);
 
-  const groupedByCategory = categories.reduce(
+  const displayCategories = pages && pages.length > 0 ? pageCategories : categories;
+  const displayItems = pages && pages.length > 0 ? pageItems : items;
+
+  const groupedByCategory = displayCategories.reduce(
     (acc, category) => {
-      const categoryItems = items
+      const categoryItems = displayItems
         .filter((item) => item.categoryId === category.id)
         .map((item) => ({
           name: item.name,
@@ -94,18 +109,29 @@ export default function Template2({
   );
 
   return (
-    <div
-      className="min-h-screen bg-gray-100 flex items-center justify-center p-4 md:p-8"
-      style={{ fontFamily: "Aileron, sans-serif" }}
-    >
-      <style jsx global>{`
-        @import url("https://fonts.cdnfonts.com/css/aileron");
-      `}</style>
-
+    <>
+      {pages && pages.length > 1 && (
+        <PageNavigation
+          pages={pages}
+          currentPageIndex={currentPageIndex}
+          onPrevious={goToPreviousPage}
+          onNext={goToNextPage}
+          accentColor={settings.accentColor || "#1c32c7"}
+          theme="light"
+        />
+      )}
       <div
-        className="bg-[#fff9ea] w-full max-w-[794px] mx-auto p-8 md:p-12 lg:p-16 relative"
-        style={{ aspectRatio: "210 / 297" }}
+        className="bg-gray-100 flex items-center justify-center p-4 md:p-8"
+        style={{ fontFamily: "Aileron, sans-serif" }}
       >
+        <style jsx global>{`
+          @import url("https://fonts.cdnfonts.com/css/aileron");
+        `}</style>
+
+        <div
+          className="bg-[#fff9ea] w-full max-w-[794px] mx-auto p-8 md:p-12 lg:p-16 relative"
+          style={{ aspectRatio: "210 / 297", minHeight: "800px" }}
+        >
         {/* Header */}
         <header className="mb-6 md:mb-12 flex justify-between items-start flex-col sm:flex-row">
           <div className="flex-1">
@@ -194,6 +220,7 @@ export default function Template2({
           />
         </Suspense>
       )}
-    </div>
+      </div>
+    </>
   );
 }

@@ -69,7 +69,7 @@ export default function NewsletterSignup({ source = "website" }: NewsletterSignu
       <div className="text-center">
         <h3 className="text-2xl font-bold text-zinc-900">Stay Updated</h3>
         <p className="mt-2 text-zinc-600">
-          Get the latest tips and updates for your restaurant business
+          Get the latest tips and updates for your cafe business
         </p>
       </div>
 

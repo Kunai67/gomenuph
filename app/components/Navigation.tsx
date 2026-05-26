@@ -42,7 +42,7 @@ export default function Navigation() {
             >
               Features
             </Link>
-            <Link
+            {/* <Link
               href="/pricing"
               className={`text-sm font-medium ${
                 isActive("/pricing")
@@ -51,8 +51,8 @@ export default function Navigation() {
               }`}
             >
               Pricing
-            </Link>
-            {/* <Link
+            </Link> */}
+            <Link
               href="/blog"
               className={`text-sm font-medium ${
                 isActive("/blog")
@@ -61,7 +61,7 @@ export default function Navigation() {
               }`}
             >
               Blog
-            </Link> */}
+            </Link>
             <Link
               href="/auth/login"
               className="rounded-lg bg-(--brand-green) px-4 py-2 text-sm font-medium text-white hover:bg-[oklch(0.25_0.18_160)] transition"
@@ -120,7 +120,7 @@ export default function Navigation() {
           >
             Features
           </Link>
-          <Link
+          {/* <Link
             href="/pricing"
             onClick={() => setIsMobileMenuOpen(false)}
             className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${
@@ -130,7 +130,7 @@ export default function Navigation() {
             }`}
           >
             Pricing
-          </Link>
+          </Link> */}
           <Link
             href="/blog"
             onClick={() => setIsMobileMenuOpen(false)}

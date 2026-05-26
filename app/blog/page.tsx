@@ -2,11 +2,12 @@ import Link from "next/link";
 import { Metadata } from "next";
 import { createClient } from "../lib/supabase/server";
 import Navigation from "../components/Navigation";
+import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "Blog & Resources",
   description:
-    "Tips, guides, and insights for restaurant owners. Learn how to grow your business with digital menus.",
+    "Tips, guides, and insights for cafe owners. Learn how to grow your business with digital menus.",
 };
 
 export const revalidate = 60;
@@ -51,7 +52,7 @@ export default async function BlogPage() {
               Blog & Resources
             </h1>
             <p className="mt-4 text-lg text-zinc-600">
-              Tips, guides, and insights for restaurant owners
+              Tips, guides, and insights for cafe owners
             </p>
           </div>
 
@@ -101,7 +102,7 @@ export default async function BlogPage() {
                 Coming Soon
               </h3>
               <p className="mt-2 text-zinc-600">
-                We&apos;re working on helpful content for restaurant owners.
+                We&apos;re working on helpful content for cafe owners.
                 Check back soon!
               </p>
             </div>
@@ -109,78 +110,7 @@ export default async function BlogPage() {
         </div>
       </section>
 
-      <footer className="border-t border-zinc-200 bg-white py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <h3 className="text-lg font-semibold text-zinc-900">GoMenu</h3>
-              <p className="mt-2 text-sm text-zinc-600">
-                Digital menu solutions for Filipino restaurants and cafes.
-              </p>
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-zinc-900">Product</h4>
-              <ul className="mt-4 space-y-2">
-                <li>
-                  <Link
-                    href="/#features"
-                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                  >
-                    Features
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/pricing"
-                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                  >
-                    Pricing
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-zinc-900">Resources</h4>
-              <ul className="mt-4 space-y-2">
-                <li>
-                  <Link
-                    href="/blog"
-                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                  >
-                    Blog
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-zinc-900">Legal</h4>
-              <ul className="mt-4 space-y-2">
-                <li>
-                  <Link
-                    href="#"
-                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                  >
-                    Privacy
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="#"
-                    className="text-sm text-zinc-600 hover:text-(--brand-green)"
-                  >
-                    Terms
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="mt-8 border-t border-zinc-200 pt-8 text-center">
-            <p className="text-sm text-zinc-600">
-              © 2026 GoMenu. All rights reserved.
-            </p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

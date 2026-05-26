@@ -158,7 +158,7 @@ export default function AnalyticsPage({
     { name: "Tablet", value: analytics.deviceBreakdown?.tablet || 0 },
   ].filter((d) => d.value > 0);
 
-  const COLORS = ["#6366f1", "#8b5cf6", "#ec4899", "#f59e0b", "#10b981"];
+  const COLORS = ["#35a776", "#2d8f63", "#257750", "#1d5f3d", "#15472a"];
 
   const renderPieLabel = ({
     cx,
@@ -453,27 +453,27 @@ export default function AnalyticsPage({
                     <Line
                       type="monotone"
                       dataKey="menuViews"
-                      stroke="#6366f1"
+                      stroke="#35a776"
                       name="Views"
                       strokeWidth={2}
                     >
                       <LabelList
                         dataKey="menuViews"
                         position="top"
-                        style={{ fontSize: 10, fill: "#6366f1" }}
+                        style={{ fontSize: 10, fill: "#35a776" }}
                       />
                     </Line>
                     <Line
                       type="monotone"
                       dataKey="uniqueVisitors"
-                      stroke="#8b5cf6"
+                      stroke="#2d8f63"
                       name="Unique Visitors"
                       strokeWidth={2}
                     >
                       <LabelList
                         dataKey="uniqueVisitors"
                         position="top"
-                        style={{ fontSize: 10, fill: "#8b5cf6" }}
+                        style={{ fontSize: 10, fill: "#2d8f63" }}
                       />
                     </Line>
                   </LineChart>
@@ -530,13 +530,13 @@ export default function AnalyticsPage({
                         borderRadius: "8px",
                       }}
                     />
-                    <Bar dataKey="clicks" fill="#6366f1" radius={[0, 8, 8, 0]}>
+                    <Bar dataKey="clicks" fill="#35a776" radius={[0, 8, 8, 0]}>
                       <LabelList
                         dataKey="clicks"
                         position="right"
                         style={{
                           fontSize: 11,
-                          fill: "#6366f1",
+                          fill: "#35a776",
                           fontWeight: 600,
                         }}
                       />
@@ -767,11 +767,11 @@ export default function AnalyticsPage({
                       borderRadius: "8px",
                     }}
                   />
-                  <Bar dataKey="views" fill="#10b981" radius={[8, 8, 0, 0]}>
+                  <Bar dataKey="views" fill="#35a776" radius={[8, 8, 0, 0]}>
                     <LabelList
                       dataKey="views"
                       position="top"
-                      style={{ fontSize: 10, fill: "#10b981", fontWeight: 600 }}
+                      style={{ fontSize: 10, fill: "#35a776", fontWeight: 600 }}
                     />
                   </Bar>
                 </BarChart>
@@ -807,7 +807,7 @@ export default function AnalyticsPage({
                   </div>
                   <div className="h-2 w-32 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-600">
                     <div
-                      className="h-full rounded-full bg-zinc-900 dark:bg-white"
+                      className="h-full rounded-full bg-[#35a776] dark:bg-white"
                       style={{
                         width: `${topItems[0].clicks ? (item.clicks / topItems[0].clicks) * 100 : 0}%`,
                       }}

@@ -17,11 +17,44 @@ export interface Category {
   id: string;
   name: string;
   displayOrder?: number;
+  pageId?: string;
 }
 
-export type TemplateType = 'basic' | 'modern' | 'warm' | 'elegant' | 'vibrant' | 'minimalist' | 'rustic';
+export interface MenuPage {
+  id: string;
+  venueId: string;
+  name: string;
+  displayOrder: number;
+  useCustomTheme?: boolean;
+  foregroundColor?: string;
+  backgroundColor?: string;
+  pageTemplate?: string;
+  templateAssets?: TemplateAsset[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface TemplateAsset {
+  slot: string;
+  url?: string;
+  assetId?: string;
+}
+
+export interface PageAsset {
+  id: string;
+  venueId: string;
+  name: string;
+  url: string;
+  storagePath: string;
+  fileSize?: number;
+  mimeType?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type TemplateType = 'basic' | 'modern' | 'warm' | 'elegant' | 'vibrant' | 'minimalist' | 'rustic' | 'custom';
 export type TemplateFormat = 'default' | 'template1' | 'template2' | 'template3' | 'template4' | 'template5';
-export type FontFamily = 'Inter' | 'Playfair Display' | 'Roboto' | 'Lora' | 'Montserrat';
+export type FontFamily = 'Inter' | 'Playfair Display' | 'Roboto' | 'Lora' | 'Montserrat' | 'Open Sans' | 'Raleway' | 'Poppins' | 'Merriweather' | 'Oswald';
 export type LayoutStyle = 'list' | 'grid';
 
 export interface CafeSettings {
